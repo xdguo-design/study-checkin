@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="pool" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#BFE3F2"/><stop offset="1" stop-color="#7FC7E6"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6FD4E8"/><stop offset="1" stop-color="#2B93B8"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="240" fill="url(#pool)"/>
+  <path d="M0 150 C120 120 260 180 400 140 V240 H0 Z" fill="url(#water)"/>
+  <rect x="52" y="96" width="120" height="60" rx="8" fill="#FBF6EF"/>
+  <rect x="56" y="100" width="112" height="10" rx="5" fill="#E8DCC8"/>
+  <rect x="60" y="116" width="80" height="6" rx="3" fill="#D6C6AE"/>
+  <path d="M20 240 C40 208 60 216 80 192" stroke="#3E7B5E" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <circle cx="64" cy="200" r="14" fill="#4E9B74"/>
+  <path d="M0 236 C90 210 200 228 300 208 C340 200 372 206 400 200 V240 Z" fill="#EAF4D9"/>
+</svg>

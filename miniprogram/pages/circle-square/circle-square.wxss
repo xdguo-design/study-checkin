@@ -1,0 +1,205 @@
+/* pages/circle-square/circle-square.wxss */
+.container {
+  background: #F5F6FA;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 导航栏 - 对应原型 .nav-bar */
+.nav-bar {
+  height: 96rpx;
+  display: flex;
+  align-items: center;
+  padding: 0 32rpx;
+  background: #F5F6FA;
+  flex-shrink: 0;
+}
+
+.nav-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #1A1A1A;
+}
+
+/* 页面滚动区域 - 对应原型 .page-scroll */
+.page-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8rpx 32rpx 192rpx;
+}
+
+/* 定位条 - 对应原型 .loc-bar */
+.loc-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+  padding: 20rpx 28rpx;
+  background: #EFEDFF;
+  border-radius: 24rpx;
+}
+
+.loc-left {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.loc-icon {
+  font-size: 32rpx;
+}
+
+.loc-addr {
+  font-size: 24rpx;
+  color: #6C63FF;
+  font-weight: 500;
+}
+
+/* 定位切换 - 对应原型 .loc-toggle-proto */
+.loc-toggle {
+  font-size: 24rpx;
+  padding: 10rpx 28rpx;
+  border-radius: 28rpx;
+  background: #FFFFFF;
+  color: #666666;
+  flex-shrink: 0;
+}
+
+.loc-toggle.on {
+  background: #6C63FF;
+  color: #FFFFFF;
+}
+
+/* 分类标签 - 对应原型 .chips / .chip */
+.chips {
+  display: flex;
+  gap: 16rpx;
+  flex-wrap: wrap;
+  margin-bottom: 16rpx;
+}
+
+.chip {
+  padding: 14rpx 28rpx;
+  border-radius: 32rpx;
+  font-size: 26rpx;
+  font-weight: 500;
+  background: #FFFFFF;
+  color: #666666;
+  border: 2rpx solid #ECEEF2;
+  flex-shrink: 0;
+}
+
+.chip.active {
+  background: #6C63FF;
+  color: #FFFFFF;
+  border-color: #6C63FF;
+}
+
+/* 加载/空状态 */
+.loading-text {
+  text-align: center;
+  padding: 200rpx 0;
+  font-size: 26rpx;
+  color: #999999;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 200rpx 64rpx;
+}
+
+.empty-icon {
+  font-size: 120rpx;
+  margin-bottom: 32rpx;
+}
+
+.empty-text {
+  font-size: 26rpx;
+  color: #999999;
+  text-align: center;
+  line-height: 1.6;
+}
+
+/* 圈子列表 */
+.circle-list {
+  margin-top: 8rpx;
+}
+
+/* 圈子卡片 - 对应原型 .circle-card */
+.circle-card {
+  background: #FFFFFF;
+  border-radius: 32rpx;
+  padding: 32rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 24rpx rgba(108, 99, 255, 0.05);
+  border-left: 8rpx solid #6C63FF;
+}
+
+/* 圈子名称 - 对应原型 .cc-name */
+.cc-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1A1A1A;
+  margin-bottom: 8rpx;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+/* 状态标签 - 对应原型 .cc-status */
+.cc-status {
+  font-size: 22rpx;
+  padding: 6rpx 20rpx;
+  border-radius: 20rpx;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.cc-status.recruiting {
+  background: #FFF3E0;
+  color: #FF9800;
+}
+
+.cc-status.ongoing {
+  background: #E8F5E9;
+  color: #4CAF50;
+}
+
+.cc-status.ended {
+  background: #F0F0F0;
+  color: #9E9E9E;
+}
+
+/* 圈子标签 */
+.cc-tag {
+  font-size: 24rpx;
+  color: #6C63FF;
+  margin-bottom: 8rpx;
+}
+
+/* 时间 - 对应原型 .cc-time */
+.cc-time {
+  font-size: 24rpx;
+  color: #666666;
+  margin: 12rpx 0;
+}
+
+/* 位置 */
+.cc-loc {
+  font-size: 24rpx;
+  color: #999999;
+  margin: 8rpx 0;
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+}
+
+/* 成员数 */
+.cc-members {
+  font-size: 24rpx;
+  color: #999999;
+  margin-top: 8rpx;
+}

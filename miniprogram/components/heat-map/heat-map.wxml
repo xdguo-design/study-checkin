@@ -1,0 +1,67 @@
+<view class="heat-map-container">
+  <!-- 标题 -->
+  <view class="heat-map-title">
+    <text class="title-text">{{year}}年打卡热力图</text>
+  </view>
+
+  <!-- 热力图主体 -->
+  <view class="heat-map-body">
+    <!-- 星期标签 -->
+    <view class="week-labels">
+      <view class="week-label" wx:for="{{weekLabels}}" wx:key="index">
+        <text wx:if="{{index % 2 === 0}}">{{item}}</text>
+        <text wx:else></text>
+      </view>
+    </view>
+
+    <!-- 热力图网格 -->
+    <scroll-view class="heat-map-scroll" scroll-x="true">
+      <view class="heat-map-grid">
+        <!-- 按周渲染 -->
+        <view class="heat-map-week" wx:for="{{heatMapData}}" wx:for-item="week" wx:key="index">
+          <view
+            class="heat-cell {{item.isCurrentYear ? '' : 'other-year'}} {{item.isToday ? 'today' : ''}} {{selectedDate === item.date ? 'selected' : ''}}"
+            wx:for="{{week}}"
+            wx:key="date"
+            style="background-color: {{item.color}}"
+            data-date="{{item.date}}"
+            data-count="{{item.count}}"
+            data-is-current-year="{{item.isCurrentYear}}"
+            bindtap="onCellTap"
+          >
+            <view class="cell-inner" wx:if="{{item.isToday}}">
+              <text class="today-mark">●</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 图例 -->
+  <view class="heat-map-legend">
+    <text class="legend-text">少</text>
+    <view class="legend-cells">
+      <view class="legend-cell" style="background-color: #f0f0f0"></view>
+      <view class="legend-cell" style="background-color: {{themeColor}}20"></view>
+      <view class="legend-cell" style="background-color: {{themeColor}}40"></view>
+      <view class="legend-cell" style="background-color: {{themeColor}}70"></view>
+      <view class="legend-cell" style="background-color: {{themeColor}}"></view>
+    </view>
+    <text class="legend-text">多</text>
+  </view>
+
+  <!-- 选中日期详情 -->
+  <view class="date-detail" wx:if="{{selectedDetail}}">
+    <view class="detail-mask" bindtap="closeDetail"></view>
+    <view class="detail-content">
+      <view class="detail-header">
+        <text class="detail-date">{{selectedDetail.date}}</text>
+        <text class="detail-close" bindtap="closeDetail">×</text>
+      </view>
+      <view class="detail-body">
+        <text class="detail-count">当日打卡 {{selectedDetail.count}} 个计划</text>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,224 @@
+<!--pages/plan-detail/plan-detail.wxml-->
+<view class="container">
+  <!-- 自定义导航栏 -->
+  <view class="detail-nav">
+    <button class="back-btn" bindtap="goBack">‹</button>
+    <view class="detail-title">{{plan.icon ? plan.icon + ' ' : ''}}{{plan.name}}</view>
+  </view>
+
+  <!-- 子Tab导航 -->
+  <view class="sub-tabs">
+    <view class="sub-tab {{currentTab === 0 ? 'active' : ''}}" bindtap="switchTab" data-tab="{{0}}">月历</view>
+    <view class="sub-tab {{currentTab === 1 ? 'active' : ''}}" bindtap="switchTab" data-tab="{{1}}">时间轴</view>
+    <view class="sub-tab {{currentTab === 2 ? 'active' : ''}}" bindtap="switchTab" data-tab="{{2}}">笔记</view>
+    <view class="sub-tab {{currentTab === 3 ? 'active' : ''}}" bindtap="switchTab" data-tab="{{3}}">统计</view>
+  </view>
+
+  <!-- Swiper容器 -->
+  <swiper class="content-swiper" current="{{currentTab}}" bindchange="onSwiperChange">
+    <!-- 月历视图 -->
+    <swiper-item>
+      <scroll-view scroll-y class="view-scroll">
+        <view class="view-container">
+          <!-- 统计卡片 -->
+          <view class="stats-row">
+            <view class="stat-card">
+              <view class="stat-number">{{stats.streak}}</view>
+              <view class="stat-label">连续天数</view>
+            </view>
+            <view class="stat-card">
+              <view class="stat-number">{{stats.total}}</view>
+              <view class="stat-label">累计天数</view>
+            </view>
+            <view class="stat-card">
+              <view class="stat-number">{{stats.completionRate}}%</view>
+              <view class="stat-label">完成率</view>
+            </view>
+          </view>
+
+          <!-- 打卡月历 -->
+          <view class="calendar-card">
+            <view class="cal-header">
+              <text class="month" bindtap="prevMonth">‹</text>
+              <text class="month">{{currentYear}}年{{currentMonth}}月</text>
+              <text class="month" bindtap="nextMonth">›</text>
+            </view>
+
+            <view class="cal-week">
+              <text>日</text><text>一</text><text>二</text><text>三</text><text>四</text><text>五</text><text>六</text>
+            </view>
+
+            <view class="cal-grid">
+              <view
+                wx:for="{{calendarDays}}"
+                wx:key="date"
+                class="cal-day {{item.empty ? 'empty' : ''}} {{item.checked ? 'checked' : ''}} {{item.checked && item.level === 1 ? 'lvl1' : ''}} {{item.checked && item.level === 2 ? 'lvl2' : ''}} {{item.isToday ? 'today' : ''}} {{item.future ? 'future' : ''}} {{item.makeup ? 'makeup' : ''}}"
+                bindtap="onDateTap"
+                data-date="{{item.date}}"
+                data-checked="{{item.checked}}"
+              >
+                <text wx:if="{{!item.empty}}">{{item.day}}</text>
+              </view>
+            </view>
+
+            <view class="calendar-tip">点击未打卡日期可补卡（限过去7天）</view>
+          </view>
+
+          <!-- 趋势图 -->
+          <view class="trend-card">
+            <view class="trend-title">
+              <text>单词量趋势</text>
+              <small>近 30 天</small>
+            </view>
+            <view class="trend-bars">
+              <view wx:for="{{trendData}}" wx:key="index" class="trend-bar {{item.value === 0 ? 'zero' : ''}}" style="height: {{item.height}}%"></view>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </swiper-item>
+
+    <!-- 时间轴视图 -->
+    <swiper-item>
+      <scroll-view scroll-y class="view-scroll">
+        <view class="view-container">
+          <!-- 统计卡片 -->
+          <view class="stats-row">
+            <view class="stat-card">
+              <view class="stat-number">{{stats.totalDays}}</view>
+              <view class="stat-label">总天数</view>
+            </view>
+            <view class="stat-card">
+              <view class="stat-number" style="color: #3FB950">{{stats.completed}}</view>
+              <view class="stat-label">已完成</view>
+            </view>
+            <view class="stat-card">
+              <view class="stat-number" style="color: #FF8A3D">{{stats.completionRate}}%</view>
+              <view class="stat-label">完成率</view>
+            </view>
+          </view>
+
+          <!-- 时间轴 -->
+          <view class="timeline-container">
+            <view wx:if="{{loadingTimeline}}" class="timeline-loading">加载中...</view>
+            <view wx:elif="{{timeline.length === 0}}" class="timeline-empty">暂无数据</view>
+            <view wx:else class="timeline-card">
+              <view
+                wx:for="{{timeline}}"
+                wx:key="date"
+                class="timeline-item {{item.status}} {{item.isToday ? 'today' : ''}}"
+              >
+                <view class="timeline-date">{{item.dateShort}}</view>
+                <view class="timeline-weekday">周{{['日','一','二','三','四','五','六'][item.weekday]}}</view>
+                <view wx:if="{{item.isToday}}" class="timeline-badge">今日</view>
+                <view class="timeline-status status-{{item.status}}">{{item.statusText}}</view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </swiper-item>
+
+    <!-- 笔记视图 -->
+    <swiper-item>
+      <scroll-view scroll-y class="view-scroll">
+        <view class="view-container">
+          <!-- 历史笔记 -->
+          <view class="notes-section">
+            <view class="notes-section-title">历史笔记</view>
+            <view wx:if="{{notes.length === 0}}" class="notes-empty">
+              <text>暂无笔记记录</text>
+            </view>
+            <view wx:else class="notes-list">
+              <view wx:for="{{notes}}" wx:key="date" class="note-item">
+                <view class="ndate">{{item.dateShort}}</view>
+                <view class="ntext">{{item.note}}</view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </swiper-item>
+
+    <!-- 统计视图 -->
+    <swiper-item>
+      <scroll-view scroll-y class="view-scroll">
+        <view class="view-container">
+          <!-- 趋势图 -->
+          <view class="trend-card">
+            <view class="trend-title">
+              <text>📊 单词量趋势</text>
+              <small>近 30 天</small>
+            </view>
+            <view class="trend-bars">
+              <view wx:for="{{trendData}}" wx:key="index" class="trend-bar {{item.value === 0 ? 'zero' : ''}}" style="height: {{item.height}}%"></view>
+            </view>
+          </view>
+
+          <!-- 完成率进度条 -->
+          <view class="trend-card">
+            <view class="trend-title">
+              <text>🎯 任务完成率</text>
+              <small>近 30 天</small>
+            </view>
+            <view class="progress-bar-container">
+              <view class="progress-bar-track">
+                <view class="progress-bar-fill" style="width: {{stats.completionRate}}%"></view>
+              </view>
+              <text class="progress-pct">{{stats.completionRate}}%</text>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </swiper-item>
+  </swiper>
+
+  <!-- 操作按钮 -->
+  <view class="action-buttons">
+    <button class="checkin-btn" bindtap="quickCheckIn">
+      ⚡ 快速打卡
+    </button>
+
+    <button wx:if="{{plan && plan.external}}" class="external-btn" bindtap="goToExternal">
+      🔗 前往{{plan.external.name}}
+    </button>
+
+    <button class="edit-btn" bindtap="editPlan">
+      ✏️ 编辑计划
+    </button>
+  </view>
+</view>
+
+<!-- 补卡弹窗 -->
+<view wx:if="{{showMakeupModal}}" class="modal-overlay">
+  <view class="modal-content">
+    <view class="modal-header">
+      <text class="modal-title">补卡确认</text>
+    </view>
+
+    <view class="modal-body">
+      <view class="modal-date">补卡日期：{{selectedDate}}</view>
+      <view class="input-voice-row">
+        <textarea
+          class="note-input need-voice"
+          placeholder="补卡笔记（可选）"
+          value="{{makeupNote}}"
+          bindinput="onMakeupNoteInput"
+          maxlength="{{500}}"
+        ></textarea>
+        <view
+          class="mic-icon {{voiceRecording ? 'active' : ''}} {{voiceProcessing ? 'busy' : ''}}"
+          bindtouchstart="onVoiceStart"
+          bindtouchend="onVoiceEnd"
+          bindtouchcancel="onVoiceCancel"
+          data-field="makeupNote"
+        ><text wx:if="{{voiceProcessing}}">⏳</text><text wx:elif="{{voiceRecording}}">🎙️</text><text wx:else>🎤</text></view>
+      </view>
+    </view>
+
+    <view class="modal-footer">
+      <button class="modal-btn cancel" bindtap="cancelMakeup">取消</button>
+      <button class="modal-btn confirm" bindtap="confirmMakeup">确认补卡</button>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,138 @@
+<view class="travel-page discover">
+  <view class="status-spacer"></view>
+
+  <!-- 顶部：头像问候 + 操作 -->
+  <view class="top">
+    <view class="me">
+      <view class="avatar">AW</view>
+      <view>
+        <view class="hello">Good morning 👋</view>
+        <view class="name">Alex Walker</view>
+      </view>
+    </view>
+    <view class="top-actions">
+      <view class="icon-btn" hover-class="btn-hv" bindtap="onBell">
+        <image class="i" src="/images/icons/bell.svg"></image>
+      </view>
+      <view class="icon-btn" hover-class="btn-hv" bindtap="onFilter">
+        <image class="i" src="/images/icons/filter.svg"></image>
+      </view>
+    </view>
+  </view>
+
+  <!-- 主标题 -->
+  <view class="main-title">
+    <text class="d">Find The <text class="travel-highlight">Perfect</text></text>
+    <text class="d">Place</text>
+  </view>
+
+  <!-- 搜索 -->
+  <view class="search-row">
+    <view class="search-box">
+      <image class="i" src="/images/icons/search.svg"></image>
+      <text>Where are you going?</text>
+    </view>
+    <view class="icon-btn dark" hover-class="btn-hv">
+      <image class="i" src="/images/icons/search-white.svg"></image>
+    </view>
+  </view>
+
+  <!-- 分类胶囊 -->
+  <scroll-view class="cats" scroll-x show-scrollbar="{{false}}">
+    <view class="cat-row">
+      <view
+        wx:for="{{catList}}"
+        wx:key="key"
+        class="pill {{cat === item.key ? 'is-active' : ''}}"
+        data-cat="{{item.key}}"
+        bindtap="onCat"
+      >
+        <image wx:if="{{item.icon}}" class="i" src="{{item.icon}}"></image>
+        <text>{{item.label}}</text>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 推荐 -->
+  <view class="sec-head">
+    <text class="h">Recommended For You</text>
+    <text class="more" bindtap="onMore">See all</text>
+  </view>
+
+  <view class="travel-card hotel-card" hover-class="card-hv" bindtap="goDetail">
+    <view class="imgwrap">
+      <image class="photo" src="/images/scene-pool.svg" mode="aspectFill"></image>
+      <view class="score">
+        <image class="i" src="/images/icons/star-gold.svg"></image>
+        <text>4.8</text>
+      </view>
+      <view class="icon-btn fav" hover-class="btn-hv" catchtap="toggleFav" data-key="villa">
+        <image class="i" src="{{favs.villa ? '/images/icons/heart-fill.svg' : '/images/icons/heart.svg'}}"></image>
+      </view>
+    </view>
+    <view class="info">
+      <view>
+        <view class="name">Villa Amara</view>
+        <view class="loc">
+          <image class="i" src="/images/icons/pin.svg"></image>
+          <text>Bali, Indonesia</text>
+        </view>
+      </view>
+      <view class="price">
+        <text class="b">$240</text>
+        <text class="s">/ night</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="travel-card hotel-row" hover-class="card-hv" bindtap="goDetail">
+    <view class="thumb">
+      <image src="/images/scene-forest.svg" mode="aspectFill"></image>
+    </view>
+    <view class="r-info">
+      <view class="r-name">Forest Cabin</view>
+      <view class="r-loc">⛰ Alps, Switzerland</view>
+      <view class="r-price">$180 <text class="small">/ night</text></view>
+    </view>
+    <view class="icon-btn fav" hover-class="btn-hv" catchtap="toggleFav" data-key="forest">
+      <image class="i" src="{{favs.forest ? '/images/icons/heart-fill.svg' : '/images/icons/heart.svg'}}"></image>
+    </view>
+  </view>
+
+  <!-- 闪购 -->
+  <view class="sec-head">
+    <text class="h">Flash Deals</text>
+    <view class="deal-tag">
+      <image class="i" src="/images/icons/zap.svg"></image>
+      <text>Ends in 04:28:36</text>
+    </view>
+  </view>
+
+  <view class="travel-card hotel-row deal" hover-class="card-hv" bindtap="goDetail">
+    <view class="thumb">
+      <image src="/images/scene-city.svg" mode="aspectFill"></image>
+    </view>
+    <view class="r-info">
+      <view class="r-name">Skyline Suite</view>
+      <view class="r-loc">🌆 Tokyo, Japan</view>
+      <view class="r-price">$168 <text class="old">$245</text></view>
+    </view>
+    <view class="icon-btn fav" hover-class="btn-hv" catchtap="toggleFav" data-key="city">
+      <image class="i" src="{{favs.city ? '/images/icons/heart-fill.svg' : '/images/icons/heart.svg'}}"></image>
+    </view>
+  </view>
+
+  <!-- 底部黑色浮动导航 -->
+  <view class="bottom-nav">
+    <view
+      wx:for="{{navItems}}"
+      wx:key="key"
+      class="nav-item {{nav === item.key ? 'is-active' : ''}}"
+      data-nav="{{item.key}}"
+      bindtap="onNav"
+    >
+      <image class="i" src="{{item.icon}}"></image>
+      <text>{{item.label}}</text>
+    </view>
+  </view>
+</view>

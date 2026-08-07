@@ -1,0 +1,189 @@
+/* components/heat-map/heat-map.wxss */
+
+.heat-map-container {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+}
+
+/* 标题 */
+.heat-map-title {
+  padding-bottom: 20rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+  margin-bottom: 16rpx;
+}
+
+.title-text {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+/* 热力图主体 */
+.heat-map-body {
+  display: flex;
+  gap: 8rpx;
+}
+
+/* 星期标签 */
+.week-labels {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+  padding-top: 24rpx;
+}
+
+.week-label {
+  height: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20rpx;
+  color: #999;
+}
+
+/* 热力图滚动容器 */
+.heat-map-scroll {
+  flex: 1;
+  white-space: nowrap;
+}
+
+.heat-map-grid {
+  display: inline-flex;
+  gap: 4rpx;
+}
+
+/* 热力图周 */
+.heat-map-week {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+/* 热力格子 */
+.heat-cell {
+  width: 24rpx;
+  height: 24rpx;
+  border-radius: 4rpx;
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+.heat-cell.other-year {
+  opacity: 0.3;
+}
+
+.heat-cell.today {
+  box-shadow: 0 0 0 2rpx var(--primary, #FF8A3D);
+}
+
+.heat-cell.selected {
+  transform: scale(1.2);
+  box-shadow: 0 0 0 2rpx var(--primary, #FF8A3D);
+  z-index: 10;
+}
+
+.heat-cell:active {
+  transform: scale(0.9);
+}
+
+/* 今日标记 */
+.cell-inner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.today-mark {
+  font-size: 16rpx;
+  color: #fff;
+}
+
+/* 图例 */
+.heat-map-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8rpx;
+  margin-top: 16rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid #f0f0f0;
+}
+
+.legend-text {
+  font-size: 20rpx;
+  color: #999;
+}
+
+.legend-cells {
+  display: flex;
+  gap: 4rpx;
+}
+
+.legend-cell {
+  width: 20rpx;
+  height: 20rpx;
+  border-radius: 4rpx;
+}
+
+/* 日期详情 */
+.date-detail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.detail-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.detail-content {
+  position: relative;
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 32rpx;
+  min-width: 400rpx;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.15);
+}
+
+.detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.detail-date {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.detail-close {
+  font-size: 40rpx;
+  color: #999;
+  line-height: 1;
+  padding: 0 8rpx;
+}
+
+.detail-body {
+  padding: 16rpx 0;
+}
+
+.detail-count {
+  font-size: 28rpx;
+  color: var(--primary, #FF8A3D);
+  font-weight: 500;
+}

@@ -1,0 +1,136 @@
+<!-- 我的 - 复刻原型 -->
+<view class="container">
+  <view class="page-scroll">
+    <!-- 用户信息头部 -->
+    <view class="profile-head">
+      <view class="avatar-big">{{userInfo.avatar || '🦊'}}</view>
+      <view>
+        <view class="nick">{{userInfo.nickname || '同途打卡'}}</view>
+        <view class="pstat">累计 {{stats.totalDays || 0}} 天 · 连续 {{stats.currentStreak || 0}} 天</view>
+      </view>
+    </view>
+
+    <!-- 主题切换 -->
+    <view class="theme-switcher" bindtap="toggleTheme">
+      <view class="ts-left">
+        <view class="ts-icon">{{themeMode === 'dark' ? '🌙' : '☀️'}}</view>
+        <view>
+          <view class="ts-title">{{themeMode === 'dark' ? '深色模式' : '浅色模式'}}</view>
+          <view class="ts-sub">{{themeMode === 'dark' ? '点击切换为浅色' : '点击切换为深色'}}</view>
+        </view>
+      </view>
+      <view class="ts-toggle">
+        <view class="ts-option {{themeMode === 'light' ? 'on' : ''}}" catchtap="setThemeLight">浅</view>
+        <view class="ts-option {{themeMode === 'dark' ? 'on' : ''}}" catchtap="setThemeDark">深</view>
+      </view>
+    </view>
+
+    <!-- 三列统计 -->
+    <view class="stat-3">
+      <view class="s3">
+        <view class="s3v">{{stats.planCount || 0}}</view>
+        <view class="s3l">进行中</view>
+      </view>
+      <view class="s3">
+        <view class="s3v">{{stats.avgCompletion || 0}}%</view>
+        <view class="s3l">完成率</view>
+      </view>
+      <view class="s3">
+        <view class="s3v">{{stats.totalDays || 0}}</view>
+        <view class="s3l">累计天数</view>
+      </view>
+    </view>
+
+    <!-- 成长数据入口 -->
+    <view class="growth-entry" bindtap="goToGrowthData">
+      <view class="ge-left">
+        <view class="ge-icon">📊</view>
+        <view>
+          <view class="ge-title">成长数据</view>
+          <view class="ge-sub">能力雷达 · 训练计划 · 技能图谱</view>
+        </view>
+      </view>
+      <view class="ge-right">
+        <view class="ge-score">{{stats.avgScore || 86}}</view>
+        <view class="ge-arrow">›</view>
+      </view>
+    </view>
+
+    <!-- 奖励卡片 -->
+    <view class="reward-card">
+      <view class="rc-title">🎁 我的奖励</view>
+      <view class="rc-row">
+        <view class="rc-item">
+          <view style="font-size:26px">🌸</view>
+          <view class="ri-num">{{rewardTotals.flower || 0}}</view>
+          <view class="ri-label">红花</view>
+        </view>
+        <view class="rc-item">
+          <view style="font-size:26px">🧸</view>
+          <view class="ri-num">{{rewardTotals.bear || 0}}</view>
+          <view class="ri-label">小熊</view>
+        </view>
+        <view class="rc-item">
+          <view style="font-size:26px">⭐</view>
+          <view class="ri-num">{{rewardTotals.point || 0}}</view>
+          <view class="ri-label">积分</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 热力图 -->
+    <view class="section-head">
+      <view class="sh-title">本年打卡热力图</view>
+    </view>
+    <view class="card">
+      <heat-map
+        year="{{currentYear}}"
+        heatData="{{heatMapData}}"
+        themeColor="#6C63FF"
+        bind:dateTap="onHeatMapDateTap"
+      />
+      <view style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted);margin-top:8px">
+        少
+        <view class="heat-cell" style="width:12px;height:12px;display:inline-block;background:var(--bg-soft);border-radius:3px"></view>
+        <view class="heat-cell l1" style="width:12px;height:12px;display:inline-block;background:var(--brand);opacity:0.3;border-radius:3px"></view>
+        <view class="heat-cell l2" style="width:12px;height:12px;display:inline-block;background:var(--brand);opacity:0.55;border-radius:3px"></view>
+        <view class="heat-cell l3" style="width:12px;height:12px;display:inline-block;background:var(--brand);opacity:0.8;border-radius:3px"></view>
+        <view class="heat-cell l4" style="width:12px;height:12px;display:inline-block;background:var(--brand);opacity:1;border-radius:3px"></view>
+        多
+      </view>
+    </view>
+
+    <!-- 设置 -->
+    <view class="section-head">
+      <view class="sh-title">设置</view>
+    </view>
+    <view class="setting-item" bindtap="setReminderTime">
+      <text>⏰ 每日提醒</text>
+      <text class="si-val">{{settings.reminderTime || '21:00'}} ›</text>
+    </view>
+    <view class="setting-item" bindtap="setMakeupLimit">
+      <text>🔁 每月补卡</text>
+      <text class="si-val">{{settings.makeupLimit === 999 ? '无限制' : (settings.makeupLimit || 3) + ' 次'}} ›</text>
+    </view>
+    <view class="setting-item">
+      <text>🔔 同桌提醒</text>
+      <view class="switch {{settings.deskmateReminder !== false ? 'on' : ''}}" bindtap="toggleDeskmateReminder"></view>
+    </view>
+    <view class="setting-item" bindtap="toggleTheme">
+      <text>🎨 主题</text>
+      <text class="si-val" id="themeLabel">{{themeMode === 'dark' ? '深色' : '浅色'}} ›</text>
+    </view>
+    <view class="setting-item" bindtap="exportData">
+      <text>📤 数据导出</text>
+      <text class="si-val">P1 ›</text>
+    </view>
+    <view class="setting-item" bindtap="showHelp">
+      <text>📖 使用帮助</text>
+      <text class="si-val">›</text>
+    </view>
+    <view class="setting-item">
+      <text>ℹ️ 关于我们</text>
+      <text class="si-val">v1.0 ›</text>
+    </view>
+  </view>
+</view>

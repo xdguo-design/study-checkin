@@ -1,0 +1,132 @@
+.pomo-stats-page {
+  padding: 8px 16px 32px;
+  min-height: 100vh;
+  background: var(--bg-page);
+  display: flex;
+  flex-direction: column;
+}
+
+.nav-bar {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  background: var(--bg-page);
+  flex-shrink: 0;
+  gap: 12px;
+}
+
+.nav-back {
+  font-size: 22px;
+  color: var(--text-h1);
+  line-height: 1;
+}
+
+.nav-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-h1);
+}
+
+.page-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 16px 96px;
+}
+
+.page-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.stat-3 {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.s3 {
+  flex: 1;
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  padding: 16px 8px;
+  box-shadow: var(--shadow-card);
+  text-align: center;
+}
+
+.s3v {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-h1);
+}
+
+.s3l {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0 12px;
+}
+
+.sh-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-h2);
+}
+
+.bar-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 120px;
+  padding: 12px 8px 24px;
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  margin-bottom: 12px;
+}
+
+.bar {
+  flex: 1;
+  background: var(--brand);
+  border-radius: 6px 6px 0 0;
+  min-height: 8px;
+  position: relative;
+}
+
+.bar-day {
+  position: absolute;
+  bottom: -18px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.task-card {
+  background: var(--bg-card);
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.tc-name {
+  font-size: 14px;
+  color: var(--text-h2);
+  font-weight: 500;
+}
+
+.tc-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}

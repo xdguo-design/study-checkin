@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFDFB0"/><stop offset=".55" stop-color="#FFB57D"/><stop offset="1" stop-color="#FF9A76"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8FDCEB"/><stop offset="1" stop-color="#2E93B8"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="320" fill="url(#sky)"/>
+  <circle cx="300" cy="96" r="42" fill="#FFF3CE" opacity=".95"/>
+  <rect y="168" width="400" height="110" fill="url(#sea)"/>
+  <path d="M0 214 C90 188 150 238 210 214 C270 190 330 226 400 208 V320 H0 Z" fill="#E9C79B"/>
+  <path d="M0 228 C80 204 150 244 210 226 C280 206 340 236 400 222 V320 H0 Z" fill="#DFB284"/>
+  <g fill="#1E2B2F">
+    <path d="M96 214 C88 176 92 150 108 130 C112 150 106 172 118 196 C124 206 120 212 112 214 Z"/>
+    <path d="M104 214 C120 178 138 164 160 156 C150 176 140 192 128 214 Z"/>
+    <path d="M84 214 C84 196 90 184 100 176 C96 190 100 200 106 214 Z"/>
+  </g>
+  <path d="M300 214 C306 186 304 170 316 158 C324 176 322 196 318 214 Z" fill="#1E2B2F"/>
+</svg>

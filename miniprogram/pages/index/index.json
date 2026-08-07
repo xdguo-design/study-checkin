@@ -1,0 +1,7 @@
+{
+  "usingComponents": {
+    "progress-ring": "/components/progress-ring/progress-ring",
+    "task-row": "/components/task-row/task-row"
+  },
+  "enablePullDownRefresh": true
+}

@@ -1,0 +1,477 @@
+/* pages/circle-room/circle-room.wxss */
+.container {
+  padding: 0 0 32rpx;
+  background: var(--bg-page);
+  min-height: 100vh;
+}
+
+/* 导航栏 - 对应原型 .detail-nav */
+.detail-nav {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 32rpx 32rpx;
+  gap: 16rpx;
+  background: transparent;
+  margin: 0;
+}
+
+/* 返回按钮 - 对应原型 width: 32px; height: 32px; border-radius: 50% */
+.back-btn {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+  font-weight: 600;
+  box-shadow: 0 4rpx 24rpx rgba(255, 138, 61, 0.08);
+  color: #2B2520;
+  padding: 0;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.back-btn::after {
+  border: none;
+}
+
+.detail-title {
+  flex: 1;
+  font-size: 34rpx;
+  font-weight: 700;
+  text-align: center;
+  color: #2B2520;
+  white-space: nowrap;
+  margin-right: 64rpx;
+  line-height: 64rpx;
+}
+
+/* 加载状态 */
+.loading-state {
+  display: flex;
+  justify-content: center;
+  padding: 200rpx 0;
+  color: var(--text-secondary);
+  font-size: 28rpx;
+}
+
+/* 通用段落容器 */
+.detail-section,
+.room-section,
+.summary-section,
+.waiting-section {
+  padding: 0 0 40rpx;
+}
+
+/* ============ 渐变封面（未加入/等待/总结头部） ============ */
+.circle-cover {
+  margin: 0 32rpx 32rpx;
+  border-radius: 40rpx;
+  padding: 64rpx 40rpx;
+  color: #fff;
+  text-align: center;
+}
+
+.cc-status {
+  display: inline-block;
+  padding: 6rpx 24rpx;
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 20rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+  margin-bottom: 24rpx;
+}
+
+.cc-name {
+  font-size: 44rpx;
+  font-weight: 700;
+  margin-bottom: 12rpx;
+}
+
+.cc-topic {
+  font-size: 26rpx;
+  opacity: 0.9;
+  margin-bottom: 28rpx;
+}
+
+.cc-countdown {
+  font-size: 26rpx;
+  opacity: 0.95;
+}
+
+/* ============ 信息卡 ============ */
+.circle-info-card {
+  background: #fff;
+  border-radius: 32rpx;
+  padding: 8rpx 32rpx;
+  margin: 0 32rpx 32rpx;
+  box-shadow: var(--shadow);
+}
+
+.cic-row {
+  display: flex;
+  padding: 24rpx 0;
+  border-bottom: 2rpx solid var(--border);
+  font-size: 28rpx;
+  align-items: baseline;
+}
+
+.cic-row:last-child {
+  border-bottom: none;
+}
+
+.cic-label {
+  width: 140rpx;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.cic-value {
+  flex: 1;
+  color: var(--text-primary);
+}
+
+/* 成员头像横排 */
+.member-avatars-row {
+  display: flex;
+  padding: 0 32rpx 32rpx;
+  gap: 16rpx;
+  flex-wrap: wrap;
+}
+
+.member-big-ava {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36rpx;
+}
+
+/* ============ 保存按钮区 ============ */
+.save-btn-bar {
+  padding: 32rpx;
+}
+
+.save-btn {
+  width: 100%;
+  padding: 28rpx;
+  border-radius: 28rpx;
+  background: var(--c-purple);
+  color: #fff;
+  border: none;
+  font-size: 32rpx;
+  font-weight: 600;
+  box-shadow: 0 12rpx 32rpx rgba(168, 85, 247, 0.3);
+  line-height: 1.2;
+}
+
+.save-btn::after {
+  border: none;
+}
+
+.save-btn:active {
+  opacity: 0.9;
+}
+
+.save-btn.disabled {
+  opacity: 0.5;
+}
+
+.save-btn.archive-btn {
+  background: #fff;
+  color: var(--primary);
+  border: 2rpx solid var(--primary);
+  box-shadow: none;
+}
+
+/* ============ 进行中：倒计时条 ============ */
+.room-countdown-bar {
+  margin: 0 32rpx 16rpx;
+  background: #FFE8E6;
+  border-radius: 24rpx;
+  padding: 20rpx 28rpx;
+  display: flex;
+  justify-content: space-between;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.room-section-title {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--text-secondary);
+  padding: 16rpx 36rpx;
+}
+
+/* ============ 今日看板 ============ */
+.room-board {
+  background: #fff;
+  border-radius: 32rpx;
+  padding: 28rpx;
+  margin: 0 32rpx;
+  box-shadow: var(--shadow);
+}
+
+.board-row {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 16rpx 0;
+  border-bottom: 2rpx solid var(--border);
+}
+
+.board-row:last-child {
+  border-bottom: none;
+}
+
+.br-ava {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 50%;
+  background: var(--primary-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  flex-shrink: 0;
+}
+
+.br-name {
+  width: 80rpx;
+  font-size: 26rpx;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.br-bar {
+  flex: 1;
+  height: 16rpx;
+  background: var(--bg-page);
+  border-radius: 8rpx;
+  overflow: hidden;
+}
+
+.br-bar-fill {
+  height: 100%;
+  background: var(--success);
+  border-radius: 8rpx;
+  transition: width 0.3s;
+}
+
+.br-num {
+  font-size: 24rpx;
+  color: var(--text-secondary);
+  width: 72rpx;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.br-encourage {
+  font-size: 28rpx;
+  flex-shrink: 0;
+}
+
+/* ============ 聊天区 ============ */
+.room-chat {
+  background: #fff;
+  border-radius: 32rpx;
+  padding: 28rpx;
+  margin: 0 32rpx;
+  max-height: 400rpx;
+  min-height: 240rpx;
+  box-shadow: var(--shadow);
+}
+
+.chat-empty {
+  text-align: center;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+  padding: 60rpx 0;
+}
+
+.chat-msg {
+  margin-bottom: 20rpx;
+  font-size: 26rpx;
+  line-height: 1.5;
+}
+
+.cm-name {
+  font-weight: 600;
+  color: var(--c-purple);
+  margin-right: 12rpx;
+}
+
+.chat-msg.me .cm-name {
+  color: var(--primary);
+}
+
+.cm-text {
+  color: var(--text-primary);
+}
+
+/* ============ 输入区 ============ */
+.room-input-bar {
+  display: flex;
+  gap: 16rpx;
+  padding: 24rpx 32rpx 16rpx;
+}
+
+.ri-input {
+  flex: 1;
+  border: 2rpx solid var(--border);
+  background: #fff;
+  padding: 20rpx 28rpx;
+  border-radius: 44rpx;
+  font-size: 26rpx;
+}
+
+.ri-send {
+  background: var(--c-purple);
+  color: #fff;
+  border: none;
+  padding: 0 36rpx;
+  border-radius: 44rpx;
+  font-size: 26rpx;
+  font-weight: 600;
+  line-height: 80rpx;
+}
+
+.ri-send::after {
+  border: none;
+}
+
+/* ============ 快速打卡 ============ */
+.room-quick-checkin {
+  margin: 0 32rpx 40rpx;
+  padding: 24rpx;
+  border: 2rpx dashed var(--primary);
+  border-radius: 28rpx;
+  text-align: center;
+  color: var(--primary);
+  font-size: 26rpx;
+  font-weight: 600;
+  background: var(--primary-light);
+}
+
+/* ============ 已结束：圈子总结 ============ */
+.summary-hero {
+  margin: 0 32rpx 32rpx;
+  padding: 64rpx 40rpx;
+  background: #fff;
+  border-radius: 40rpx;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
+.sh-emoji {
+  font-size: 96rpx;
+  margin-bottom: 24rpx;
+}
+
+.sh-text {
+  font-size: 26rpx;
+  color: var(--text-secondary);
+}
+
+.sh-num {
+  font-size: 44rpx;
+  font-weight: 700;
+  color: var(--c-purple);
+  margin: 12rpx 0;
+}
+
+.sh-sub {
+  font-size: 24rpx;
+  color: var(--text-tertiary);
+}
+
+.summary-list-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  padding: 16rpx 32rpx 24rpx;
+}
+
+.summary-members {
+  margin: 0 32rpx 32rpx;
+  background: #fff;
+  border-radius: 32rpx;
+  padding: 8rpx 32rpx;
+  box-shadow: var(--shadow);
+}
+
+.sm-row {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 24rpx 0;
+  border-bottom: 2rpx solid var(--border);
+}
+
+.sm-row:last-child {
+  border-bottom: none;
+}
+
+.sm-ava {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+}
+
+.sm-name {
+  flex: 1;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.sm-progress {
+  font-size: 24rpx;
+  color: var(--text-secondary);
+}
+
+.sm-mvp {
+  font-size: 24rpx;
+  color: #F5C518;
+  font-weight: 600;
+  margin-left: 12rpx;
+}
+
+/* 高光时刻 */
+.summary-highlight {
+  margin: 0 32rpx;
+  background: linear-gradient(135deg, #F5E8FF 0%, #FFF8F1 100%);
+  border-radius: 32rpx;
+  padding: 40rpx;
+  text-align: center;
+}
+
+.hh-text {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--c-purple);
+  line-height: 1.5;
+}
+
+.hh-from {
+  font-size: 24rpx;
+  color: var(--text-secondary);
+  margin-top: 16rpx;
+}
+
+/* ============ 等待开始状态 ============ */
+.waiting-tip {
+  text-align: center;
+  padding: 40rpx 64rpx;
+  color: var(--text-secondary);
+  font-size: 26rpx;
+  line-height: 1.6;
+}

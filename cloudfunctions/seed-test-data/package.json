@@ -1,0 +1,9 @@
+{
+  "name": "seed-test-data",
+  "version": "1.0.0",
+  "description": "演示用：批量创建颜色警告与长期计划测试数据",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

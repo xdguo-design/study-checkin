@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>同途打卡 · 新功能完整原型（v2 + v3 合并）</title>
+<style>
+:root {
+  --bg-page: #FFF8F1;
+  --bg-card: #FFFFFF;
+  --primary: #FF8A3D;
+  --primary-light: #FFF0E5;
+  --text-primary: #2B2520;
+  --text-secondary: #8C857F;
+  --text-tertiary: #B5AEA8;
+  --success: #3FB950;
+  --danger: #F85149;
+  --warning: #F5C518;
+  --expire: #FF6B35;
+  --border: #F0E8DE;
+  --shadow: 0 2px 12px rgba(255, 138, 61, 0.08);
+  --shadow-lg: 0 8px 32px rgba(255, 138, 61, 0.15);
+
+  /* 多色主题 */
+  --c-orange: #FF8A3D;
+  --c-blue: #3DA9FC;
+  --c-green: #3FB950;
+  --c-yellow: #F5C518;
+  --c-purple: #A855F7;
+  --c-red: #F85149;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: linear-gradient(135deg, #FFE8D6 0%, #FFF8F1 50%, #FFE0CC 100%);
+  min-height: 100vh;
+  padding: 32px 16px;
+  color: var(--text-primary);
+}
+
+.container { max-width: 1800px; margin: 0 auto; }
+
+h1 {
+  text-align: center;
+  font-size: 40px;
+  margin-bottom: 12px;
+  color: var(--primary);
+}
+
+.subtitle {
+  text-align: center;
+  color: var(--text-secondary);
+  margin-bottom: 48px;
+  font-size: 16px;
+}
+
+.section {
+  margin-bottom: 80px;
+  padding-bottom: 24px;
+  border-bottom: 2px dashed var(--border);
+}
+
+.section:last-child {
+  border-bottom: none;
+}
+
+.section-title {
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.section-title .badge {
+  background: var(--primary);
+  color: white;
+  font-size: 14px;
+  padding: 6px 14px;
+  border-radius: 14px;
+  font-weight: 400;
+}
+
+.section-title .badge.green { background: var(--success); }
+.section-title .badge.blue { background: var(--c-blue); }
+.section-title .badge.purple { background: var(--c-purple); }
+.section-title .badge.gray { background: #999; }
+
+.section-desc {
+  color: var(--text-secondary);
+  font-size: 15px;
+  margin-bottom: 32px;
+  line-height: 1.6;
+}
+
+.screen-row {
+  display: flex;
+  gap: 28px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.screen-label {
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 12px;
+  font-weight: 600;
+}
+
+/* ============ 手机壳 ============ */
+.phone {
+  width: 360px;
+  height: 760px;
+  background: var(--bg-page);
+  border-radius: 36px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.phone-header {
+  background: linear-gradient(135deg, var(--primary), #FFA870);
+  padding: 48px 20px 16px;
+  color: white;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.phone-header .nav-back {
+  position: absolute;
+  top: 48px;
+  left: 20px;
+  font-size: 22px;
+}
+.phone-header .nav-title {
+  font-size: 17px;
+  font-weight: 600;
+  text-align: center;
+}
+.phone-header .nav-save {
+  position: absolute;
+  top: 48px;
+  right: 20px;
+  font-size: 13px;
+  background: rgba(255,255,255,0.25);
+  padding: 5px 12px;
+  border-radius: 14px;
+}
+.phone-header .nav-more {
+  position: absolute;
+  top: 48px;
+  right: 20px;
+  font-size: 20px;
+}
+
+.phone-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 20px;
+}
+
+.phone-body::-webkit-scrollbar { display: none; }
+
+/* ============ 通用卡片 ============ */
+.card {
+  background: var(--bg-card);
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: var(--shadow);
+  margin-bottom: 12px;
+}
+
+/* ============ 统计 ============ */
+.stat-row {
+  display: flex;
+  justify-content: space-around;
+  text-align: center;
+}
+
+.stat-item {
+  flex: 1;
+}
+
+.stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.stat-divider {
+  width: 1px;
+  background: var(--border);
+  margin: 0 6px;
+}
+
+/* ============ Tab 切换 ============ */
+.tabs {
+  display: flex;
+  background: var(--bg-card);
+  border-radius: 10px;
+  padding: 3px;
+  margin-bottom: 12px;
+}
+
+.tab {
+  flex: 1;
+  text-align: center;
+  padding: 7px;
+  border-radius: 7px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.tab.active {
+  background: var(--primary);
+  color: white;
+  font-weight: 600;
+}
+
+/* ============ 时间轴 ============ */
+.timeline-item {
+  display: flex;
+  align-items: center;
+  padding: 10px 14px;
+  background: var(--bg-card);
+  border-radius: 10px;
+  margin-bottom: 6px;
+  border-left: 4px solid var(--c-orange);
+}
+
+.timeline-item.today {
+  background: linear-gradient(135deg, #FFF0E5, #FFFFFF);
+  border-left-color: var(--primary);
+  box-shadow: 0 2px 6px rgba(255, 138, 61, 0.15);
+}
+
+.timeline-item.completed {
+  border-left-color: var(--success);
+}
+
+.timeline-item.missed {
+  border-left-color: var(--danger);
+  background: rgba(248, 81, 73, 0.05);
+}
+
+.timeline-date {
+  font-weight: 600;
+  font-size: 13px;
+  margin-right: 6px;
+  min-width: 50px;
+}
+
+.timeline-weekday {
+  color: var(--text-secondary);
+  font-size: 11px;
+  margin-right: 10px;
+}
+
+.timeline-status {
+  margin-left: auto;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.status-pending { background: rgba(245, 197, 24, 0.15); color: #B8860B; }
+.status-completed { background: rgba(63, 185, 80, 0.15); color: var(--success); }
+.status-missed { background: rgba(248, 81, 73, 0.15); color: var(--danger); }
+.status-skip { background: var(--bg-page); color: var(--text-tertiary); }
+
+.timeline-badge {
+  background: var(--primary);
+  color: white;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-left: 4px;
+}
+
+/* ============ 计划列表卡片（含颜色警告）============ */
+.plan-list-card {
+  background: var(--bg-card);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow);
+  position: relative;
+}
+
+.plan-list-card.expiring {
+  box-shadow: 0 4px 14px rgba(255, 107, 53, 0.2);
+}
+
+.plan-list-card.overdue {
+  box-shadow: 0 4px 14px rgba(248, 81, 73, 0.25);
+}
+
+.color-bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+}
+
+.color-bar.warning { background: var(--warning); }
+.color-bar.expiring {
+  background: var(--expire);
+  animation: pulse-bar 2s infinite;
+}
+.color-bar.overdue {
+  background: var(--danger);
+  animation: pulse-bar 1.5s infinite;
+}
+
+@keyframes pulse-bar {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.plan-content {
+  padding: 12px 14px 12px 16px;
+}
+
+.plan-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.plan-icon {
+  font-size: 22px;
+  margin-right: 8px;
+}
+
+.plan-name {
+  font-size: 15px;
+  font-weight: 600;
+  flex: 1;
+}
+
+.plan-badge {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 7px;
+  font-weight: 600;
+  margin-left: 4px;
+}
+
+.badge-long { background: rgba(168, 85, 247, 0.15); color: var(--c-purple); }
+.badge-short { background: rgba(61, 169, 252, 0.15); color: var(--c-blue); }
+.badge-warning { background: rgba(245, 197, 24, 0.15); color: #B8860B; }
+.badge-expiring { background: rgba(255, 107, 53, 0.15); color: var(--expire); }
+.badge-overdue { background: rgba(248, 81, 73, 0.15); color: var(--danger); }
+
+.plan-meta-row {
+  display: flex;
+  align-items: center;
+  font-size: 11px;
+  color: var(--text-secondary);
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.meta-text { font-size: 11px; }
+
+.time-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  background: var(--primary-light);
+  color: var(--primary);
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  margin-left: 4px;
+}
+
+/* ============ 番茄钟 ============ */
+.pomodoro-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 20px;
+}
+
+.pomodoro-icon {
+  font-size: 42px;
+  margin-bottom: 12px;
+}
+
+.timer-circle {
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--primary) 0deg,
+    var(--primary) var(--progress, 0deg),
+    rgba(255, 138, 61, 0.15) var(--progress, 0deg),
+    rgba(255, 138, 61, 0.15) 360deg
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.timer-inner {
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: var(--bg-page);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.timer-display {
+  font-size: 48px;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -2px;
+}
+
+.timer-status {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.timer-cycle {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 20px;
+}
+
+.btn-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 240px;
+}
+
+.btn {
+  padding: 12px;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+}
+
+.btn-primary { background: var(--primary); color: white; }
+.btn-secondary { background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border); }
+.btn-danger { background: rgba(248, 81, 73, 0.1); color: var(--danger); }
+
+/* 番茄钟设置 */
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.radio-item {
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.radio-item.active {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+.radio-circle {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  margin-right: 10px;
+  position: relative;
+}
+
+.radio-item.active .radio-circle { border-color: var(--primary); }
+.radio-item.active .radio-circle::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--primary);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* 统计条形图 */
+.bar-chart {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  height: 100px;
+  margin: 16px 0;
+  padding: 0 4px;
+}
+
+.bar-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+}
+
+.bar {
+  width: 18px;
+  background: linear-gradient(to top, var(--primary), #FFA870);
+  border-radius: 3px 3px 0 0;
+  margin-bottom: 4px;
+}
+
+.bar-value { font-size: 10px; font-weight: 600; margin-bottom: 2px; }
+.bar-label { font-size: 10px; color: var(--text-secondary); }
+
+/* ============ 表单 ============ */
+.form-section {
+  background: var(--bg-card);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+
+.form-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.form-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--text-primary);
+  margin-bottom: 10px;
+}
+
+/* 分类选择 */
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.category-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 0;
+  border-radius: 10px;
+  background: var(--bg-page);
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.category-item.active {
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.category-icon {
+  font-size: 22px;
+  margin-bottom: 3px;
+}
+
+/* 主题色 */
+.color-row {
+  display: flex;
+  gap: 10px;
+}
+
+.color-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 3px solid white;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.color-dot.active {
+  box-shadow: 0 0 0 2px var(--primary);
+}
+
+.color-orange { background: #FF8A3D; }
+.color-blue { background: #3DA9FC; }
+.color-green { background: #3FB950; }
+.color-yellow { background: #F5C518; }
+.color-purple { background: #A855F7; }
+.color-red { background: #F85149; }
+
+/* 时间段 - 核心新功能 */
+.time-slot-section {
+  background: var(--bg-card);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+
+.time-slot-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.time-slot-title {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.time-slot-toggle {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  border-radius: 11px;
+  background: var(--border);
+  transition: all 0.3s;
+}
+
+.time-slot-toggle.on { background: var(--primary); }
+.time-slot-toggle::after {
+  content: '';
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: white;
+  top: 2px;
+  left: 2px;
+  transition: all 0.3s;
+}
+.time-slot-toggle.on::after { left: 20px; }
+
+.time-slot-content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.time-input {
+  flex: 1;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 15px;
+  color: var(--text-primary);
+  text-align: center;
+  background: var(--bg-page);
+}
+
+.time-divider {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.time-duration {
+  margin-top: 10px;
+  padding: 8px 12px;
+  background: var(--primary-light);
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.duration-presets {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.preset-chip {
+  padding: 5px 10px;
+  border-radius: 14px;
+  background: var(--bg-page);
+  color: var(--text-secondary);
+  font-size: 11px;
+  border: 1px solid var(--border);
+}
+
+.preset-chip.active {
+  background: var(--primary-light);
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+/* 任务列表 */
+.task-item {
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  background: var(--bg-page);
+  border-radius: 8px;
+  margin-bottom: 6px;
+}
+
+.task-checkbox {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  margin-right: 10px;
+}
+
+.task-name {
+  flex: 1;
+  font-size: 13px;
+}
+
+.task-delete {
+  color: var(--danger);
+  font-size: 16px;
+}
+
+.add-task-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+/* 通知卡 */
+.notification-card {
+  background: white;
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 8px;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  border-left: 3px solid var(--primary);
+}
+
+.notif-icon {
+  font-size: 24px;
+  margin-right: 10px;
+}
+
+.notif-content { flex: 1; }
+.notif-title { font-size: 13px; font-weight: 600; margin-bottom: 1px; }
+.notif-desc { font-size: 11px; color: var(--text-secondary); }
+.notif-time { font-size: 10px; color: var(--text-tertiary); }
+
+/* 详情页头部 */
+.detail-header {
+  background: linear-gradient(135deg, var(--primary), #FFA870);
+  padding: 20px;
+  color: white;
+  text-align: center;
+  border-radius: 14px;
+  margin-bottom: 12px;
+}
+
+.detail-icon { font-size: 36px; margin-bottom: 6px; }
+.detail-title { font-size: 18px; font-weight: 700; margin-bottom: 3px; }
+.detail-time {
+  font-size: 12px;
+  opacity: 0.9;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255,255,255,0.2);
+  padding: 3px 10px;
+  border-radius: 10px;
+}
+
+/* 注释 */
+.annotation {
+  background: #FFF9E6;
+  border-left: 4px solid var(--warning);
+  padding: 10px 14px;
+  border-radius: 4px;
+  font-size: 12px;
+  color: #8B6914;
+  margin-top: 12px;
+  line-height: 1.7;
+}
+.annotation strong { color: #B8860B; }
+
+/* 数据流 */
+.flow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0;
+  flex-wrap: wrap;
+}
+
+.flow-box {
+  background: var(--bg-card);
+  border: 2px solid var(--primary);
+  color: var(--primary);
+  padding: 6px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.flow-arrow { color: var(--primary); font-size: 16px; }
+
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>🍊 同途打卡 · 新功能完整原型</h1>
+<p class="subtitle">📆 长期计划 · 🚨 颜色警告 · ⏰ 每日时间段 · 🍅 番茄钟 · 设计原型 v2.0（合并版）</p>
+
+<!-- ========== 需求总览 ========== -->
+<div class="section">
+<h2 class="section-title">📋 需求总览 <span class="badge">4 个功能</span></h2>
+
+<div style="background:var(--bg-card);border-radius:16px;padding:24px;box-shadow:var(--shadow);max-width:1400px;margin:0 auto">
+<div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:16px">
+  <div style="background:var(--bg-page);padding:16px;border-radius:12px;border-left:4px solid var(--primary)">
+    <h3 style="font-size:15px;margin-bottom:8px">📆 功能 1：长期计划</h3>
+    <p style="font-size:12px;color:var(--text-secondary);line-height:1.6">未来一段时间的每日计划，含时间轴视图、长期/短期徽章、预打卡</p>
+  </div>
+  <div style="background:var(--bg-page);padding:16px;border-radius:12px;border-left:4px solid var(--c-yellow)">
+    <h3 style="font-size:15px;margin-bottom:8px">🚨 功能 2：颜色警告</h3>
+    <p style="font-size:12px;color:var(--text-secondary);line-height:1.6">4 级颜色警告（绿/黄/橙/红）+ 闪烁动画 + 徽章</p>
+  </div>
+  <div style="background:var(--bg-page);padding:16px;border-radius:12px;border-left:4px solid var(--c-purple)">
+    <h3 style="font-size:15px;margin-bottom:8px">⏰ 功能 3：每日时间段</h3>
+    <p style="font-size:12px;color:var(--text-secondary);line-height:1.6">指定每天的时间段（如上午 2 小时）+ 时间提醒</p>
+  </div>
+  <div style="background:var(--bg-page);padding:16px;border-radius:12px;border-left:4px solid #999">
+    <h3 style="font-size:15px;margin-bottom:8px">🍅 功能 4：番茄钟 <span style="font-size:10px;background:#999;color:white;padding:2px 6px;border-radius:6px;margin-left:4px">次要</span></h3>
+    <p style="font-size:12px;color:var(--text-secondary);line-height:1.6">25+5 经典模式 + 自定义 + 统计（暂缓）</p>
+  </div>
+</div>
+</div>
+
+</div>
+
+<!-- ========== 功能 1：长期计划 ========== -->
+<div class="section">
+<h2 class="section-title">📆 功能 1：长期计划（时间轴视图）</h2>
+<p class="section-desc">展示未来一段时间的每日计划，含 4 种状态显示、长期/短期徽章。</p>
+
+<div class="screen-row">
+  <!-- 时间轴视图 -->
+  <div>
+    <div class="phone">
+      <div class="phone-header">
+        <span class="nav-back">←</span>
+        <span class="nav-title">考研英语</span>
+        <span class="nav-more">⋯</span>
+      </div>
+      <div class="phone-body">
+        <div class="card">
+          <div class="stat-row">
+            <div class="stat-item">
+              <div class="stat-value">126</div>
+              <div class="stat-label">总天数</div>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <div class="stat-value">5</div>
+              <div class="stat-label">已完成</div>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <div class="stat-value">96</div>
+              <div class="stat-label">连续</div>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <div class="stat-value">4%</div>
+              <div class="stat-label">完成率</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <div class="tab">月历</div>
+          <div class="tab active">时间轴</div>
+          <div class="tab">笔记</div>
+          <div class="tab">统计</div>
+        </div>
+
+        <div class="timeline-item today">
+          <div>
+            <div class="timeline-date">7月28日</div>
+            <div class="timeline-weekday">周二</div>
+          </div>
+          <span class="timeline-badge">今日</span>
+          <span class="timeline-status status-pending" style="margin-left:auto">待打卡 2</span>
+        </div>
+
+        <div class="timeline-item">
+          <div>
+            <div class="timeline-date">7月29日</div>
+            <div class="timeline-weekday">周三</div>
+          </div>
+          <span class="timeline-status status-pending" style="margin-left:auto">待打卡 2</span>
+        </div>
+
+        <div class="timeline-item">
+          <div>
+            <div class="timeline-date">7月30日</div>
+            <div class="timeline-weekday">周四</div>
+          </div>
+          <span class="timeline-status status-pending" style="margin-left:auto">待打卡 2</span>
+        </div>
+
+        <div class="timeline-item completed">
+          <div>
+            <div class="timeline-date">7月27日</div>
+            <div class="timeline-weekday">周一</div>
+          </div>
+          <span class="timeline-status status-completed" style="margin-left:auto">✓ 已完成</span>
+        </div>
+
+        <div class="timeline-item missed">
+          <div>
+            <div class="timeline-date">7月26日</div>
+            <div class="timeline-weekday">周日</div>
+          </div>
+          <span class="timeline-status status-missed" style="margin-left:auto">⚠️ 漏打卡</span>
+        </div>
+
+        <div class="timeline-item">
+          <div>
+            <div class="timeline-date">7月25日</div>
+            <div class="timeline-weekday">周六</div>
+          </div>
+          <span class="timeline-status status-skip" style="margin-left:auto">非计划日</span>
+        </div>
+
+        <div class="annotation">
+          <strong>💡 4 种状态：</strong><br>
+          • ✅ 已完成（绿色）<br>
+          • ⏳ 待打卡（橙色）<br>
+          • ⚠️ 漏打卡（红色）<br>
+          • 📅 非计划日（灰色）
+        </div>
+      </div>
+    </div>
+    <div class="screen-label">📆 时间轴视图</div>
+  </div>
+
+  <!-- 长期计划徽章 -->
+  <div>
+    <div class="phone">
+      <div class="phone-header">
+        <span class="nav-title">📚 我的计划</span>
+      </div>
+      <div class="phone-body">
+        <div class="plan-list-card">
+          <div class="color-bar"></div>
+          <div class="plan-content">
+            <div class="plan-header">
+              <span class="plan-icon">📖</span>
+              <span class="plan-name">考研英语</span>
+              <span class="plan-badge badge-long">📆 长期</span>
+              <span class="time-tag">⏰ 8:00-10:00</span>
+            </div>
+            <div class="plan-meta-row">
+              <span class="meta-text"><strong>126</strong> 天 · <strong>96</strong> 天剩余</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="plan-list-card" style="margin-top:8px">
+          <div class="color-bar"></div>
+          <div class="plan-content">
+            <div class="plan-header">
+              <span class="plan-icon">🏃</span>
+              <span class="plan-name">健身 30 天</span>
+              <span class="plan-badge badge-short">📆 短期</span>
+              <span class="time-tag">⏰ 19:00-20:00</span>
+            </div>
+            <div class="plan-meta-row">
+              <span class="meta-text"><strong>30</strong> 天 · <strong>2</strong> 天剩余</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="plan-list-card" style="margin-top:8px">
+          <div class="color-bar"></div>
+          <div class="plan-content">
+            <div class="plan-header">
+              <span class="plan-icon">📚</span>
+              <span class="plan-name">读书 30 天</span>
+              <span class="plan-badge badge-short">📆 短期</span>
+              <span class="time-tag">⏰ 14:00-16:00</span>
+            </div>
+            <div class="plan-meta-row">
+              <span class="meta-text"><strong>30</strong> 天 · <strong>5</strong> 天剩余</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="annotation">
+          <strong>💡 徽章：</strong><br>
+          • 长期计划（>=30天）：紫色 📆 长期<br>
+          • 短期计划（<30天）：蓝色 📆 短期<br>
+          • 时间段：橙色 ⏰ HH:MM-HH:MM
+        </div>
+      </div>
+    </div>
+    <div class="screen-label">📋 长期/短期徽章 + 时间段</div>
+  </div>
+</div>
+</div>
+
+<!-- ========== 功能 2：颜色警告 ========== -->
+<div class="section">
+<h2 class="section-title">🚨 功能 2：颜色警告</h2>
+<p class="section-desc">4 级颜色警告机制，根据剩余天数和打卡状态智能提醒。</p>
+
+<div class="screen-row">
+  <!-- 正常 -->
+  <div>
+    <div class="phone">
+      <div class="phone-header">
+        <span class="nav-title">📚 我的计划</span>
+      </div>
+      <div class="phone-body">
+        <div class="plan-list-card">
+          <div class="color-bar"></div>
+          <div class="plan-content">
+            <div class="plan-header">
+              <span class="plan-icon">📖</span>
+              <span class="plan-name">考研英语</span>
+              <span class="plan-badge badge-long">📆 长期</span>
+            </div>
+            <div class="plan-meta-row">
+              <span class="meta-text"><strong>96</strong> 天剩余 · <strong style="color:var(--success)">正常</strong></span>
+            </div>
+          </div>
+        </div>
+        <div class="annotation">
+          <strong>🟢 正常</strong><br>
+          • 距结束 > 7 天<br>
+          • 主题色 + 无警告
+        </div>
+      </div>
+    </div>
+    <div class="screen-label">🟢 正常</div>
+  </div>
+
+  <!-- 黄色 -->
+  <div>
+    <div class="phone">
+      <div class="phone-header">
+        <span class="nav-title">📚 我的计划</span>
+      </div>
+      <div class="phone-body">
+        <div class="plan-list-card" style="box-shadow: 0 4px 14px rgba(245, 197, 24, 0.25);">
+          <div class="color-bar warning"></div>
+          <div class="plan-content">
+            <div class="plan-header">
+              <span class="plan-icon">📚</span>
+              <span class="plan-name">读书 30 天</span>
+              <span class="plan-badge badge-warning">⚠️ 今日未打卡</span>
+            </div>
+            <div class="plan-meta-row">
+              <span class="meta-text"><strong>5</strong> 天剩余 · <strong style="color:#B8860B">提醒</strong></span>
+            </div>
+          </div>
+        </div>
+        <div class="annotation">
+          <strong>🟡 提醒</strong><br>
+          • 距结束 3-7 天<br>
+          • 黄色 + ⚠️<br>
+          • 不闪烁
+        </div>
+      </div>
+    </div>
+    <div class="screen-label">🟡 提醒</div>
+  </div>
+
+  <!-- 橙色 -->
+  <div>
+    <div class="phone">
+      <div class="phone-header">
+        <span class="nav-title">📚 我的计划</span>
+      </div>
+      <div class="phone-body">
+        <div class="plan-list-card expiring">
+          <div class="color-bar expiring"></div>
+          <div class="plan-content">
+            <div class="plan-header">
+              <span class="plan-icon">🏃</span>
+              <span class="plan-name">健身 30 天</span>
+              <span class="plan-badge badge-expiring">🚨 还剩 2 天</span>
+            </div>
+            <div class="plan-meta-row">
+              <span class="meta-text"><strong>2</strong> 天剩余 · <strong style="color:var(--expire)">严重</strong></span>
+            </div>
+          </div>
+        </div>
+        <div class="annotation">
+          <strong>🟠 严重</strong><br>
+          • 距结束 ≤ 3 天<br>
+          • 橙色 + 🚨 + 闪烁
+        </div>
+      </div>
+    </div>
+    <div class="screen-label">🟠 严重</div>
+  </div>
+
+  <!-- 红色 -->
+  <div>
+    <div class="phone">
+      <div class="phone-header">
+        <span class="nav-title">📚 我的计划</span>
+      </div>
+      <div class="phone-body">
+        <div class="plan-list-card overdue">
+          <div class="color-bar overdue"></div>
+          <div class="plan-content">
+            <div class="plan-header">
+              <span class="plan-icon">🎯</span>
+              <span class="plan-name">20天习惯养成</span>
+              <span class="plan-badge badge-overdue">❌ 已过期</span>
+            </div>
+            <div class="plan-meta-row">
+              <span class="meta-text"><strong style="color:var(--danger)">已过期 3 天</strong></span>
+            </div>
+          </div>
+        </div>
+        <div class="annotation">
+          <strong>🔴 已过期</strong><br>
+          • 已超过结束日期<br>
+          • 红色 + ❌ + 闪烁
+        </div>
+      </div>
+    </div>
+    <div class="screen-label">🔴 过期</div>
+  </div>
+</div>
+</div>
+
+<!-- ========== 功能 3：每日时间段 ========== -->
+<div class="section">
+<h2 class="section-title">⏰ 功能 3：每日时间段</h2>
+<p class="section-desc">为计划指定每天的固定时间段（如上午 2 小时），含提醒和时段排序。</p>
+
+<div class="screen-row">
+  <!-- 创建计划 - 开启 -->
+  <div>
+    <div class="phone">
+      <div class="phone-header">
+        <span class="nav-back">←</span>
+        <span class="nav-title">新建计划</span>
+        <span class="nav-save">保存</span>
+      </div>
+      <div class="phone-body">
+        <div class="form-section">
+          <div class="form-label">计划名称</div>
+          <input class="form-input" value="考研英语" />
+        </div>
+
+        <div class="form-section">
+          <div class="form-label">分类</div>
+          <div class="category-grid">
+            <div class="category-item active">
+              <div class="category-icon">📖</div>
+              <span>学习</span>
+            </div>
+            <div class="category-item">
+              <div class="category-icon">🏃</div>
+              <span>运动</span>
+            </div>
+            <div class="category-item">
+              <div class="category-icon">📚</div>
+              <span>阅读</span>
+            </div>
+            <div class="category-item">
+              <div class="category-icon">🌱</div>
+              <span>习惯</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 时间段开关 -->
+        <div class="time-slot-section">
+          <div class="time-slot-header">
+            <span class="time-slot-title">⏰ 每日时间段</span>
+            <div class="time-slot-toggle on"></div>
+          </div>
+          <div class="time-slot-content">
+            <input class="time-input" value="08:00" readonly />
+            <span class="time-divider">至</span>
+            <input class="time-input" value="10:00" readonly />
+          </div>
+          <div class="time-duration">📊 共 2 小时 / 天</div>
+          <div class="duration-presets">
+            <span class="preset-chip">30 分钟</span>
+            <span class="preset-chip">1 小时</span>
+            <span class="preset-chip active">2 小时</span>
+            <span class="preset-chip">3 小时</span>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-label">频率</div>
+          <div style="display:flex;gap:6px">
+            <span class="preset-chip active">每天</span>
+            <span class="preset-chip">每周</span>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-label">目标周期</div>
+          <div style="display:flex;gap:10px">
+            <input class="form-input" value="2026-07-28" readonly style="flex:1;margin-bottom:0" />
+            <input class="form-input" value="2026-09-26" readonly style="flex:1;margin-bottom:0" />
+          </div>
+          <div style="margin-top:6px;font-size:11px;color:var(--text-secondary)">共 60 天 · 还剩 60 天</div>
+        </div>
+
+        <div class="annotation">
+          <strong>💡 时段说明：</strong><br>
+          • 开启后会在开始时间推送提醒<br>
+          • 每日到达时间自动显示计划<br>
+          • 累计时长统计
+        </div>
+      </div>
+    </div>
+    <div class="screen-label">⏰ 创建计划（开启时段）</div>
+  </div>
+
+  <!-- 首页 - 时段提醒 -->
+  <div>
+    <div class="phone">
+      <div class="phone-header">
+        <span class="nav-title">同途打卡</span>
+      </div>
+      <div class="phone-body">
+        <div style="margin-bottom:16px">
+          <div style="font-size:12px;color:var(--text-secondary)">上午 8:00</div>
+          <div style="font-size:20px;font-weight:700;margin-top:2px">早安 ☀️</div>
+        </div>
+
+        <div class="notification-card">
+          <div class="notif-icon">⏰</div>
+          <div class="notif-content">
+            <div class="notif-title">考研英语 · 开始时间到</div>
+            <div class="notif-desc">每天 8:00-10:00 · 还有 2 个任务</div>
+          </div>
+          <div class="notif-time">刚刚</div>
+        </div>
+
+        <div class="card">
+          <div style="font-size:11px;color:var(--text-secondary);margin-bottom:8px;font-weight:600">⏰ 今日计划（按时间排序）</div>
+          <div style="display:flex;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)">
+            <span style="font-size:11px;color:var(--primary);font-weight:600;width:70px">8:00-10:00</span>
+            <span style="font-size:12px">📖 考研英语</span>
+            <span style="margin-left:auto;font-size:11px;color:var(--success)">✓ 已完成</span>
+          </div>
+          <div style="display:flex;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)">
+            <span style="font-size:11px;color:var(--primary);font-weight:600;width:70px">14:00-16:00</span>
+            <span style="font-size:12px">📚 读书 30 天</span>
+          </div>
+          <div style="display:flex;align-items:center;padding:6px 0">
+            <span style="font-size:11px;color:var(--primary);font-weight:600;width:70px">19:00-20:00</span>
+            <span style="font-size:12px">🏃 健身 30 天</span>
+          </div>
+        </div>
+
+        <div class="annotation">
+          <strong>💡 首页优化：</strong><br>
+          • 时间段到达时显示顶部提醒<br>
+          • 今日计划按时间段排序<br>
+          • 自动高亮"进行中"
+        </div>
+      </div>
+    </div>
+    <div class="screen-label">🏠 首页时段提醒</div>
+  </div>
+
+  <!-- 详情页 - 时段横幅 -->
+  <div>
+    <div class="phone">
+      <div class="phone-header">
+        <span class="nav-back">←</span>
+        <span class="nav-title">考研英语</span>
+      </div>
+      <div class="phone-body">
+        <div class="detail-header">
+          <div class="detail-icon">📖</div>
+          <div class="detail-title">考研英语</div>
+          <div class="detail-time">⏰ 每天 08:00 - 10:00</div>
+        </div>
+
+        <div class="card">
+          <div class="stat-row">
+            <div class="stat-item">
+              <div class="stat-value">60</div>
+              <div class="stat-label">总天数</div>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <div class="stat-value">5</div>
+              <div class="stat-label">已完成</div>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <div class="stat-value">2h</div>
+              <div class="stat-label">每天时长</div>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <div class="stat-value">10h</div>
+              <div class="stat-label">累计时长</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="annotation">
+          <strong>💡 详情页优化：</strong><br>
+          • 顶部橙色横幅显示时间段<br>
+          • 统计卡片新增"每天时长"、"累计时长"<br>
+          • 累计 = 已完成 × 每天时长
+        </div>
+      </div>
+    </div>
+    <div class="screen-label">📖 详情页时段横幅</div>
+  </div>
+</div>
+</div>
+
+<!-- ========== 功能 4：番茄钟 ========== -->
+<div class="section">
+<h2 class="section-title">🍅 功能 4：番茄钟 <span class="badge gray">次要</span></h2>
+<p class="section-desc">经典番茄钟（25+5），含设置和统计页。按用户要求暂不作为重点。</p>
+
+<div class="screen-row">
+  <!-- 番茄钟主页 -->
+  <div>
+    <div class="phone">
+      <div class="phone-header">
+        <span class="nav-back">←</span>
+        <span class="nav-title">番茄钟</span>
+        <span class="nav-more">⚙️</span>
+      </div>
+      <div class="phone-body" style="display:flex;flex-direction:column;align-items:center;justify-content:center">
+        <div class="pomodoro-icon">🍅</div>
+        <div class="timer-circle" style="--progress: 240deg">
+          <div class="timer-inner">
+            <div class="timer-display">25:00</div>
+            <div class="timer-status">专注中</div>
+          </div>
+        </div>
+        <div class="timer-cycle">第 <strong>1</strong> 个番茄钟</div>
+        <div style="background:var(--bg-card);padding:8px 12px;border-radius:8px;margin-bottom:20px;font-size:11px;color:var(--text-secondary);box-shadow:var(--shadow)">
+          📖 关联：背单词
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-secondary">⏸️ 暂停</button>
+          <button class="btn btn-danger">⏹️ 结束</button>
+        </div>
+      </div>
+    </div>
+    <div class="screen-label">🍅 番茄钟主页</div>
+  </div>
+
+  <!-- 设置 -->
+  <div>
+    <div class="phone">
+      <div class="phone-header">
+        <span class="nav-back">←</span>
+        <span class="nav-title">番茄钟设置</span>
+      </div>
+      <div class="phone-body">
+        <h3 style="font-size:13px;margin-bottom:10px;color:var(--text-secondary)">专注时长</h3>
+        <div class="radio-group" style="margin-bottom:20px">
+          <div class="radio-item"><div class="radio-circle"></div>15 分钟</div>
+          <div class="radio-item active"><div class="radio-circle"></div><strong>25 分钟（推荐）</strong></div>
+          <div class="radio-item"><div class="radio-circle"></div>45 分钟</div>
+        </div>
+        <h3 style="font-size:13px;margin-bottom:10px;color:var(--text-secondary)">休息时长</h3>
+        <div class="radio-group">
+          <div class="radio-item active"><div class="radio-circle"></div><strong>5 分钟</strong></div>
+          <div class="radio-item"><div class="radio-circle"></div>10 分钟</div>
+        </div>
+      </div>
+    </div>
+    <div class="screen-label">⚙️ 番茄钟设置</div>
+  </div>
+
+  <!-- 统计 -->
+  <div>
+    <div class="phone">
+      <div class="phone-header">
+        <span class="nav-back">←</span>
+        <span class="nav-title">番茄钟统计</span>
+      </div>
+      <div class="phone-body">
+        <div class="card">
+          <div class="stat-row">
+            <div class="stat-item">
+              <div class="stat-value" style="color:var(--primary)">5</div>
+              <div class="stat-label">今日</div>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <div class="stat-value">125</div>
+              <div class="stat-label">总分钟</div>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <div class="stat-value">3</div>
+              <div class="stat-label">连续</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:13px;margin-bottom:12px">📊 最近 7 天</h3>
+          <div class="bar-chart">
+            <div class="bar-wrapper">
+              <div class="bar-value">7</div>
+              <div class="bar" style="height:80px"></div>
+              <div class="bar-label">周一</div>
+            </div>
+            <div class="bar-wrapper">
+              <div class="bar-value">5</div>
+              <div class="bar" style="height:60px"></div>
+              <div class="bar-label">周二</div>
+            </div>
+            <div class="bar-wrapper">
+              <div class="bar-value">9</div>
+              <div class="bar" style="height:95px"></div>
+              <div class="bar-label">周三</div>
+            </div>
+            <div class="bar-wrapper">
+              <div class="bar-value">6</div>
+              <div class="bar" style="height:70px"></div>
+              <div class="bar-label">周四</div>
+            </div>
+            <div class="bar-wrapper">
+              <div class="bar-value">3</div>
+              <div class="bar" style="height:40px"></div>
+              <div class="bar-label">周六</div>
+            </div>
+            <div class="bar-wrapper">
+              <div class="bar-value">8</div>
+              <div class="bar" style="height:90px"></div>
+              <div class="bar-label">周日</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="screen-label">📊 番茄钟统计</div>
+  </div>
+</div>
+</div>
+
+<!-- ========== 数据模型 ========== -->
+<div class="section">
+<h2 class="section-title">💾 数据模型（完整）</h2>
+
+<div style="max-width:1200px;margin:0 auto;background:var(--bg-card);border-radius:16px;padding:20px;box-shadow:var(--shadow)">
+<h3 style="font-size:14px;margin-bottom:10px">📦 plans 集合（包含所有新字段）</h3>
+<pre style="background:#f5f5f5;padding:14px;border-radius:8px;font-size:11px;overflow-x:auto;line-height:1.6">
+{
+  _id: 'plan_xxx',
+  name: '考研英语',
+  category: 'study',
+  color: 'orange',
+  icon: '📖',
+  status: 'active',
+  
+  // 频率（已有）
+  frequency: { type: 'daily', days: [] },
+  
+  // 周期（已有）
+  period: { start: '2026-07-28', end: '2026-09-26' },
+  
+  // 🔥 新增：每日时间段
+  time_slot: {
+    enabled: true,
+    start_time: '08:00',
+    end_time: '10:00',
+    duration_minutes: 120,
+    reminder_enabled: true,
+    reminder_minutes_before: 10
+  },
+  
+  tasks: [...],
+  external: {...}
+}
+</pre>
+</div>
+</div>
+
+<!-- ========== 实施优先级 ========== -->
+<div class="section">
+<h2 class="section-title">🚀 实施优先级</h2>
+
+<div style="max-width:1200px;margin:0 auto">
+<div class="card" style="border-left:4px solid var(--danger)">
+<h3 style="font-size:15px;margin-bottom:8px">🔴 P0 重点（立即实施）</h3>
+<ul style="font-size:13px;line-height:2">
+  <li><strong>功能 1：长期计划</strong> - 时间轴视图、长期/短期徽章 ✅ 已完成</li>
+  <li><strong>功能 2：颜色警告</strong> - 4 级颜色 + 闪烁 ✅ 已完成</li>
+  <li><strong>功能 3：每日时间段</strong> - 创建页面、列表/详情显示、首页提醒 ⏳ 待实施</li>
+</ul>
+</div>
+
+<div class="card" style="border-left:4px solid #999;margin-top:12px">
+<h3 style="font-size:15px;margin-bottom:8px">⚪ P2 次要（暂缓）</h3>
+<ul style="font-size:13px;line-height:2">
+  <li><strong>功能 4：番茄钟</strong> - 按用户要求不作为重点 ⏸️ 暂缓</li>
+</ul>
+</div>
+</div>
+</div>
+
+</div>
+</body>
+</html>

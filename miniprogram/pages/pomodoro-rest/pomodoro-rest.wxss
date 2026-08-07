@@ -1,0 +1,116 @@
+.rest-page {
+  padding: 8px 16px 32px;
+  min-height: 100vh;
+  background: var(--bg-green);
+  display: flex;
+  flex-direction: column;
+}
+
+.nav-bar {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  background: transparent;
+  flex-shrink: 0;
+  gap: 12px;
+}
+
+.nav-back {
+  font-size: 22px;
+  color: var(--text-h1);
+  line-height: 1;
+}
+
+.nav-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-h1);
+}
+
+.page-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 16px 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.page-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.pomo-circle {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-card);
+  margin: 24px auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.pomo-circle.rest {
+  background: var(--bg-green);
+}
+
+.pomo-time {
+  font-size: 40px;
+  font-weight: 700;
+  color: var(--text-h1);
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pomo-state {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+
+.complete-badge {
+  background: var(--brand);
+  color: white;
+  padding: 10px 20px;
+  border-radius: 20px;
+  margin: 0 auto 16px;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: var(--shadow-float);
+  text-align: center;
+}
+
+.pomo-btns {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.pomo-btn {
+  padding: 12px 28px;
+  border-radius: 24px;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pomo-btn::after {
+  border: none;
+}
+
+.pomo-btn.primary {
+  background: var(--brand);
+  color: #fff;
+  box-shadow: var(--shadow-float);
+}
+
+.pomo-btn.ghost {
+  background: var(--bg-card);
+  color: var(--text-body);
+}

@@ -1,0 +1,48 @@
+<!--pages/plans/plans.wxml-->
+<view class="container">
+  <!-- 导航栏 -->
+  <view class="nav-bar">
+    <view class="nav-title">我的计划</view>
+  </view>
+
+  <view class="page-scroll">
+    <!-- 分类筛选 -->
+    <view class="chips">
+      <view
+        wx:for="{{categories}}"
+        wx:key="value"
+        class="chip {{activeCategory === item.value ? 'active' : ''}}"
+        bindtap="changeCategory"
+        data-value="{{item.value}}"
+      >{{item.label}}</view>
+    </view>
+
+    <!-- 加载状态 -->
+    <view wx:if="{{loading}}" class="loading-text">加载中...</view>
+
+    <!-- 空状态 -->
+    <view wx:elif="{{!hasPlans}}" class="empty-text">还没有计划，点击右下角 + 新建计划</view>
+
+    <!-- 计划列表 -->
+    <view wx:else class="plan-list">
+      <view
+        wx:for="{{filteredPlans}}"
+        wx:key="_id"
+        class="plan-item"
+        style="border-left:8rpx solid {{item.color || '#6C63FF'}}"
+        bindtap="goToDetail"
+        data-id="{{item._id}}"
+      >
+        <view class="pi-icon-wrap" style="background:{{item.bg || '#EFEDFF'}}">{{item.icon || '📖'}}</view>
+        <view class="pi-body">
+          <view class="pi-name">{{item.name}}</view>
+          <view class="pi-tasks">{{item.taskCount || 0}} 个任务</view>
+        </view>
+        <view class="pi-progress">{{item.doneCount || 0}}/{{item.totalCount || 0}}</view>
+      </view>
+    </view>
+
+    <!-- 底部提示 -->
+    <view class="bottom-tip">点击右下角 + 新建计划</view>
+  </view>
+</view>

@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>同途打卡 · 「每日时间段」功能原型</title>
+<style>
+:root {
+  --bg-page: #FFF8F1;
+  --bg-card: #FFFFFF;
+  --primary: #FF8A3D;
+  --primary-light: #FFF0E5;
+  --text-primary: #2B2520;
+  --text-secondary: #8C857F;
+  --text-tertiary: #B5AEA8;
+  --success: #3FB950;
+  --danger: #F85149;
+  --warning: #F5C518;
+  --border: #F0E8DE;
+  --shadow: 0 2px 12px rgba(255, 138, 61, 0.08);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: linear-gradient(135deg, #FFE8D6 0%, #FFF8F1 50%, #FFE0CC 100%);
+  min-height: 100vh;
+  padding: 32px 16px;
+  color: var(--text-primary);
+}
+
+.container { max-width: 1600px; margin: 0 auto; }
+h1 {
+  text-align: center;
+  font-size: 36px;
+  margin-bottom: 12px;
+  color: var(--primary);
+}
+.subtitle {
+  text-align: center;
+  color: var(--text-secondary);
+  margin-bottom: 48px;
+  font-size: 16px;
+}
+
+.section {
+  margin-bottom: 80px;
+}
+
+.section-title {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.section-title .badge {
+  background: var(--primary);
+  color: white;
+  font-size: 14px;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-weight: 400;
+}
+
+.section-desc {
+  color: var(--text-secondary);
+  font-size: 15px;
+  margin-bottom: 32px;
+  line-height: 1.6;
+}
+
+.screen-row {
+  display: flex;
+  gap: 32px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.screen-label {
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-top: 12px;
+  font-weight: 600;
+}
+
+/* 手机壳 */
+.phone {
+  width: 390px;
+  height: 820px;
+  background: var(--bg-page);
+  border-radius: 44px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.phone-header {
+  background: linear-gradient(135deg, var(--primary), #FFA870);
+  padding: 60px 24px 20px;
+  color: white;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.phone-header .nav-back {
+  position: absolute;
+  top: 60px;
+  left: 24px;
+  font-size: 24px;
+}
+.phone-header .nav-title {
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+}
+.phone-header .nav-save {
+  position: absolute;
+  top: 60px;
+  right: 24px;
+  font-size: 14px;
+  background: rgba(255,255,255,0.25);
+  padding: 6px 14px;
+  border-radius: 16px;
+}
+
+.phone-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 24px;
+}
+
+.phone-body::-webkit-scrollbar { display: none; }
+
+.card {
+  background: var(--bg-card);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+}
+
+/* 表单 */
+.form-section {
+  background: var(--bg-card);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+
+.form-label {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.form-input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 15px;
+  color: var(--text-primary);
+  margin-bottom: 12px;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+/* 分类选择 */
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.category-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 0;
+  border-radius: 12px;
+  background: var(--bg-page);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.category-item.active {
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.category-icon {
+  font-size: 24px;
+  margin-bottom: 4px;
+}
+
+/* 主题色选择 */
+.color-row {
+  display: flex;
+  gap: 12px;
+}
+
+.color-dot {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 3px solid white;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.color-dot.active {
+  box-shadow: 0 0 0 2px var(--primary);
+}
+
+.color-orange { background: #FF8A3D; }
+.color-blue { background: #3DA9FC; }
+.color-green { background: #3FB950; }
+.color-yellow { background: #F5C518; }
+.color-purple { background: #A855F7; }
+.color-red { background: #F85149; }
+
+/* 时间段 - 核心新功能 */
+.time-slot-section {
+  background: var(--bg-card);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+
+.time-slot-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.time-slot-title {
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.time-slot-toggle {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border-radius: 12px;
+  background: var(--border);
+  transition: all 0.3s;
+}
+
+.time-slot-toggle.on {
+  background: var(--primary);
+}
+
+.time-slot-toggle::after {
+  content: '';
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: white;
+  top: 2px;
+  left: 2px;
+  transition: all 0.3s;
+}
+
+.time-slot-toggle.on::after {
+  left: 22px;
+}
+
+.time-slot-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.time-input {
+  flex: 1;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 16px;
+  color: var(--text-primary);
+  text-align: center;
+  background: var(--bg-page);
+}
+
+.time-divider {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.time-duration {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: var(--primary-light);
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 时长快捷选择 */
+.duration-presets {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.preset-chip {
+  padding: 6px 12px;
+  border-radius: 16px;
+  background: var(--bg-page);
+  color: var(--text-secondary);
+  font-size: 12px;
+  border: 1px solid var(--border);
+}
+
+.preset-chip.active {
+  background: var(--primary-light);
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+/* 任务列表 */
+.task-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 14px;
+  background: var(--bg-page);
+  border-radius: 10px;
+  margin-bottom: 8px;
+}
+
+.task-checkbox {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  margin-right: 10px;
+}
+
+.task-name {
+  flex: 1;
+  font-size: 14px;
+}
+
+.task-delete {
+  color: var(--danger);
+  font-size: 18px;
+}
+
+.add-task-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+/* 卡片 - 显示时间段 */
+.time-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  background: var(--primary-light);
+  color: var(--primary);
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-left: 8px;
+}
+
+.plan-meta-row {
+  display: flex;
+  align-items: center;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.meta-tag {
+  background: var(--bg-page);
+  padding: 3px 8px;
+  border-radius: 8px;
+}
+
+/* 详情页头部 */
+.detail-header {
+  background: linear-gradient(135deg, var(--primary), #FFA870);
+  padding: 32px 24px;
+  color: white;
+  text-align: center;
+}
+
+.detail-icon {
+  font-size: 48px;
+  margin-bottom: 8px;
+}
+
+.detail-title {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.detail-time {
+  font-size: 13px;
+  opacity: 0.9;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255,255,255,0.2);
+  padding: 4px 12px;
+  border-radius: 12px;
+}
+
+/* 注释 */
+.annotation {
+  background: #FFF9E6;
+  border-left: 4px solid var(--warning);
+  padding: 12px 16px;
+  border-radius: 4px;
+  font-size: 13px;
+  color: #8B6914;
+  margin-top: 16px;
+  line-height: 1.7;
+}
+
+.annotation strong { color: #B8860B; }
+
+/* 数据流 */
+.flow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0;
+  flex-wrap: wrap;
+}
+
+.flow-box {
+  background: var(--bg-card);
+  border: 2px solid var(--primary);
+  color: var(--primary);
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.flow-arrow { color: var(--primary); font-size: 18px; }
+
+/* 提醒通知 */
+.notification-card {
+  background: white;
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  border-left: 4px solid var(--primary);
+}
+
+.notif-icon {
+  font-size: 28px;
+  margin-right: 12px;
+}
+
+.notif-content { flex: 1; }
+.notif-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.notif-desc {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.notif-time {
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>⏰ 同途打卡 · 每日时间段功能</h1>
+  <p class="subtitle">创建计划时指定每天的时间段（如上午 2 小时）· 设计原型 v1.0</p>
+
+  <!-- ========== 功能总览 ========== -->
+  <div class="section">
+    <h2 class="section-title">📋 功能说明 <span class="badge">核心</span></h2>
+    <p class="section-desc">
+      用户在创建/编辑计划时，可以指定每天的某个时间段。系统会在指定时间推送提醒，并自动显示在首页。
+    </p>
+
+    <div class="annotation" style="max-width:1200px;margin:0 auto">
+      <strong>🎯 用户场景示例：</strong><br>
+      • 📖 每天 <strong>上午 8:00-10:00</strong> 学习 2 小时，持续 30 天<br>
+      • 🏃 每天 <strong>晚上 7:00-8:00</strong> 健身 1 小时，持续 30 天<br>
+      • 📚 每天 <strong>下午 2:00-4:00</strong> 阅读 2 小时，长期<br>
+      • 🌙 每天 <strong>晚上 10:30-11:00</strong> 冥想 30 分钟<br>
+      • ❄️ 每天 <strong>中午 12:00-12:30</strong> 午休 30 分钟
+    </div>
+  </div>
+
+  <!-- ========== 创建计划页（新增时间段） ========== -->
+  <div class="section">
+    <h2 class="section-title">📝 创建计划页（新增时间段）</h2>
+    <p class="section-desc">在原有表单基础上，新增"每日时间段"开关和设置。</p>
+
+    <div class="screen-row">
+      <!-- 创建计划 - 完整 -->
+      <div>
+        <div class="phone">
+          <div class="phone-header">
+            <span class="nav-back">←</span>
+            <span class="nav-title">新建计划</span>
+            <span class="nav-save">保存</span>
+          </div>
+          <div class="phone-body">
+
+            <!-- 计划名称 -->
+            <div class="form-section">
+              <div class="form-label">计划名称</div>
+              <input class="form-input" placeholder="例：考研英语" value="考研英语" />
+            </div>
+
+            <!-- 分类 -->
+            <div class="form-section">
+              <div class="form-label">分类</div>
+              <div class="category-grid">
+                <div class="category-item active">
+                  <div class="category-icon">📖</div>
+                  <span>学习</span>
+                </div>
+                <div class="category-item">
+                  <div class="category-icon">🏃</div>
+                  <span>运动</span>
+                </div>
+                <div class="category-item">
+                  <div class="category-icon">📚</div>
+                  <span>阅读</span>
+                </div>
+                <div class="category-item">
+                  <div class="category-icon">🌱</div>
+                  <span>习惯</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 主题色 -->
+            <div class="form-section">
+              <div class="form-label">主题色</div>
+              <div class="color-row">
+                <div class="color-dot color-orange active"></div>
+                <div class="color-dot color-blue"></div>
+                <div class="color-dot color-green"></div>
+                <div class="color-dot color-yellow"></div>
+                <div class="color-dot color-purple"></div>
+                <div class="color-dot color-red"></div>
+              </div>
+            </div>
+
+            <!-- 频率 -->
+            <div class="form-section">
+              <div class="form-label">频率</div>
+              <div style="display:flex;gap:8px">
+                <span class="preset-chip active">每天</span>
+                <span class="preset-chip">每周</span>
+                <span class="preset-chip">自定义</span>
+              </div>
+            </div>
+
+            <!-- 🔥 每日时间段 - 新增 -->
+            <div class="time-slot-section">
+              <div class="time-slot-header">
+                <span class="time-slot-title">⏰ 每日时间段</span>
+                <div class="time-slot-toggle on"></div>
+              </div>
+              <div class="time-slot-content">
+                <input class="time-input" type="text" value="08:00" readonly />
+                <span class="time-divider">至</span>
+                <input class="time-input" type="text" value="10:00" readonly />
+              </div>
+              <div class="time-duration">
+                📊 共 2 小时 / 天
+              </div>
+              <div class="duration-presets">
+                <span class="preset-chip">30 分钟</span>
+                <span class="preset-chip active">1 小时</span>
+                <span class="preset-chip">2 小时</span>
+                <span class="preset-chip">3 小时</span>
+              </div>
+            </div>
+
+            <!-- 周期 -->
+            <div class="form-section">
+              <div class="form-label">目标周期</div>
+              <div style="display:flex;gap:12px">
+                <input class="form-input" value="2026-07-28" readonly style="flex:1" />
+                <input class="form-input" value="2026-09-26" readonly style="flex:1" />
+              </div>
+              <div style="margin-top:8px;font-size:12px;color:var(--text-secondary)">
+                共 60 天 · 还剩 60 天
+              </div>
+            </div>
+
+            <!-- 任务清单 -->
+            <div class="form-section">
+              <div class="form-label">任务清单</div>
+              <div class="task-item">
+                <div class="task-checkbox"></div>
+                <span class="task-name">背单词 50 个</span>
+                <span class="task-delete">×</span>
+              </div>
+              <div class="task-item">
+                <div class="task-checkbox"></div>
+                <span class="task-name">阅读理解 2 篇</span>
+                <span class="task-delete">×</span>
+              </div>
+              <div class="add-task-btn">+ 添加任务</div>
+            </div>
+
+            <div class="annotation">
+              <strong>💡 时间段说明：</strong><br>
+              • 开启时间段后，会在开始时间推送提醒<br>
+              • 每天到达指定时间，自动在首页显示"今日计划"<br>
+              • 时长 = 结束时间 - 开始时间<br>
+              • 可使用预设快速选择时长
+            </div>
+          </div>
+        </div>
+        <div class="screen-label">📝 创建计划（开启时间段）</div>
+      </div>
+
+      <!-- 创建计划 - 关闭时间段 -->
+      <div>
+        <div class="phone">
+          <div class="phone-header">
+            <span class="nav-back">←</span>
+            <span class="nav-title">新建计划</span>
+            <span class="nav-save">保存</span>
+          </div>
+          <div class="phone-body">
+
+            <div class="form-section">
+              <div class="form-label">计划名称</div>
+              <input class="form-input" placeholder="例：读书" value="读书 30 天" />
+            </div>
+
+            <div class="form-section">
+              <div class="form-label">分类</div>
+              <div class="category-grid">
+                <div class="category-item">
+                  <div class="category-icon">📖</div>
+                  <span>学习</span>
+                </div>
+                <div class="category-item">
+                  <div class="category-icon">🏃</div>
+                  <span>运动</span>
+                </div>
+                <div class="category-item active">
+                  <div class="category-icon">📚</div>
+                  <span>阅读</span>
+                </div>
+                <div class="category-item">
+                  <div class="category-icon">🌱</div>
+                  <span>习惯</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 🔥 时间段开关 - 关闭 -->
+            <div class="time-slot-section">
+              <div class="time-slot-header">
+                <span class="time-slot-title">⏰ 每日时间段</span>
+                <div class="time-slot-toggle"></div>
+              </div>
+              <div style="font-size:13px;color:var(--text-secondary);padding:8px 0">
+                未开启 · 全天可打卡
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-label">频率</div>
+              <div style="display:flex;gap:8px">
+                <span class="preset-chip active">每天</span>
+                <span class="preset-chip">每周</span>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-label">目标周期</div>
+              <div style="display:flex;gap:12px">
+                <input class="form-input" value="2026-07-28" readonly style="flex:1" />
+                <input class="form-input" value="2026-08-27" readonly style="flex:1" />
+              </div>
+              <div style="margin-top:8px;font-size:12px;color:var(--text-secondary)">
+                共 30 天
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-label">任务清单</div>
+              <div class="task-item">
+                <div class="task-checkbox"></div>
+                <span class="task-name">阅读 1 小时</span>
+                <span class="task-delete">×</span>
+              </div>
+              <div class="add-task-btn">+ 添加任务</div>
+            </div>
+
+            <div class="annotation">
+              <strong>💡 关闭时段：</strong><br>
+              • 适合无固定时间的习惯<br>
+              • 例如：随时读书、随时喝水<br>
+              • 不推送时间提醒<br>
+              • 适合短期灵活计划
+            </div>
+          </div>
+        </div>
+        <div class="screen-label">📝 创建计划（关闭时间段）</div>
+      </div>
+
+      <!-- 时间选择器 -->
+      <div>
+        <div class="phone">
+          <div class="phone-header">
+            <span class="nav-title">⏰ 选择时间</span>
+          </div>
+          <div class="phone-body">
+            <div style="text-align:center;margin-bottom:24px">
+              <div style="font-size:48px;font-weight:700;color:var(--primary)">
+                08:00
+              </div>
+              <div style="font-size:14px;color:var(--text-secondary);margin-top:4px">
+                开始时间
+              </div>
+            </div>
+
+            <!-- 时间滚轮 -->
+            <div style="display:flex;justify-content:space-around;margin:32px 0">
+              <div>
+                <div style="font-size:14px;color:var(--text-secondary);margin-bottom:12px;text-align:center">时</div>
+                <div style="background:var(--bg-card);border-radius:12px;padding:16px;width:80px;height:240px;overflow-y:auto">
+                  <div style="padding:8px;text-align:center;font-size:18px;color:var(--text-tertiary)">06</div>
+                  <div style="padding:8px;text-align:center;font-size:18px;color:var(--text-tertiary)">07</div>
+                  <div style="padding:12px;text-align:center;font-size:24px;color:var(--primary);font-weight:700;background:var(--primary-light);border-radius:8px">08</div>
+                  <div style="padding:8px;text-align:center;font-size:18px;color:var(--text-tertiary)">09</div>
+                  <div style="padding:8px;text-align:center;font-size:18px;color:var(--text-tertiary)">10</div>
+                </div>
+              </div>
+              <div>
+                <div style="font-size:14px;color:var(--text-secondary);margin-bottom:12px;text-align:center">分</div>
+                <div style="background:var(--bg-card);border-radius:12px;padding:16px;width:80px;height:240px;overflow-y:auto">
+                  <div style="padding:8px;text-align:center;font-size:18px;color:var(--text-tertiary)">00</div>
+                  <div style="padding:12px;text-align:center;font-size:24px;color:var(--primary);font-weight:700;background:var(--primary-light);border-radius:8px">00</div>
+                  <div style="padding:8px;text-align:center;font-size:18px;color:var(--text-tertiary)">15</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 快捷时段 -->
+            <div style="margin-top:24px">
+              <div style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;font-weight:600">常用时段</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <span class="preset-chip">🌅 早晨 06:00</span>
+                <span class="preset-chip active">☀️ 上午 08:00</span>
+                <span class="preset-chip">🌞 中午 12:00</span>
+                <span class="preset-chip">🌤️ 下午 14:00</span>
+                <span class="preset-chip">🌆 傍晚 18:00</span>
+                <span class="preset-chip">🌙 晚上 20:00</span>
+              </div>
+            </div>
+
+            <div class="annotation">
+              <strong>💡 时间选择：</strong><br>
+              • 使用滚轮选择或点预设<br>
+              • 推荐粒度：30 分钟<br>
+              • 也支持任意分钟（精确）
+            </div>
+          </div>
+        </div>
+        <div class="screen-label">⏰ 时间选择器</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 计划列表/详情 显示时间段 ========== -->
+  <div class="section">
+    <h2 class="section-title">📱 时间段显示效果</h2>
+    <p class="section-desc">创建后，时间段会显示在计划列表和详情页。</p>
+
+    <div class="screen-row">
+      <!-- 列表页 -->
+      <div>
+        <div class="phone">
+          <div class="phone-header">
+            <span class="nav-title">📚 我的计划</span>
+          </div>
+          <div class="phone-body">
+            <div class="card">
+              <div style="display:flex;align-items:center;margin-bottom:8px">
+                <span style="font-size:24px;margin-right:8px">📖</span>
+                <span style="flex:1;font-size:16px;font-weight:600">考研英语</span>
+                <span class="time-tag">⏰ 8:00-10:00</span>
+              </div>
+              <div style="font-size:12px;color:var(--text-secondary)">
+                60 天计划 · 每天 2 小时
+              </div>
+            </div>
+
+            <div class="card">
+              <div style="display:flex;align-items:center;margin-bottom:8px">
+                <span style="font-size:24px;margin-right:8px">🏃</span>
+                <span style="flex:1;font-size:16px;font-weight:600">健身 30 天</span>
+                <span class="time-tag">⏰ 19:00-20:00</span>
+              </div>
+              <div style="font-size:12px;color:var(--text-secondary)">
+                30 天计划 · 每天 1 小时
+              </div>
+            </div>
+
+            <div class="card">
+              <div style="display:flex;align-items:center;margin-bottom:8px">
+                <span style="font-size:24px;margin-right:8px">📚</span>
+                <span style="flex:1;font-size:16px;font-weight:600">读书 30 天</span>
+                <span class="time-tag">⏰ 14:00-16:00</span>
+              </div>
+              <div style="font-size:12px;color:var(--text-secondary)">
+                30 天计划 · 每天 2 小时
+              </div>
+            </div>
+
+            <div class="card">
+              <div style="display:flex;align-items:center;margin-bottom:8px">
+                <span style="font-size:24px;margin-right:8px">🧘</span>
+                <span style="flex:1;font-size:16px;font-weight:600">每日冥想</span>
+                <span class="time-tag">⏰ 22:30-23:00</span>
+              </div>
+              <div style="font-size:12px;color:var(--text-secondary)">
+                30 天计划 · 每天 30 分钟
+              </div>
+            </div>
+
+            <div class="annotation">
+              <strong>💡 显示效果：</strong><br>
+              • 橙色"⏰ 时间段"标签<br>
+              • 副标题显示时长<br>
+              • 一目了然的日程安排
+            </div>
+          </div>
+        </div>
+        <div class="screen-label">📚 计划列表</div>
+      </div>
+
+      <!-- 详情页 -->
+      <div>
+        <div class="phone">
+          <div class="phone-header">
+            <span class="nav-back">←</span>
+            <span class="nav-title">考研英语</span>
+            <span class="nav-save">⋯</span>
+          </div>
+          <div class="phone-body">
+            <div class="detail-header" style="border-radius:16px;margin-bottom:16px">
+              <div class="detail-icon">📖</div>
+              <div class="detail-title">考研英语</div>
+              <div class="detail-time">⏰ 每天 08:00 - 10:00</div>
+            </div>
+
+            <!-- 统计 -->
+            <div class="card">
+              <div style="display:flex;justify-content:space-around;text-align:center">
+                <div>
+                  <div style="font-size:24px;font-weight:700">60</div>
+                  <div style="font-size:12px;color:var(--text-secondary)">总天数</div>
+                </div>
+                <div style="width:1px;background:var(--border)"></div>
+                <div>
+                  <div style="font-size:24px;font-weight:700">5</div>
+                  <div style="font-size:12px;color:var(--text-secondary)">已完成</div>
+                </div>
+                <div style="width:1px;background:var(--border)"></div>
+                <div>
+                  <div style="font-size:24px;font-weight:700">2h</div>
+                  <div style="font-size:12px;color:var(--text-secondary)">每天时长</div>
+                </div>
+                <div style="width:1px;background:var(--border)"></div>
+                <div>
+                  <div style="font-size:24px;font-weight:700">120h</div>
+                  <div style="font-size:12px;color:var(--text-secondary)">累计时长</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="annotation">
+              <strong>💡 详情页优化：</strong><br>
+              • 顶部橙色横幅显示时间段<br>
+              • 统计卡片新增"每天时长"、"累计时长"<br>
+              • 累计时长 = 已完成天数 × 每天时长
+            </div>
+          </div>
+        </div>
+        <div class="screen-label">📖 计划详情</div>
+      </div>
+
+      <!-- 首页时间提醒 -->
+      <div>
+        <div class="phone">
+          <div class="phone-header">
+            <span class="nav-title">同途打卡</span>
+          </div>
+          <div class="phone-body">
+
+            <!-- 顶部问候 -->
+            <div style="margin-bottom:20px">
+              <div style="font-size:14px;color:var(--text-secondary)">上午 8:00</div>
+              <div style="font-size:22px;font-weight:700;margin-top:4px">早安 ☀️</div>
+            </div>
+
+            <!-- 🔥 时间段提醒 -->
+            <div class="notification-card">
+              <div class="notif-icon">⏰</div>
+              <div class="notif-content">
+                <div class="notif-title">考研英语 · 开始时间到</div>
+                <div class="notif-desc">每天 8:00-10:00 · 还有 2 个任务待完成</div>
+              </div>
+              <div class="notif-time">刚刚</div>
+            </div>
+
+            <div class="notification-card">
+              <div class="notif-icon">🍅</div>
+              <div class="notif-content">
+                <div class="notif-title">可以开始番茄钟了</div>
+                <div class="notif-desc">建议专注 25 分钟</div>
+              </div>
+              <div class="notif-time">5 分钟前</div>
+            </div>
+
+            <div class="card">
+              <div style="font-size:13px;color:var(--text-secondary);margin-bottom:8px">
+                ⏰ 今日计划（按时间排序）
+              </div>
+              <div style="display:flex;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+                <span style="font-size:13px;color:var(--primary);font-weight:600;width:80px">8:00-10:00</span>
+                <span style="font-size:14px">📖 考研英语</span>
+              </div>
+              <div style="display:flex;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+                <span style="font-size:13px;color:var(--primary);font-weight:600;width:80px">14:00-16:00</span>
+                <span style="font-size:14px">📚 读书 30 天</span>
+              </div>
+              <div style="display:flex;align-items:center;padding:8px 0">
+                <span style="font-size:13px;color:var(--primary);font-weight:600;width:80px">19:00-20:00</span>
+                <span style="font-size:14px">🏃 健身 30 天</span>
+              </div>
+            </div>
+
+            <div class="annotation">
+              <strong>💡 首页优化：</strong><br>
+              • 时间段到达时显示顶部提醒<br>
+              • 今日计划按时间段排序<br>
+              • 自动根据当前时间高亮"进行中"
+            </div>
+          </div>
+        </div>
+        <div class="screen-label">🏠 首页时段提醒</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 数据模型 ========== -->
+  <div class="section">
+    <h2 class="section-title">💾 数据模型变更</h2>
+
+    <div style="max-width:1200px;margin:0 auto;background:var(--bg-card);border-radius:16px;padding:24px;box-shadow:var(--shadow)">
+      <h3 style="font-size:16px;margin-bottom:12px">📦 plans 集合（新增字段）</h3>
+      <pre style="background:#f5f5f5;padding:16px;border-radius:8px;font-size:13px;overflow-x:auto;line-height:1.6">
+{
+  _id: 'plan_xxx',
+  name: '考研英语',
+  category: 'study',
+  color: 'orange',
+  icon: '📖',
+  status: 'active',
+  
+  // 频率（已有）
+  frequency: { type: 'daily', days: [] },
+  
+  // 周期（已有）
+  period: { start: '2026-07-28', end: '2026-09-26' },
+  
+  // 🔥 新增：每日时间段
+  time_slot: {
+    enabled: true,                    // 是否启用时间段
+    start_time: '08:00',              // 开始时间 HH:mm
+    end_time: '10:00',                // 结束时间 HH:mm
+    duration_minutes: 120,            // 时长（分钟，自动计算）
+    reminder_enabled: true,           // 是否推送提醒
+    reminder_minutes_before: 10       // 开始前几分钟提醒
+  },
+  
+  tasks: [...],
+  external: {...}
+}
+      </pre>
+
+      <h3 style="font-size:16px;margin:24px 0 12px">📊 字段说明</h3>
+      <table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead>
+          <tr style="background:var(--primary-light)">
+            <th style="padding:10px;text-align:left">字段</th>
+            <th style="padding:10px;text-align:left">类型</th>
+            <th style="padding:10px;text-align:left">必填</th>
+            <th style="padding:10px;text-align:left">说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td style="padding:10px"><code>enabled</code></td><td style="padding:10px">Boolean</td><td style="padding:10px">否</td><td style="padding:10px">是否启用时间段</td></tr>
+          <tr><td style="padding:10px"><code>start_time</code></td><td style="padding:10px">String</td><td style="padding:10px">启用时必填</td><td style="padding:10px">开始时间，格式 HH:mm</td></tr>
+          <tr><td style="padding:10px"><code>end_time</code></td><td style="padding:10px">String</td><td style="padding:10px">启用时必填</td><td style="padding:10px">结束时间，格式 HH:mm</td></tr>
+          <tr><td style="padding:10px"><code>duration_minutes</code></td><td style="padding:10px">Number</td><td style="padding:10px">自动计算</td><td style="padding:10px">时长（分钟）</td></tr>
+          <tr><td style="padding:10px"><code>reminder_enabled</code></td><td style="padding:10px">Boolean</td><td style="padding:10px">否</td><td style="padding:10px">是否推送提醒</td></tr>
+          <tr><td style="padding:10px"><code>reminder_minutes_before</code></td><td style="padding:10px">Number</td><td style="padding:10px">否</td><td style="padding:10px">开始前几分钟提醒，默认 10</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ========== 实施计划 ========== -->
+  <div class="section">
+    <h2 class="section-title">🚀 实施计划</h2>
+
+    <div style="max-width:1200px;margin:0 auto">
+      <div class="card">
+        <h3 style="font-size:16px;margin-bottom:12px">📋 涉及文件</h3>
+        <ul style="font-size:14px;line-height:2;color:var(--text-primary)">
+          <li><code>pages/plan-edit/plan-edit.js</code> - 添加时间段逻辑</li>
+          <li><code>pages/plan-edit/plan-edit.wxml</code> - 添加时间段 UI</li>
+          <li><code>pages/plan-edit/plan-edit.wxss</code> - 时间段样式</li>
+          <li><code>pages/plans/plans.js</code> - 加载时格式化时间段</li>
+          <li><code>pages/plans/plans.wxml</code> - 显示时间段标签</li>
+          <li><code>pages/plan-detail/plan-detail.js</code> - 显示时长统计</li>
+          <li><code>pages/plan-detail/plan-detail.wxml</code> - 顶部时间段横幅</li>
+          <li><code>pages/index/index.js</code> - 按时间排序计划</li>
+          <li><code>pages/index/index.wxml</code> - 时段提醒 UI</li>
+          <li><code>cloudfunctions/checkin/index.js</code> - 支持时间段打卡</li>
+          <li><code>utils/date.js</code> - 时间处理工具</li>
+          <li><code>cloudfunctions/seed-test-data/index.js</code> - 添加时间段测试数据</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:16px;margin-bottom:12px">⚙️ 后端逻辑</h3>
+        <div class="flow">
+          <span class="flow-box">保存计划</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-box">添加 time_slot</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-box">计算 duration</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-box">设置定时触发器</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-box">推送提醒</span>
+        </div>
+        <div style="font-size:13px;color:var(--text-secondary);margin-top:12px;line-height:1.8">
+          • 使用云函数定时触发器，每天在指定时间检查并推送<br>
+          • 需要用户授权"订阅消息"权限<br>
+          • 时长字段自动计算（end_time - start_time）<br>
+          • 兼容现有的未设置时间段的计划
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:16px;margin-bottom:12px">🎯 验收标准</h3>
+        <ul style="font-size:13px;line-height:2">
+          <li>✅ 创建计划时可以选择时间段（可关闭）</li>
+          <li>✅ 时间段会在列表和详情页显示</li>
+          <li>✅ 首页计划按时间排序</li>
+          <li>✅ 到达时间推送提醒（需用户授权）</li>
+          <li>✅ 累计时长 = 完成天数 × 每天时长</li>
+          <li>✅ 兼容未设置时间段的旧计划</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 总结 ========== -->
+  <div class="section">
+    <div class="card" style="max-width:1200px;margin:0 auto;background:linear-gradient(135deg, #FFF0E5, #FFFFFF)">
+      <h2 style="font-size:24px;margin-bottom:16px">📋 设计总结</h2>
+      <p style="color:var(--text-secondary);line-height:1.8;font-size:15px">
+        「每日时间段」功能可以让用户为每个计划设定固定的执行时间，让每日打卡更有规律性。
+        设计上保持了简洁性：开关式启用，时间选择简单直观，与现有功能完美兼容。
+      </p>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

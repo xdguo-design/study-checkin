@@ -1,0 +1,46 @@
+<view class="pomo-page">
+  <!-- 导航栏 -->
+  <view class="nav-bar">
+    <view class="nav-back" bindtap="goBack">‹</view>
+    <view class="nav-title">番茄钟</view>
+    <view class="nav-right" bindtap="goToSettings">⚙️</view>
+  </view>
+
+  <scroll-view class="page-scroll" scroll-y>
+    <view style="font-size:32px;text-align:center;margin-top:20px">🍅</view>
+
+    <!-- 计时器圆 -->
+    <view class="pomo-circle {{isResting ? 'rest' : ''}}">
+      <view class="pomo-time">{{displayTime}}</view>
+      <view class="pomo-state">{{statusText}}</view>
+    </view>
+
+    <!-- 关联任务 chip -->
+    <view class="chip active" style="margin:0 auto 16px;display:inline-flex" bindtap="selectTask">
+      📖 {{linkedTask ? linkedTask.name : '选择关联任务'}}
+    </view>
+
+    <!-- 按钮组 -->
+    <view class="pomo-btns">
+      <button class="pomo-btn ghost" bindtap="toggleTimer">{{isRunning ? '⏸ 暂停' : '▶ 开始'}}</button>
+      <button class="pomo-btn primary" bindtap="endPomodoro">⏹ 结束</button>
+    </view>
+
+    <!-- 查看统计 -->
+    <view style="margin-top:24px;font-size:13px;color:var(--brand);text-align:center" bindtap="goToStats">
+      📊 查看统计 ›
+    </view>
+  </scroll-view>
+</view>
+
+<!-- 结束确认弹窗 -->
+<view class="overlay {{showEndModal ? 'show' : ''}}" bindtap="hideEndModal">
+  <view class="sheet" catchtap="stopPropagation">
+    <view class="sheet-head">
+      <view class="sheet-title">确认结束？</view>
+      <view class="sheet-close" bindtap="hideEndModal">✕</view>
+    </view>
+    <view style="font-size:13px;color:var(--text-muted);margin-bottom:16px">当前番茄钟进度将不会计入统计</view>
+    <button class="save-btn" style="background:var(--c-red)" bindtap="confirmEnd">确认结束</button>
+  </view>
+</view>

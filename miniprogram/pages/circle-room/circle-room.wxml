@@ -1,0 +1,183 @@
+<!--pages/circle-room/circle-room.wxml-->
+<view class="container">
+  <!-- 加载状态 -->
+  <view wx:if="{{loading}}" class="loading-state">
+    <text>加载中...</text>
+  </view>
+
+  <view wx:else>
+    <!-- 自定义导航栏 -->
+    <view class="detail-nav">
+      <button class="back-btn" bindtap="onBackTap">‹</button>
+      <view class="detail-title">{{circle.name}}</view>
+    </view>
+
+    <!-- ========== 未加入状态：圈子详情（加入前） ========== -->
+    <view wx:if="{{!hasJoined}}" class="detail-section">
+      <!-- 渐变封面 -->
+      <view class="circle-cover" style="background: linear-gradient(135deg, {{circle.color}} 0%, {{circle.color}}CC 100%);">
+        <view class="cc-status">{{circle.statusText}}</view>
+        <view class="cc-name">{{circle.name}}</view>
+        <view class="cc-topic">{{circle.category === 'study' ? '📖' : circle.category === 'skill' ? '💻' : circle.category === 'read' ? '📚' : '🏃'}} {{circle.topic}}</view>
+        <view class="cc-countdown">⏰ {{circle.status === 'recruiting' ? '招募中' : '进行中'}}</view>
+      </view>
+
+      <!-- 信息卡 -->
+      <view class="circle-info-card">
+        <view class="cic-row">
+          <text class="cic-label">🕐 时间</text>
+          <text class="cic-value">{{circle.start_at}} - {{circle.end_at}}</text>
+        </view>
+        <view class="cic-row">
+          <text class="cic-label">👥 人数</text>
+          <text class="cic-value">{{circle.member_count}}/{{circle.max_members}} 已加入</text>
+        </view>
+        <view class="cic-row">
+          <text class="cic-label">✏️ 简介</text>
+          <text class="cic-value">{{circle.intro}}</text>
+        </view>
+      </view>
+
+      <!-- 成员头像横排 -->
+      <view class="member-avatars-row">
+        <view wx:for="{{members}}" wx:key="_id" class="member-big-ava" style="background: rgba(168, 85, 247, 0.15);">
+          {{item.emoji}}
+        </view>
+      </view>
+
+      <!-- 加入按钮 -->
+      <view class="save-btn-bar">
+        <button
+          class="save-btn {{circle.status !== 'recruiting' || circle.member_count >= circle.max_members ? 'disabled' : ''}}"
+          bindtap="joinCircle"
+          disabled="{{circle.status !== 'recruiting' || circle.member_count >= circle.max_members}}"
+        >
+          {{circle.status !== 'recruiting' ? '圈子已开始' : circle.member_count >= circle.max_members ? '已满员' : '加入圈子'}}
+        </button>
+      </view>
+    </view>
+
+    <!-- ========== 已加入 + 进行中状态 ========== -->
+    <view wx:elif="{{circle.status === 'ongoing'}}" class="room-section">
+      <!-- 倒计时条 -->
+      <view class="room-countdown-bar">
+        <text>🔴 进行中</text>
+        <text>还剩 {{countdown}}</text>
+      </view>
+
+      <!-- 今日看板 -->
+      <view class="room-section-title">今日看板</view>
+      <view class="room-board">
+        <view wx:for="{{members}}" wx:key="_id" class="board-row">
+          <view class="br-ava">{{item.emoji}}</view>
+          <view class="br-name">{{item.isMe ? '我' : item.displayName}}</view>
+          <view class="br-bar">
+            <view class="br-bar-fill" style="width: {{item.completionRate}}%; {{item.completionRate >= 100 ? 'background: var(--success);' : ''}}"></view>
+          </view>
+          <view class="br-num">{{item.doneTasks}}/{{item.totalTasks || 5}}</view>
+          <view class="br-encourage" catchtap="encourage" data-name="{{item.isMe ? '我' : item.displayName}}">
+            {{item.completionRate >= 100 ? '✅' : '👍'}}
+          </view>
+        </view>
+      </view>
+
+      <!-- 聊天区 -->
+      <view class="room-section-title">聊天区 · 仅进行中可发</view>
+      <scroll-view scroll-y class="room-chat" scroll-into-view="{{messages.length > 0 ? 'msg-' + messages[messages.length - 1]._id : ''}}">
+        <view wx:if="{{messages.length === 0}}" class="chat-empty">
+          <text>暂无消息，说点什么鼓励大家吧～</text>
+        </view>
+        <view wx:for="{{messages}}" wx:key="_id" id="msg-{{item._id}}" class="chat-msg {{item.isMine ? 'me' : ''}}">
+          <text class="cm-name">{{item.isMine ? '我' : '小伙伴'}}:</text>
+          <text class="cm-text">{{item.displayContent}}</text>
+        </view>
+      </scroll-view>
+
+      <!-- 输入区 -->
+      <view class="room-input-bar">
+        <input
+          class="ri-input"
+          placeholder="说点什么鼓励大家..."
+          value="{{messageText}}"
+          bindinput="onMessageInput"
+          confirm-type="send"
+          bindconfirm="sendMessage"
+        />
+        <view
+          class="mic-icon small {{voiceRecording ? 'active' : ''}} {{voiceProcessing ? 'busy' : ''}}"
+          bindtouchstart="onVoiceStart"
+          bindtouchend="onVoiceEnd"
+          bindtouchcancel="onVoiceCancel"
+          data-field="messageText"
+        ><text wx:if="{{voiceProcessing}}">⏳</text><text wx:elif="{{voiceRecording}}">🎙️</text><text wx:else>🎤</text></view>
+        <button class="ri-send" bindtap="sendMessage">发送</button>
+      </view>
+
+      <!-- 快速打卡 -->
+      <view class="room-quick-checkin" bindtap="quickCheckin">
+        ⚡ 快速打卡（拉取我的今日计划）
+      </view>
+    </view>
+
+    <!-- ========== 已加入 + 已结束状态：圈子总结 ========== -->
+    <view wx:elif="{{circle.status === 'ended'}}" class="summary-section">
+      <!-- 总结头部 -->
+      <view class="summary-hero">
+        <view class="sh-emoji">🎉</view>
+        <view class="sh-text">本次共学习</view>
+        <view class="sh-num">{{circle.durationText || '学习时光'}}</view>
+        <view class="sh-sub">{{members.length}} 位小伙伴一起完成</view>
+      </view>
+
+      <!-- 出席名单 -->
+      <view class="summary-list-title">出席名单</view>
+      <view class="summary-members">
+        <view wx:for="{{members}}" wx:key="_id" class="sm-row">
+          <view class="sm-ava" style="background: {{item.isMvp ? '#FFF8DD' : 'var(--primary-light)'}}">{{item.emoji}}</view>
+          <view class="sm-name">{{item.isMe ? '我' : item.displayName}}</view>
+          <view class="sm-progress">
+            <text style="color: {{item.completionRate >= 100 ? 'var(--success)' : 'var(--text-primary)'}}; font-weight: 600;">{{item.doneTasks}}/{{item.totalTasks || 5}}</text>
+            {{item.completionRate >= 100 ? '全勤' : '完成'}}
+          </view>
+          <text wx:if="{{item.isMvp}}" class="sm-mvp">⭐ MVP</text>
+        </view>
+      </view>
+
+      <!-- 高光时刻 -->
+      <view class="summary-list-title">💬 高光时刻</view>
+      <view class="summary-highlight">
+        <view class="hh-text">"{{messages.length > 0 ? messages[messages.length - 1].displayContent : '坚持就是胜利，下次再一起！'}}"</view>
+        <view class="hh-from">— {{messages.length > 0 ? (messages[messages.length - 1].isMine ? '我' : '小伙伴') : '系统'}} · 收获 {{messages.length}} 条鼓励</view>
+      </view>
+
+      <!-- 查看归档 -->
+      <view class="save-btn-bar">
+        <button class="save-btn archive-btn" bindtap="onBackTap">查看归档聊天</button>
+      </view>
+    </view>
+
+    <!-- ========== 已加入 + 招募中状态（等待开始） ========== -->
+    <view wx:else class="waiting-section">
+      <view class="circle-cover" style="background: linear-gradient(135deg, {{circle.color}} 0%, {{circle.color}}CC 100%);">
+        <view class="cc-status">{{circle.statusText}}</view>
+        <view class="cc-name">{{circle.name}}</view>
+        <view class="cc-topic">{{circle.category === 'study' ? '📖' : circle.category === 'skill' ? '💻' : circle.category === 'read' ? '📚' : '🏃'}} {{circle.topic}}</view>
+        <view class="cc-countdown">⏰ 即将开始</view>
+      </view>
+      <view class="circle-info-card">
+        <view class="cic-row">
+          <text class="cic-label">🕐 时间</text>
+          <text class="cic-value">{{circle.start_at}} - {{circle.end_at}}</text>
+        </view>
+        <view class="cic-row">
+          <text class="cic-label">👥 人数</text>
+          <text class="cic-value">{{circle.member_count}}/{{circle.max_members}} 已加入</text>
+        </view>
+      </view>
+      <view class="waiting-tip">已加入，等待圈子开始后即可查看看板与聊天～</view>
+      <view class="save-btn-bar">
+        <button class="save-btn archive-btn" bindtap="onBackTap">返回</button>
+      </view>
+    </view>
+  </view>
+</view>

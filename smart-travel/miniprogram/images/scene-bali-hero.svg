@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 400" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFD9AC"/><stop offset=".5" stop-color="#FFAE7A"/><stop offset="1" stop-color="#FF8F72"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8CDBEA"/><stop offset="1" stop-color="#258FB5"/>
+    </linearGradient>
+  </defs>
+  <rect width="390" height="400" fill="url(#sky)"/>
+  <circle cx="300" cy="110" r="48" fill="#FFF4D4" opacity=".95"/>
+  <rect y="200" width="390" height="120" fill="url(#sea)"/>
+  <path d="M0 248 C90 220 170 262 240 240 C310 218 350 244 390 234 V400 H0 Z" fill="#EAC79B"/>
+  <path d="M0 266 C96 240 180 276 250 258 C310 242 356 262 390 250 V400 H0 Z" fill="#DFB284"/>
+  <g fill="#1E2B2F">
+    <path d="M84 248 C72 204 78 172 98 148 C103 172 95 200 112 226 C120 238 114 244 104 248 Z"/>
+    <path d="M96 248 C118 206 140 190 168 180 C156 204 144 224 130 248 Z"/>
+    <path d="M68 248 C66 226 74 210 88 200 C82 216 88 230 96 248 Z"/>
+  </g>
+  <path d="M312 246 C318 212 316 192 332 176 C342 198 340 222 334 246 Z" fill="#1E2B2F"/>
+  <path d="M150 400 C180 340 220 330 260 352" stroke="#EAF4D9" stroke-width="10" fill="none" stroke-linecap="round" opacity=".7"/>
+</svg>

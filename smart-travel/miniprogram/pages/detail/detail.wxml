@@ -1,0 +1,75 @@
+<view class="detail">
+  <!-- 全宽 Hero -->
+  <view class="hero">
+    <image class="hero-img" src="/images/scene-bali-hero.svg" mode="aspectFill"></image>
+    <view class="icon-btn back-btn" hover-class="btn-hv" bindtap="goBack">
+      <image class="i" src="/images/icons/back.svg"></image>
+    </view>
+    <view class="icon-btn fav-btn" hover-class="btn-hv" bindtap="toggleFav">
+      <image class="i" src="{{fav ? '/images/icons/heart-fill.svg' : '/images/icons/heart.svg'}}"></image>
+    </view>
+    <view class="hero-meta">
+      <view class="where">
+        <image class="i" src="/images/icons/pin-white.svg"></image>
+        <text>Bali, Indonesia</text>
+      </view>
+      <view class="h1">Villa Amara</view>
+    </view>
+  </view>
+
+  <!-- 白色上拉面板 -->
+  <view class="panel">
+    <view class="rate-row">
+      <view class="left">
+        <text class="stars">★★★★★</text>
+        <text class="reviews">4.8 · 1.2k reviews</text>
+      </view>
+      <view class="type-badge">Beachfront Villa</view>
+    </view>
+
+    <view class="h4">Facilities</view>
+    <view class="facilities">
+      <view class="fac">
+        <image class="i" src="/images/icons/wifi.svg"></image>
+        <text>Free WiFi</text>
+      </view>
+      <view class="fac">
+        <image class="i" src="/images/icons/coffee.svg"></image>
+        <text>Breakfast</text>
+      </view>
+      <view class="fac">
+        <image class="i" src="/images/icons/pool.svg"></image>
+        <text>Pool</text>
+      </view>
+      <view class="fac">
+        <image class="i" src="/images/icons/car.svg"></image>
+        <text>Free Parking</text>
+      </view>
+    </view>
+
+    <view class="h4">Description</view>
+    <view class="desc">Perched on a quiet cliff above the Indian Ocean, Villa Amara blends Balinese craft with modern comfort. Wake up to sunrise over the water, spend afternoons by the private pool, and end the day with dinner on your own terrace.</view>
+
+    <view class="h4">Gallery</view>
+    <view class="gallery">
+      <view class="g">
+        <image src="/images/gallery-1.svg" mode="aspectFill"></image>
+      </view>
+      <view class="g">
+        <image src="/images/gallery-2.svg" mode="aspectFill"></image>
+      </view>
+      <view class="g">
+        <image src="/images/gallery-3.svg" mode="aspectFill"></image>
+      </view>
+    </view>
+
+    <view class="total">
+      <view class="lab">Total Cost</view>
+      <view class="amt">$480 <text class="small">/ 2 nights</text></view>
+    </view>
+    <button class="reserve" hover-class="btn-hv" bindtap="onReserve">
+      <image class="i" src="/images/icons/check.svg"></image>
+      <text>Reserve Your Spot</text>
+    </button>
+  </view>
+</view>

@@ -1,0 +1,15 @@
+<!-- 对齐原型 .task-row：圆形勾选 + 标题 + 数值胶囊 -->
+<view class="task-row {{completed ? 'done' : ''}}" bindtap="onTap">
+  <!-- 圆形勾选框（布尔型，或数值型已达标的展示） -->
+  <view class="checkbox {{completed ? 'on' : ''}}">
+    <text wx:if="{{completed}}" class="check-mark">✓</text>
+  </view>
+
+  <!-- 任务标题 -->
+  <view class="task-title">{{name}}</view>
+
+  <!-- 数值进度胶囊 -->
+  <view wx:if="{{type === 'number' && targetValue}}" class="task-value">
+    {{currentValue}}/{{targetValue}}{{unit}}
+  </view>
+</view>

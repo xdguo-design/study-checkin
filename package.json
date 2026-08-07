@@ -1,0 +1,20 @@
+{
+  "name": "study-checkin-tests",
+  "version": "1.0.0",
+  "description": "学习打卡小程序单元测试",
+  "scripts": {
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "e2e": "node tools/e2e-test.js",
+    "e2e:headless": "set HEADLESS=1 && node tools/e2e-test.js",
+    "audit": "node tools/audit.js",
+    "ci": "node tools/ci-check.js",
+    "test:audit": "node tools/audit.js",
+    "test:pages": "node tools/page-test.js"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "miniprogram-automator": "^0.12.1"
+  }
+}

@@ -1,0 +1,227 @@
+<!--pages/index/index.wxml-->
+<!-- 原型风格重写 - 保留所有数据绑定变量 -->
+<view class="container">
+  <!-- 开发调试工具（默认隐藏） -->
+  <view class="dev-tools" wx:if="{{showDevTools}}">
+    <button bindtap="seedTestData" class="dev-btn">🌱 创建测试数据</button>
+  </view>
+
+  <!-- 1. 问候条 - 日期 + 问候语 -->
+  <view class="greet">
+    <view class="date">{{dateText}}</view>
+    <view class="hello">{{greeting}}</view>
+  </view>
+
+  <!-- 2. 进度环卡片 - 左侧圆环 + 右侧信息 -->
+  <view class="card">
+    <view class="ring-wrap">
+      <view class="ring">
+        <progress-ring
+          percent="{{progressPercent}}"
+          size="{{200}}"
+          stroke-width="{{18}}"
+          color="var(--brand)"
+          background-color="var(--brand-light)"
+          animate="{{true}}"
+          duration="800"
+        >
+          <view class="ring-c">
+            <view class="ring-num">
+              <text>{{doneCount}}</text>
+              <text class="ring-total">/{{totalCount}}</text>
+            </view>
+            <view class="ring-lbl">今日任务</view>
+          </view>
+        </progress-ring>
+      </view>
+      <view class="ring-info">
+        <view class="ri-title">{{remainText}}</view>
+        <view class="ri-streak">🔥 连续 {{streak}} 天</view>
+        <view class="ri-desc">坚持就是胜利，完成后领取奖励</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 3. 三宫格统计 -->
+  <view class="grid-3">
+    <view class="mini-card">
+      <view class="mc-icon-wrap" style="background:var(--brand-soft)">
+        <text>📋</text>
+      </view>
+      <view class="mc-value">{{planCount}}</view>
+      <view class="mc-title">进行中</view>
+    </view>
+    <view class="mini-card">
+      <view class="mc-icon-wrap" style="background:var(--bg-green)">
+        <text>✅</text>
+      </view>
+      <view class="mc-value">{{progressPercent}}%</view>
+      <view class="mc-title">完成率</view>
+    </view>
+    <view class="mini-card">
+      <view class="mc-icon-wrap" style="background:var(--bg-orange)">
+        <text>🍅</text>
+      </view>
+      <view class="mc-value">{{pomoTodayCount}}</view>
+      <view class="mc-title">番茄钟</view>
+    </view>
+  </view>
+
+  <!-- 4. 今日计划标题 + 查看全部 -->
+  <view class="section-head">
+    <text class="sh-title">今日计划</text>
+    <text class="sh-more" bindtap="goToCircle">查看全部 ›</text>
+  </view>
+
+  <!-- 空状态 -->
+  <view wx:if="{{!hasPlans}}" class="empty-state card">
+    <view class="empty-state-icon">📝</view>
+    <view class="empty-state-text">还没有计划，点击下方「计划」Tab 创建吧～</view>
+  </view>
+
+  <!-- 5. 计划列表 -->
+  <view wx:else class="plan-list">
+    <view wx:for="{{plans}}" wx:key="id" class="plan-item {{item.allDone ? 'done' : ''}} {{item.statusInfo.level}}">
+      <!-- 左: 图标+背景色 -->
+      <view class="pi-icon-wrap" style="background:{{item.themeLight}}">
+        <text>{{item.icon}}</text>
+      </view>
+      <!-- 中: 名称+任务描述+外部App徽章 -->
+      <view class="pi-body">
+        <view class="pi-name">
+          <text>{{item.name}}</text>
+          <view wx:if="{{item.external}}" class="external-badge" catchtap="goToExternal" data-name="{{item.external.name}}" data-icon="{{item.external.icon}}">
+            <text>{{item.external.icon}} {{item.external.name}}</text>
+          </view>
+        </view>
+        <view class="pi-tasks">{{item.doneCount}}/{{item.totalCount}} 个任务 · 连续 {{item.streak}} 天</view>
+      </view>
+      <!-- 右: 完成圈 -->
+      <view class="pi-check {{item.allDone ? 'done' : ''}}">{{item.doneCount}}/{{item.totalCount}}</view>
+    </view>
+    <!-- 一键打卡按钮 -->
+    <button class="quick-btn" bindtap="quickCheckin" data-plan-id="{{plans[0].id}}" wx:if="{{plans.length > 0}}">⚡ 一键打卡 · {{plans[0].name}}</button>
+  </view>
+
+  <!-- 6. 奖励卡片 -->
+  <view class="reward-card" wx:if="{{rewardTotals}}">
+    <view class="rc-title">🎁 我的奖励</view>
+    <view class="rc-row">
+      <view class="rc-item">
+        <view style="font-size:52rpx">🌸</view>
+        <view class="ri-num">{{rewardTotals.flower || 0}}</view>
+        <view class="ri-label">红花</view>
+      </view>
+      <view class="rc-item">
+        <view style="font-size:52rpx">🧸</view>
+        <view class="ri-num">{{rewardTotals.bear || 0}}</view>
+        <view class="ri-label">小熊</view>
+      </view>
+      <view class="rc-item">
+        <view style="font-size:52rpx">⭐</view>
+        <view class="ri-num">{{rewardTotals.point || 0}}</view>
+        <view class="ri-label">积分</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 7. 同桌入口 -->
+  <view class="entry-bar" bindtap="goToCircle">
+    <view class="eb-icon">👫</view>
+    <view style="flex:1">
+      <view class="eb-title">同桌互督</view>
+      <view class="eb-sub">{{circleText}} ›</view>
+    </view>
+  </view>
+
+  <!-- 8. 番茄钟入口 -->
+  <view class="entry-bar" bindtap="goToPomodoro">
+    <view class="eb-icon">🍅</view>
+    <view style="flex:1">
+      <view class="eb-title">番茄钟</view>
+      <view class="eb-sub">今日 {{pomoTodayCount}} 个 · 25+5 专注模式 ›</view>
+    </view>
+  </view>
+</view>
+
+<!-- 打卡弹层 -->
+<view class="overlay {{showCheckinSheet ? 'show' : ''}}" bindtap="closeCheckinSheet">
+  <view class="sheet" catchtap="stopPropagation">
+    <!-- 弹层头部 -->
+    <view class="sheet-head">
+      <view class="sheet-title">打卡 · {{checkinPlanName}}</view>
+      <view class="sheet-close" bindtap="closeCheckinSheet">✕</view>
+    </view>
+
+    <!-- 任务列表（可勾选） -->
+    <view style="font-size:26rpx;color:var(--text-muted);margin-bottom:16rpx;font-weight:500">已完成任务（点击勾选）</view>
+    <view class="checkin-tasks">
+      <view wx:for="{{checkinTasks}}" wx:key="id" class="checkin-task-item">
+        <!-- 布尔型任务 -->
+        <checkbox-group wx:if="{{item.type === 'boolean'}}" bindchange="onCheckinTaskChange" data-task-id="{{item.id}}">
+          <label class="task-check-label {{item.completed ? 'checked' : ''}}">
+            <checkbox value="{{item.id}}" checked="{{item.completed}}" color="var(--brand)" class="task-checkbox"/>
+            <text class="tc-text">{{item.name}}</text>
+          </label>
+        </checkbox-group>
+        <!-- 数值型任务 -->
+        <view wx:else class="checkin-task-number">
+          <view class="task-check-label">
+            <text class="tc-text">{{item.name}}</text>
+          </view>
+          <view class="number-input-row">
+            <input
+              class="tc-input"
+              type="number"
+              value="{{item.currentValue}}"
+              placeholder="0"
+              bindinput="onCheckinNumberInput"
+              data-task-id="{{item.id}}"
+            />
+            <text class="tc-unit">/ {{item.targetValue}} {{item.unit}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 心情选择 -->
+    <view style="font-size:26rpx;color:var(--text-muted);margin:32rpx 0 16rpx;font-weight:500">今天心情如何？</view>
+    <view class="mood-selector">
+      <view
+        wx:for="{{moodOptions}}"
+        wx:key="key"
+        class="mood-item {{selectedMood === item.key ? 'selected' : ''}}"
+        style="background: {{selectedMood === item.key ? item.bg : ''}}; border-color: {{selectedMood === item.key ? item.color : 'transparent'}}"
+        bindtap="onMoodSelect"
+        data-mood="{{item.key}}"
+      >
+        <text class="mood-emoji">{{item.key}}</text>
+        <text class="mood-label" style="color: {{selectedMood === item.key ? item.color : ''}}">{{item.label}}</text>
+      </view>
+    </view>
+
+    <!-- 复盘笔记 -->
+    <view style="font-size:26rpx;color:var(--text-muted);margin:32rpx 0 16rpx;font-weight:500">复盘笔记（可选）</view>
+    <view class="input-row">
+      <textarea
+        class="note-box"
+        placeholder="写下今天的感悟..."
+        value="{{noteText}}"
+        maxlength="500"
+        bindinput="onNoteInput"
+      />
+      <button class="mic-btn" catchtap="stopPropagation">🎤</button>
+    </view>
+
+    <!-- 确认打卡按钮 -->
+    <button class="save-btn {{submitting ? 'disabled' : ''}}" bindtap="confirmCheckin" disabled="{{submitting}}">
+      {{submitting ? '提交中...' : '确认打卡'}}
+    </button>
+  </view>
+</view>
+
+<!-- 奖励反馈气泡 -->
+<view class="reward-toast {{rewardToast.show ? 'show' : ''}}" wx:if="{{rewardToast}}">
+  <view class="reward-icon">🎁</view>
+  <text class="reward-text">获得 {{rewardToast.amount}} {{rewardToast.name}}</text>
+</view>

@@ -1,0 +1,136 @@
+/* pages/plans/plans.wxss */
+.container {
+  background: #F5F6FA;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 导航栏 - 对应原型 .nav-bar */
+.nav-bar {
+  height: 96rpx;
+  display: flex;
+  align-items: center;
+  padding: 0 32rpx;
+  background: #F5F6FA;
+  flex-shrink: 0;
+}
+
+.nav-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #1A1A1A;
+}
+
+/* 页面滚动区域 - 对应原型 .page-scroll */
+.page-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8rpx 32rpx 192rpx;
+}
+
+/* 分类标签 - 对应原型 .chips / .chip */
+.chips {
+  display: flex;
+  gap: 16rpx;
+  flex-wrap: wrap;
+  margin-bottom: 16rpx;
+}
+
+.chip {
+  padding: 14rpx 28rpx;
+  border-radius: 32rpx;
+  font-size: 26rpx;
+  font-weight: 500;
+  background: #FFFFFF;
+  color: #666666;
+  border: 2rpx solid #ECEEF2;
+  flex-shrink: 0;
+}
+
+.chip.active {
+  background: #6C63FF;
+  color: #FFFFFF;
+  border-color: #6C63FF;
+}
+
+/* 加载状态 */
+.loading-text {
+  text-align: center;
+  padding: 200rpx 0;
+  font-size: 26rpx;
+  color: #999999;
+}
+
+/* 空状态 */
+.empty-text {
+  text-align: center;
+  padding: 200rpx 64rpx;
+  font-size: 26rpx;
+  color: #999999;
+  line-height: 1.6;
+}
+
+/* 计划列表 */
+.plan-list {
+  margin-top: 8rpx;
+}
+
+/* 计划条目 - 对应原型 .plan-item */
+.plan-item {
+  background: #FFFFFF;
+  border-radius: 32rpx;
+  padding: 28rpx 32rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 24rpx rgba(108, 99, 255, 0.05);
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+}
+
+/* 图标容器 - 对应原型 .pi-icon-wrap */
+.pi-icon-wrap {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 24rpx;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36rpx;
+}
+
+/* 内容区 - 对应原型 .pi-body */
+.pi-body {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 计划名称 - 对应原型 .pi-name */
+.pi-name {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #333333;
+  margin-bottom: 6rpx;
+}
+
+/* 任务数 - 对应原型 .pi-tasks */
+.pi-tasks {
+  font-size: 24rpx;
+  color: #999999;
+}
+
+/* 进度数字 */
+.pi-progress {
+  font-size: 24rpx;
+  color: #999999;
+  flex-shrink: 0;
+}
+
+/* 底部提示 */
+.bottom-tip {
+  text-align: center;
+  padding: 32rpx;
+  color: #999999;
+  font-size: 26rpx;
+}

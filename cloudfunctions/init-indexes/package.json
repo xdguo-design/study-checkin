@@ -1,0 +1,9 @@
+{
+  "name": "init-indexes",
+  "version": "1.0.0",
+  "description": "批量创建云数据库索引",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

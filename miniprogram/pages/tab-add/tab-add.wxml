@@ -1,0 +1,2 @@
+<!-- 占位页面 - 自定义 TabBar 中间项使用，不会真正显示 -->
+<view class="placeholder-page"></view>

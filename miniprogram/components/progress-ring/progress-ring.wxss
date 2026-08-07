@@ -1,0 +1,45 @@
+.ring-container {
+  position: relative;
+  display: inline-block;
+}
+
+.ring-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  border-style: solid;
+  box-sizing: border-box;
+}
+
+.ring-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  -webkit-mask: radial-gradient(circle, transparent 50%, #000 50.5%);
+  mask: radial-gradient(circle, transparent 50%, #000 50.5%);
+}
+
+.ring-mask {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--bg-card, #FFFFFF);
+  z-index: 1;
+}
+
+.ring-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  pointer-events: none;
+}

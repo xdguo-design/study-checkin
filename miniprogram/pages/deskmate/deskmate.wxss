@@ -1,0 +1,254 @@
+/* pages/deskmate/deskmate.wxss */
+.container {
+  background: #F5F6FA;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 导航栏 - 对应原型 .nav-bar */
+.nav-bar {
+  height: 96rpx;
+  display: flex;
+  align-items: center;
+  padding: 0 32rpx;
+  background: #F5F6FA;
+  flex-shrink: 0;
+  gap: 12rpx;
+}
+
+.nav-back {
+  font-size: 44rpx;
+  color: #1A1A1A;
+  line-height: 1;
+}
+
+.nav-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #1A1A1A;
+}
+
+/* 页面滚动区域 - 对应原型 .page-scroll */
+.page-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8rpx 32rpx 192rpx;
+}
+
+/* 加载状态 */
+.loading-text {
+  text-align: center;
+  padding: 200rpx 0;
+  font-size: 26rpx;
+  color: #999999;
+}
+
+/* 空状态 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 120rpx;
+}
+
+.empty-icon {
+  font-size: 160rpx;
+  margin-bottom: 32rpx;
+}
+
+.empty-title {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #1A1A1A;
+  margin-bottom: 16rpx;
+}
+
+.empty-desc {
+  font-size: 26rpx;
+  color: #666666;
+  text-align: center;
+  padding: 0 48rpx;
+  margin-bottom: 48rpx;
+  line-height: 1.6;
+}
+
+/* 邀请中状态 */
+.inviting-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 120rpx;
+}
+
+/* 问候语 - 对应原型 .greet */
+.greet {
+  padding: 12rpx 0 32rpx;
+}
+
+.hello {
+  font-size: 44rpx;
+  font-weight: 700;
+  color: #1A1A1A;
+  letter-spacing: -1rpx;
+}
+
+/* 卡片 - 对应原型 .card */
+.card {
+  background: #FFFFFF;
+  border-radius: 32rpx;
+  padding: 32rpx;
+  box-shadow: 0 4rpx 24rpx rgba(108, 99, 255, 0.05);
+  margin-bottom: 24rpx;
+}
+
+/* VS 卡片 - 对应原型 .vs-card */
+.vs-card {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.vs-side {
+  flex: 1;
+  text-align: center;
+}
+
+.vs-name {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #333333;
+  margin-bottom: 12rpx;
+}
+
+.vs-val {
+  font-size: 44rpx;
+  font-weight: 700;
+  color: #6C63FF;
+}
+
+.vs-lbl {
+  font-size: 22rpx;
+  color: #999999;
+  margin-top: 6rpx;
+}
+
+.vs-mid {
+  font-size: 26rpx;
+  color: #999999;
+  font-weight: 600;
+}
+
+/* 连续统计行 - 对应原型分割线下的统计 */
+.vs-stats {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 32rpx;
+  padding-top: 32rpx;
+  border-top: 2rpx solid #ECEEF2;
+}
+
+.vs-stat-item {
+  text-align: center;
+}
+
+.vs-stat-val {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #6C63FF;
+}
+
+.vs-stat-lbl {
+  font-size: 22rpx;
+  color: #999999;
+  margin-top: 4rpx;
+}
+
+/* 章节标题 - 对应原型 .section-head / .sh-title */
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16rpx 0 24rpx;
+}
+
+.sh-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333333;
+}
+
+/* 7 天对比卡片 */
+.week-card {
+  padding: 24rpx;
+}
+
+/* 7 天网格 - 对应原型 grid-template-columns: 60px repeat(7,1fr) */
+.week-grid {
+  display: grid;
+  grid-template-columns: 120rpx repeat(7, 1fr);
+  gap: 8rpx;
+  font-size: 22rpx;
+  color: #999999;
+}
+
+.week-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56rpx;
+}
+
+.week-label {
+  color: #666666;
+  font-weight: 500;
+  text-align: right;
+  padding-right: 8rpx;
+}
+
+.week-day-label {
+  text-align: center;
+  font-size: 22rpx;
+  color: #999999;
+}
+
+/* 打卡格子 - 对应原型 .cal-day */
+.cal-day {
+  aspect-ratio: 1;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20rpx;
+  background: #F0F1F5;
+  color: #666666;
+}
+
+.cal-day.done {
+  background: #6C63FF;
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.cal-day.miss {
+  background: #FFEBEE;
+  color: #F44336;
+}
+
+/* 快速按钮 - 对应原型 .quick-btn */
+.quick-btn {
+  width: 100%;
+  padding: 22rpx;
+  border-radius: 20rpx;
+  border: none;
+  background: #EFEDFF;
+  color: #6C63FF;
+  font-size: 26rpx;
+  font-weight: 600;
+  margin-top: 16rpx;
+  text-align: center;
+}
+
+.quick-btn:active {
+  opacity: 0.8;
+}

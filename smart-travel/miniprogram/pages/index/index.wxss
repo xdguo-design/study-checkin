@@ -1,0 +1,87 @@
+.entry {
+  padding-top: 6rpx;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+  letter-spacing: 6rpx;
+  text-transform: uppercase;
+  color: var(--travel-ink-3);
+  margin: 30rpx 6rpx 48rpx;
+}
+.brand .dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  background: var(--travel-lime-dark);
+}
+
+.hero-title {
+  font-size: 84rpx;
+  line-height: 1.06;
+  letter-spacing: -3rpx;
+  font-weight: 500;
+  margin-bottom: 32rpx;
+}
+.hero-title .lh {
+  display: block;
+}
+
+.hero-sub {
+  color: var(--travel-ink-2);
+  font-size: 28rpx;
+  line-height: 1.5;
+  max-width: 560rpx;
+}
+
+.dest-card {
+  margin: 50rpx 0 58rpx;
+  padding: 18rpx;
+  border-radius: 70rpx;
+}
+.dest-card .wrap {
+  position: relative;
+  border-radius: 50rpx;
+  overflow: hidden;
+}
+.dest-card .scene {
+  width: 100%;
+  height: 560rpx;
+  display: block;
+}
+.dest-card .loc {
+  position: absolute;
+  left: 26rpx;
+  bottom: 26rpx;
+  display: inline-flex;
+  align-items: center;
+  gap: 10rpx;
+  padding: 14rpx 26rpx;
+  border-radius: 999rpx;
+  background: rgba(9, 10, 11, 0.55);
+  color: #fff;
+  font-size: 22rpx;
+  font-weight: 500;
+}
+.dest-card .loc .i {
+  width: 26rpx;
+  height: 26rpx;
+}
+.dest-card .fav {
+  position: absolute;
+  right: 26rpx;
+  top: 26rpx;
+  width: 78rpx;
+  height: 78rpx;
+}
+
+.trust {
+  text-align: center;
+  color: var(--travel-ink-3);
+  font-size: 22rpx;
+  margin-top: 34rpx;
+}

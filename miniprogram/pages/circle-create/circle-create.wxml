@@ -1,0 +1,174 @@
+<!--pages/circle-create/circle-create.wxml-->
+<view class="container">
+  <view class="detail-nav">
+    <button class="back-btn" bindtap="goBack">‹</button>
+    <view class="detail-title">创建圈子</view>
+  </view>
+
+  <view class="form-section">
+    <view class="label">圈子名称</view>
+    <view class="input-voice-row">
+      <input
+        class="input-ph"
+        placeholder="例如：晚间英语自习室"
+        value="{{name}}"
+        maxlength="20"
+        bindinput="onNameInput"
+      />
+      <view
+        class="mic-icon {{voiceRecording ? 'active' : ''}} {{voiceProcessing ? 'busy' : ''}}"
+        bindtouchstart="onVoiceStart"
+        bindtouchend="onVoiceEnd"
+        bindtouchcancel="onVoiceCancel"
+        data-field="name"
+      ><text wx:if="{{voiceProcessing}}">⏳</text><text wx:elif="{{voiceRecording}}">🎙️</text><text wx:else>🎤</text></view>
+    </view>
+    <view class="char-count">{{name.length}}/20</view>
+  </view>
+
+  <view class="form-section">
+    <view class="label">分类</view>
+    <view class="category-chips">
+      <view
+        wx:for="{{categories}}"
+        wx:key="value"
+        class="chip {{activeCategory === item.value ? 'active' : ''}}"
+        bindtap="onCategoryChange"
+        data-value="{{item.value}}"
+      >
+        {{item.label}}
+      </view>
+    </view>
+  </view>
+
+  <view class="form-section">
+    <view class="label">主题标签</view>
+    <view class="input-voice-row">
+      <input
+        class="input-ph"
+        placeholder="例如：考研英语"
+        value="{{topic}}"
+        maxlength="20"
+        bindinput="onTopicInput"
+      />
+      <view
+        class="mic-icon {{voiceRecording ? 'active' : ''}} {{voiceProcessing ? 'busy' : ''}}"
+        bindtouchstart="onVoiceStart"
+        bindtouchend="onVoiceEnd"
+        bindtouchcancel="onVoiceCancel"
+        data-field="topic"
+      ><text wx:if="{{voiceProcessing}}">⏳</text><text wx:elif="{{voiceRecording}}">🎙️</text><text wx:else>🎤</text></view>
+    </view>
+  </view>
+
+  <view class="form-section">
+    <view class="label">时间窗 ★ 核心字段</view>
+    <view class="time-row">
+      <view class="time-item">
+        <view class="time-label">开始</view>
+        <picker mode="date" value="{{startDate}}" bindchange="onStartDateChange">
+          <view class="picker">{{startDate || '选择日期'}}</view>
+        </picker>
+        <picker mode="time" value="{{startTime}}" bindchange="onStartTimeChange">
+          <view class="picker">{{startTime || '选择时间'}}</view>
+        </picker>
+      </view>
+
+      <view class="time-arrow">→</view>
+
+      <view class="time-item">
+        <view class="time-label">结束</view>
+        <picker mode="date" value="{{endDate}}" bindchange="onEndDateChange">
+          <view class="picker">{{endDate || '选择日期'}}</view>
+        </picker>
+        <picker mode="time" value="{{endTime}}" bindchange="onEndTimeChange">
+          <view class="picker">{{endTime || '选择时间'}}</view>
+        </picker>
+      </view>
+    </view>
+    <view class="duration-tip">
+      {{durationText || '时长限 15分钟 - 8小时'}}
+    </view>
+  </view>
+
+  <!-- 活动地点 -->
+  <view class="form-section">
+    <view class="label">
+      活动地点
+      <view class="loc-switch {{needLocation ? 'on' : ''}}" catchtap="toggleNeedLocation">
+        {{needLocation ? '已开启附近' : '不公开位置'}}
+      </view>
+    </view>
+    <view wx:if="{{needLocation}}">
+      <view wx:if="{{address}}" class="loc-selected" catchtap="chooseLocation">
+        <text class="loc-pin">📍</text>
+        <text class="loc-name">{{address}}</text>
+        <text class="loc-clear" catchtap="clearLocation">×</text>
+      </view>
+      <view wx:else class="loc-trigger" bindtap="chooseLocation">
+        <text class="loc-pin">📍</text>
+        <text>点击选择地点（用于附近圈子）</text>
+        <text class="loc-arrow">›</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="form-section">
+    <view class="label">人数上限</view>
+    <view class="member-chips">
+      <view
+        wx:for="{{memberOptions}}"
+        wx:key="*this"
+        class="member-chip {{maxMembers === item ? 'active' : ''}}"
+        bindtap="onMemberChange"
+        data-value="{{item}}"
+      >
+        {{item}}人
+      </view>
+    </view>
+  </view>
+
+  <view class="form-section">
+    <view class="label">封面色</view>
+    <view class="color-chips">
+      <view
+        wx:for="{{colors}}"
+        wx:key="key"
+        class="color-chip {{activeColor === item.key ? 'active' : ''}}"
+        bindtap="onColorChange"
+        data-key="{{item.key}}"
+      >
+        {{item.emoji}}
+      </view>
+    </view>
+  </view>
+
+  <view class="form-section">
+    <view class="label">简介（选填）</view>
+    <view class="textarea-voice-row">
+      <textarea
+        class="textarea-fill"
+        placeholder="一起刷真题，互相监督"
+        value="{{intro}}"
+        maxlength="100"
+        bindinput="onIntroInput"
+      />
+      <view
+        class="mic-icon {{voiceRecording ? 'active' : ''}} {{voiceProcessing ? 'busy' : ''}}"
+        bindtouchstart="onVoiceStart"
+        bindtouchend="onVoiceEnd"
+        bindtouchcancel="onVoiceCancel"
+        data-field="intro"
+      ><text wx:if="{{voiceProcessing}}">⏳</text><text wx:elif="{{voiceRecording}}">🎙️</text><text wx:else>🎤</text></view>
+    </view>
+    <view class="char-count">{{intro.length}}/100</view>
+  </view>
+
+  <button
+    class="submit-btn {{submitting ? 'disabled' : ''}}"
+    bindtap="onSubmit"
+    disabled="{{submitting}}"
+  >
+    {{submitting ? '创建中...' : '创建圈子'}}
+  </button>
+</view>

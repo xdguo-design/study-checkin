@@ -1,0 +1,64 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/plans/plans",
+    "pages/tab-add/tab-add",
+    "pages/plan-edit/plan-edit",
+    "pages/plan-detail/plan-detail",
+    "pages/deskmate/deskmate",
+    "pages/circle-square/circle-square",
+    "pages/circle-create/circle-create",
+    "pages/circle-room/circle-room",
+    "pages/profile/profile",
+    "pages/pomodoro/pomodoro",
+    "pages/pomodoro-settings/pomodoro-settings",
+    "pages/pomodoro-stats/pomodoro-stats",
+    "pages/pomodoro-rest/pomodoro-rest",
+    "pages/growth-data/growth-data"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#FFF8F1",
+    "navigationBarTitleText": "同途打卡",
+    "navigationBarTextStyle": "black"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#B5AEA8",
+    "selectedColor": "#FF8A3D",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "今日"
+      },
+      {
+        "pagePath": "pages/plans/plans",
+        "text": "计划"
+      },
+      {
+        "pagePath": "pages/tab-add/tab-add",
+        "text": ""
+      },
+      {
+        "pagePath": "pages/circle-square/circle-square",
+        "text": "圈子"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents",
+  "cloud": true,
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于查找附近的打卡圈子（晨跑、爬山等线下活动）"
+    }
+  },
+  "requiredPrivateInfos": ["getLocation", "chooseLocation"]
+}

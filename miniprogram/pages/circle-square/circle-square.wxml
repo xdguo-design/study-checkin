@@ -1,0 +1,72 @@
+<!--pages/circle-square/circle-square.wxml-->
+<view class="container">
+  <!-- 导航栏 -->
+  <view class="nav-bar">
+    <view class="nav-title">圈子广场</view>
+  </view>
+
+  <view class="page-scroll">
+    <!-- 定位条 -->
+    <view class="loc-bar" bindtap="toggleNearby">
+      <view class="loc-left">
+        <text class="loc-icon">📍</text>
+        <text class="loc-addr">{{myAddress || '朝阳区·望京'}}</text>
+      </view>
+      <view class="loc-toggle {{sortByDistance ? 'on' : ''}}">{{sortByDistance ? '附近优先 ✓' : '附近优先'}}</view>
+    </view>
+
+    <!-- 分类筛选 -->
+    <view class="chips">
+      <view
+        wx:for="{{categories}}"
+        wx:key="value"
+        class="chip {{activeCategory === item.value ? 'active' : ''}}"
+        bindtap="changeCategory"
+        data-value="{{item.value}}"
+      >{{item.label}}</view>
+    </view>
+
+    <!-- 状态筛选 -->
+    <view class="chips">
+      <view
+        wx:for="{{statuses}}"
+        wx:key="value"
+        class="chip {{activeStatus === item.value ? 'active' : ''}}"
+        bindtap="changeStatus"
+        data-value="{{item.value}}"
+      >{{item.label}}</view>
+    </view>
+
+    <!-- 加载状态 -->
+    <view wx:if="{{loading}}" class="loading-text">加载中...</view>
+
+    <!-- 空状态 -->
+    <view wx:elif="{{!hasCircles}}" class="empty-state">
+      <view class="empty-icon">🌐</view>
+      <view class="empty-text">暂无圈子，去创建一个吧～</view>
+    </view>
+
+    <!-- 圈子列表 -->
+    <view wx:else class="circle-list">
+      <view
+        wx:for="{{circles}}"
+        wx:key="_id"
+        class="circle-card"
+        style="border-left-color: {{item.color || '#6C63FF'}}"
+        bindtap="onCircleTap"
+        data-id="{{item._id}}"
+      >
+        <view class="cc-name">
+          {{item.name}}
+          <text class="cc-status {{item.status}}">{{item.statusText || item.status}}</text>
+        </view>
+        <view class="cc-tag">#{{item.topic || item.category}}</view>
+        <view class="cc-time">🕐 {{item.timeWindowText}}</view>
+        <view wx:if="{{item.address || item.distanceText}}" class="cc-loc">
+          📍 {{item.distanceText ? item.distanceText + ' · ' : ''}}{{item.address || ''}}
+        </view>
+        <view class="cc-members">{{item.member_count || 0}}/{{item.max_members || 0}} 人</view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,23 @@
+{
+  "description": "Smart Travel · 旅行荧光绿编辑式 UI 小程序示例",
+  "miniprogramRoot": "miniprogram/",
+  "compileType": "miniprogram",
+  "appid": "wx7b33a481c7c45510",
+  "projectname": "smart-travel",
+  "libVersion": "2.32.3",
+  "setting": {
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "urlCheck": false,
+    "coverView": true,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
+  },
+  "condition": {},
+  "editorSetting": {}
+}

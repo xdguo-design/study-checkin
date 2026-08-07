@@ -1,0 +1,42 @@
+<view class="travel-page entry">
+  <view class="status-spacer"></view>
+
+  <!-- 品牌 -->
+  <view class="brand">
+    <view class="dot"></view>
+    <text>Smart Travel</text>
+  </view>
+
+  <!-- 主标题：荧光黄只高亮一个关键词 -->
+  <view class="hero-title">
+    <text class="lh">Find Your</text>
+    <text class="lh">Next <text class="travel-highlight">Adventure</text></text>
+  </view>
+  <view class="hero-sub">Hand-picked hotels, flights and stays — planned around the way you travel.</view>
+
+  <!-- 目的地大图卡 -->
+  <view class="travel-card dest-card">
+    <view class="wrap">
+      <image class="scene" src="/images/scene-santorini.svg" mode="aspectFill"></image>
+      <view class="loc">
+        <image class="i" src="/images/icons/pin-white.svg"></image>
+        <text>Santorini · Greece</text>
+      </view>
+      <view class="icon-btn fav" hover-class="btn-hv" bindtap="toggleFav">
+        <image class="i" src="{{fav ? '/images/icons/heart-fill.svg' : '/images/icons/heart.svg'}}"></image>
+      </view>
+    </view>
+  </view>
+
+  <!-- 主行动：黑色胶囊 -->
+  <button class="travel-primary" hover-class="btn-hv" bindtap="goDiscover">
+    <view class="accent">
+      <image class="i" src="/images/icons/sparkle.svg"></image>
+    </view>
+    <text>Get Started</text>
+    <view class="chev">
+      <image class="i" src="/images/icons/chev-right-white.svg"></image>
+    </view>
+  </button>
+  <view class="trust">Trusted by 2M+ travelers · 1,200+ destinations</view>
+</view>
