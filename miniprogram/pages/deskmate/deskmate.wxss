@@ -1,254 +1,74 @@
-/* pages/deskmate/deskmate.wxss */
+/* pages/deskmate/deskmate.wxss - 同桌互督（玻璃拟态 + 莫兰迪） */
 .container {
-  background: #F5F6FA;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
+  position: relative;
+  z-index: 1;
 }
+.page-scroll { padding-bottom: 40rpx; }
+.loading-text { text-align: center; padding: 120rpx 0; color: var(--text-muted); font-size: 24rpx; }
 
-/* 导航栏 - 对应原型 .nav-bar */
-.nav-bar {
-  height: 96rpx;
-  display: flex;
-  align-items: center;
-  padding: 0 32rpx;
-  background: #F5F6FA;
-  flex-shrink: 0;
-  gap: 12rpx;
-}
+/* ---------- 空状态 ---------- */
+.empty-state { margin-top: 24rpx; padding: 80rpx 40rpx; text-align: center; }
+.empty-icon { font-size: 80rpx; }
+.empty-title { font-size: 32rpx; font-weight: 600; color: var(--text-h1); margin-top: 20rpx; }
+.empty-desc { font-size: 24rpx; color: var(--text-body); margin-top: 12rpx; line-height: 1.6; }
+.quick-btn { width: 100%; padding: 26rpx; margin-top: 32rpx; font-size: 26rpx; }
+/* 点赞后绿色高亮（对齐原型 giveLike 变绿） */
+.quick-btn.liked { background: var(--ok-green); border-color: var(--ok-green); }
 
-.nav-back {
-  font-size: 44rpx;
-  color: #1A1A1A;
-  line-height: 1;
-}
+/* ---------- 问候 ---------- */
+.greet { padding: 4rpx 4rpx 32rpx; }
+.greet .hello { font-size: 44rpx; font-weight: 700; color: var(--text-h1); }
 
-.nav-title {
-  font-size: 34rpx;
-  font-weight: 600;
-  color: #1A1A1A;
-}
-
-/* 页面滚动区域 - 对应原型 .page-scroll */
-.page-scroll {
-  flex: 1;
-  overflow-y: auto;
-  padding: 8rpx 32rpx 192rpx;
-}
-
-/* 加载状态 */
-.loading-text {
-  text-align: center;
-  padding: 200rpx 0;
-  font-size: 26rpx;
-  color: #999999;
-}
-
-/* 空状态 */
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-top: 120rpx;
-}
-
-.empty-icon {
-  font-size: 160rpx;
-  margin-bottom: 32rpx;
-}
-
-.empty-title {
-  font-size: 36rpx;
-  font-weight: 700;
-  color: #1A1A1A;
-  margin-bottom: 16rpx;
-}
-
-.empty-desc {
-  font-size: 26rpx;
-  color: #666666;
-  text-align: center;
-  padding: 0 48rpx;
-  margin-bottom: 48rpx;
-  line-height: 1.6;
-}
-
-/* 邀请中状态 */
-.inviting-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-top: 120rpx;
-}
-
-/* 问候语 - 对应原型 .greet */
-.greet {
-  padding: 12rpx 0 32rpx;
-}
-
-.hello {
-  font-size: 44rpx;
-  font-weight: 700;
-  color: #1A1A1A;
-  letter-spacing: -1rpx;
-}
-
-/* 卡片 - 对应原型 .card */
-.card {
-  background: #FFFFFF;
-  border-radius: 32rpx;
-  padding: 32rpx;
-  box-shadow: 0 4rpx 24rpx rgba(108, 99, 255, 0.05);
-  margin-bottom: 24rpx;
-}
-
-/* VS 卡片 - 对应原型 .vs-card */
-.vs-card {
+/* ---------- VS 卡片 ---------- */
+.vs-card { padding: 32rpx; }
+.vs-row { display: flex; align-items: center; gap: 24rpx; }
+.vs-side { flex: 1; text-align: center; }
+.vs-ava {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  margin: 0 auto 12rpx;
   display: flex;
   align-items: center;
-  gap: 24rpx;
+  justify-content: center;
 }
+.vs-ava .icon-svg { width: 38rpx; height: 38rpx; }
+.vs-name { font-size: 24rpx; font-weight: 600; color: var(--text-h1); margin-bottom: 8rpx; }
+.vs-val { font-size: 44rpx; font-weight: 700; color: var(--text-h1); }
+.vs-lbl { font-size: 20rpx; color: var(--text-body); }
+.vs-mid { font-size: 24rpx; color: var(--text-muted); font-weight: 600; }
 
-.vs-side {
-  flex: 1;
-  text-align: center;
-}
-
-.vs-name {
-  font-size: 26rpx;
-  font-weight: 600;
-  color: #333333;
-  margin-bottom: 12rpx;
-}
-
-.vs-val {
-  font-size: 44rpx;
-  font-weight: 700;
-  color: #6C63FF;
-}
-
-.vs-lbl {
-  font-size: 22rpx;
-  color: #999999;
-  margin-top: 6rpx;
-}
-
-.vs-mid {
-  font-size: 26rpx;
-  color: #999999;
-  font-weight: 600;
-}
-
-/* 连续统计行 - 对应原型分割线下的统计 */
 .vs-stats {
   display: flex;
   justify-content: space-around;
-  margin-top: 32rpx;
-  padding-top: 32rpx;
-  border-top: 2rpx solid #ECEEF2;
+  margin-top: 28rpx;
+  padding-top: 28rpx;
+  border-top: 1rpx solid var(--glass-border);
 }
+.vs-stats .st { text-align: center; }
+.vs-stats .stv { font-size: 32rpx; font-weight: 700; color: var(--text-h1); }
+.vs-stats .stl { font-size: 20rpx; color: var(--text-body); margin-top: 4rpx; }
 
-.vs-stat-item {
-  text-align: center;
-}
-
-.vs-stat-val {
-  font-size: 36rpx;
-  font-weight: 700;
-  color: #6C63FF;
-}
-
-.vs-stat-lbl {
-  font-size: 22rpx;
-  color: #999999;
-  margin-top: 4rpx;
-}
-
-/* 章节标题 - 对应原型 .section-head / .sh-title */
-.section-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16rpx 0 24rpx;
-}
-
-.sh-title {
-  font-size: 32rpx;
-  font-weight: 600;
-  color: #333333;
-}
-
-/* 7 天对比卡片 */
-.week-card {
-  padding: 24rpx;
-}
-
-/* 7 天网格 - 对应原型 grid-template-columns: 60px repeat(7,1fr) */
+/* ---------- 近 7 天对比 ---------- */
+.week-card { padding: 28rpx; }
 .week-grid {
   display: grid;
-  grid-template-columns: 120rpx repeat(7, 1fr);
+  grid-template-columns: 56rpx repeat(7, 1fr);
   gap: 8rpx;
-  font-size: 22rpx;
-  color: #999999;
-}
-
-.week-cell {
-  display: flex;
   align-items: center;
-  justify-content: center;
-  min-height: 56rpx;
 }
-
-.week-label {
-  color: #666666;
-  font-weight: 500;
-  text-align: right;
-  padding-right: 8rpx;
-}
-
-.week-day-label {
-  text-align: center;
-  font-size: 22rpx;
-  color: #999999;
-}
-
-/* 打卡格子 - 对应原型 .cal-day */
+.week-cell { text-align: center; }
+.week-label { font-size: 20rpx; color: var(--text-body); }
+.week-day-label { font-size: 18rpx; color: var(--text-muted); }
 .cal-day {
   aspect-ratio: 1;
-  border-radius: 16rpx;
+  border-radius: 12rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 20rpx;
-  background: #F0F1F5;
-  color: #666666;
+  font-size: 18rpx;
+  background: rgba(255, 255, 255, .4);
+  color: var(--text-body);
 }
-
-.cal-day.done {
-  background: #6C63FF;
-  color: #FFFFFF;
-  font-weight: 600;
-}
-
-.cal-day.miss {
-  background: #FFEBEE;
-  color: #F44336;
-}
-
-/* 快速按钮 - 对应原型 .quick-btn */
-.quick-btn {
-  width: 100%;
-  padding: 22rpx;
-  border-radius: 20rpx;
-  border: none;
-  background: #EFEDFF;
-  color: #6C63FF;
-  font-size: 26rpx;
-  font-weight: 600;
-  margin-top: 16rpx;
-  text-align: center;
-}
-
-.quick-btn:active {
-  opacity: 0.8;
-}
+.cal-day.done { background: var(--ok-green); color: #fff; }
+.cal-day.miss { background: rgba(255, 107, 53, .2); color: var(--warn-orange); }

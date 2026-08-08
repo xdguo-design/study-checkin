@@ -27,7 +27,8 @@
   left: 50%;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: var(--bg-card, #FFFFFF);
+  background: var(--glass-strong, rgba(255, 255, 255, .62));
+  border: 1rpx solid var(--glass-border, rgba(255, 255, 255, .45));
   z-index: 1;
 }
 

@@ -1,6 +1,6 @@
 // pages/plan-edit/plan-edit.js
 const db = require('../../utils/db.js')
-const { getTheme, CATEGORY_ICONS, CATEGORY_NAMES } = require('../../utils/theme.js')
+const { getTheme, CATEGORY_ICONS, CATEGORY_NAMES, loadAppearance, getMorandiTheme, themeVars, getBg } = require('../../utils/theme.js')
 const dateUtil = require('../../utils/date.js')
 
 let recorderManager = null
@@ -8,6 +8,10 @@ try { recorderManager = wx.getRecorderManager() } catch (e) {}
 
 Page({
   data: {
+    // 外观
+    statusBarHeight: 44,
+    accentVars: '',
+    bgUrl: '',
     isEdit: false, // 是否编辑模式
     planId: '', // 编辑时的计划ID
 
@@ -21,7 +25,7 @@ Page({
       time_slot: { preset: 'morning', start: '06:00', end: '12:00' },
       period: { start: '', end: '' },
       tasks: [],
-      reward: { enabled: false, type: 'flower', icon: '🌸', name: '红花', amount: 2 },
+      reward: { enabled: false, type: 'hat', icon: '🧶', name: '毛线帽子', amount: 2 },
       external: null,
       status: 'active'
     },
@@ -45,7 +49,7 @@ Page({
     ],
 
     rewardOptions: [
-      { type: 'flower', icon: '🌸', name: '红花' },
+      { type: 'hat', icon: '🧶', name: '毛线帽子' },
       { type: 'bear', icon: '🧸', name: '小熊' },
       { type: 'point', icon: '⭐', name: '积分' },
       { type: 'custom', icon: '🎁', name: '自定义' }
@@ -105,6 +109,9 @@ Page({
   },
 
   onLoad: function (options) {
+    const { statusBarHeight } = wx.getSystemInfoSync()
+    this.setData({ statusBarHeight: statusBarHeight || 44 })
+    this.applyAppearance()
     // 初始化日期
     const today = dateUtil.getToday()
     const nextMonth = dateUtil.addDays(today, 30)
@@ -148,7 +155,7 @@ Page({
           time_slot,
           period: plan.period,
           tasks: plan.tasks || [],
-          reward: plan.reward || { enabled: false, type: 'flower', icon: '🌸', name: '红花', amount: 2 },
+          reward: plan.reward || { enabled: false, type: 'hat', icon: '🧶', name: '毛线帽子', amount: 2 },
           external: plan.external || null,
           status: plan.status || 'active'
         },
@@ -245,6 +252,16 @@ Page({
   },
 
   // 选择分类
+  // 应用外观（主题色 + 背景）
+  applyAppearance: function () {
+    const app = getApp()
+    const a = (app.globalData && app.globalData.appearance) || loadAppearance()
+    this.setData({
+      accentVars: themeVars(a.theme),
+      bgUrl: getBg(a.bg)
+    })
+  },
+
   onCategoryChange: function (e) {
     const category = e.currentTarget.dataset.value
     const icon = CATEGORY_ICONS[category]

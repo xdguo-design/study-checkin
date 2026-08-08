@@ -1,10 +1,14 @@
 // pages/plans/plans.js
 const db = require('../../utils/db.js')
-const { getTheme, CATEGORY_ICONS, CATEGORY_NAMES } = require('../../utils/theme.js')
+const { getTheme, getCategoryHex, hexSoft, CATEGORY_ICONS, CATEGORY_NAMES, loadAppearance, getMorandiTheme, themeVars, getBg, getCover } = require('../../utils/theme.js')
 const dateUtil = require('../../utils/date.js')
 
 Page({
   data: {
+    // 外观
+    statusBarHeight: 44,
+    accentVars: '',
+    bgUrl: '',
     categories: [
       { label: '全部', value: 'all' },
       { label: '📖 学习', value: 'study' },
@@ -30,11 +34,31 @@ Page({
   },
 
   onLoad: function () {
+    const { statusBarHeight } = wx.getSystemInfoSync()
+    this.setData({ statusBarHeight: statusBarHeight || 44 })
+    this.applyAppearance()
     this.loadPlans()
   },
 
   onShow: function () {
+    this.applyAppearance()
     this.loadPlans()
+  },
+
+  // 应用外观（主题色 + 背景）
+  applyAppearance: function () {
+    const app = getApp()
+    const a = (app.globalData && app.globalData.appearance) || loadAppearance()
+    this.setData({
+      accentVars: themeVars(a.theme),
+      bgUrl: getBg(a.bg)
+    })
+  },
+
+  // 封面加载失败 → 渐变占位
+  onCoverError: function (e) {
+    const idx = e.currentTarget.dataset.index
+    this.setData({ [`filteredPlans[${idx}].coverFailed`]: true })
   },
 
   // 下拉刷新
@@ -93,12 +117,13 @@ Page({
         const todayCheckin = checkIns.some(c => c.date === todayStr)
 
         // 计算计划状态（颜色警告）
-        plan.statusInfo = this.getPlanStatus(plan, todayCheckin)
+        plan.statusInfo = this.getPlanStatus(plan, todayCheckin, getCategoryHex(plan.category))
       }
 
-      // 获取主题色
+      // 获取分类色（莫兰迪 CAT_COLOR）
       plans.forEach(plan => {
-        plan.theme = getTheme(plan.color)
+        const catHex = getCategoryHex(plan.category)
+        plan.theme = { main: catHex, light: hexSoft(catHex) }
         plan.icon = plan.icon || CATEGORY_ICONS[plan.category]
         plan.categoryName = CATEGORY_NAMES[plan.category]
       })
@@ -128,44 +153,23 @@ Page({
   },
 
   // 获取计划状态（用于颜色警告）
-  getPlanStatus: function (plan, todayCheckin) {
-    const theme = getTheme(plan.color)
+  getPlanStatus: function (plan, todayCheckin, catHex) {
+    const normal = catHex || '#8CA48F'
+    const ok = { color: '#5FA87E', bg: 'rgba(95,168,126,.18)' }
 
-    // 已暂停的计划保持正常主题色，不应用警告
+    // 已暂停的计划保持正常分类色，不应用警告
     if (plan.status === 'paused') {
       return {
-        level: 'normal',
-        colorBar: theme.main,
-        badge: '',
-        badgeClass: 'normal',
-        icon: '',
-        pulse: false,
-        daysToEnd: null
+        level: 'normal', colorBar: normal, badge: '', badgeClass: 'normal', icon: '', pulse: false,
+        badgeColor: normal, badgeBg: hexSoft(normal), daysToEnd: null
       }
     }
 
     // 无结束日期的计划 - 不计算到期警告
     if (!plan.period || !plan.period.end) {
-      if (todayCheckin) {
-        return {
-          level: 'normal',
-          colorBar: theme.main,
-          badge: '今日已打卡',
-          badgeClass: 'normal',
-          icon: '✅',
-          pulse: false,
-          daysToEnd: null
-        }
-      }
-      return {
-        level: 'normal',
-        colorBar: theme.main,
-        badge: '',
-        badgeClass: 'normal',
-        icon: '',
-        pulse: false,
-        daysToEnd: null
-      }
+      return todayCheckin
+        ? { level: 'normal', colorBar: normal, badge: '今日已打卡', badgeClass: 'normal', icon: '✅', pulse: false, badgeColor: ok.color, badgeBg: ok.bg, daysToEnd: null }
+        : { level: 'normal', colorBar: normal, badge: '今日未打卡', badgeClass: 'normal', icon: '', pulse: false, badgeColor: normal, badgeBg: hexSoft(normal), daysToEnd: null }
     }
 
     const daysToEnd = dateUtil.daysBetween(plan.period.end)
@@ -174,26 +178,16 @@ Page({
     // 已过期
     if (daysToEnd < 0) {
       return {
-        level: 'overdue',
-        colorBar: '#F85149',
-        badge: '已过期',
-        badgeClass: 'overdue',
-        icon: '❌',
-        pulse: true,
-        daysToEnd: daysToEnd
+        level: 'overdue', colorBar: '#F85149', badge: '已过期', badgeClass: 'overdue', icon: '❌', pulse: true,
+        badgeColor: '#F85149', badgeBg: 'rgba(248,81,73,.14)', daysToEnd: daysToEnd
       }
     }
 
-    // 今天已打卡 - 显示主题色
+    // 今天已打卡 - 显示分类色
     if (todayCheckin) {
       return {
-        level: 'normal',
-        colorBar: theme.main,
-        badge: '今日已打卡',
-        badgeClass: 'normal',
-        icon: '✅',
-        pulse: false,
-        daysToEnd: daysToEnd
+        level: 'normal', colorBar: normal, badge: '今日已打卡', badgeClass: 'normal', icon: '✅', pulse: false,
+        badgeColor: ok.color, badgeBg: ok.bg, daysToEnd: daysToEnd
       }
     }
 
@@ -203,12 +197,9 @@ Page({
     // 严重：距结束 ≤ 3 天
     if (daysToEnd <= 3) {
       return {
-        level: isPlanDay ? 'expiring' : 'normal',
-        colorBar: '#FF6B35',
-        badge: isPlanDay ? `还剩 ${daysToEnd} 天` : '',
-        badgeClass: 'expiring',
-        icon: '🚨',
-        pulse: isPlanDay,
+        level: isPlanDay ? 'expiring' : 'normal', colorBar: '#FF6B35',
+        badge: isPlanDay ? `还剩 ${daysToEnd} 天` : '今日未打卡', badgeClass: 'expiring', icon: '🚨', pulse: isPlanDay,
+        badgeColor: isPlanDay ? '#FF6B35' : normal, badgeBg: isPlanDay ? 'rgba(255,107,53,.16)' : hexSoft(normal),
         daysToEnd: daysToEnd
       }
     }
@@ -216,25 +207,17 @@ Page({
     // 提醒：距结束 3-7 天
     if (daysToEnd <= 7) {
       return {
-        level: isPlanDay ? 'warning' : 'normal',
-        colorBar: '#F5C518',
-        badge: isPlanDay ? '今日未打卡' : '',
-        badgeClass: 'warning',
-        icon: '⚠️',
-        pulse: false,
+        level: isPlanDay ? 'warning' : 'normal', colorBar: '#D9A62E',
+        badge: '今日未打卡', badgeClass: 'warning', icon: '⚠️', pulse: false,
+        badgeColor: isPlanDay ? '#D9A62E' : normal, badgeBg: isPlanDay ? 'rgba(217,166,46,.18)' : hexSoft(normal),
         daysToEnd: daysToEnd
       }
     }
 
     // 正常：距结束 > 7 天
     return {
-      level: 'normal',
-      colorBar: theme.main,
-      badge: '',
-      badgeClass: 'normal',
-      icon: '',
-      pulse: false,
-      daysToEnd: daysToEnd
+      level: 'normal', colorBar: normal, badge: '今日未打卡', badgeClass: 'normal', icon: '', pulse: false,
+      badgeColor: normal, badgeBg: hexSoft(normal), daysToEnd: daysToEnd
     }
   },
 
@@ -336,7 +319,9 @@ Page({
         totalDays,
         daysToEnd,
         isLongTerm,
-        badge
+        badge,
+        coverUrl: getCover(plan.cover || plan.img || '') || 'https://picsum.photos/seed/plan-' + plan._id + '/750/500',
+        coverFailed: false
       }
     })
 

@@ -1,6 +1,10 @@
 // pages/pomodoro-rest/pomodoro-rest.js
 Page({
   data: {
+    // 外观
+    statusBarHeight: 44,
+    accentVars: '',
+    bgUrl: '',
     // 计时器状态
     displayTime: '05:00',
     remainingTime: 300, // 5分钟 * 60
@@ -19,6 +23,9 @@ Page({
   },
 
   onLoad: function (options) {
+    const { statusBarHeight } = wx.getSystemInfoSync()
+    this.setData({ statusBarHeight: statusBarHeight || 44 })
+    this.applyAppearance()
     // 从参数获取已完成数量
     const cycle = options.cycle || 1
 
@@ -31,6 +38,17 @@ Page({
 
     // 开始休息计时
     this.startRestTimer()
+  },
+
+  // 应用外观（主题色 + 背景）
+  applyAppearance: function () {
+    const { loadAppearance, themeVars, getBg } = require('../../utils/theme.js')
+    const app = getApp()
+    const a = (app.globalData && app.globalData.appearance) || loadAppearance()
+    this.setData({
+      accentVars: themeVars(a.theme),
+      bgUrl: getBg(a.bg)
+    })
   },
 
   onUnload: function () {

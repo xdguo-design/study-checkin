@@ -1,6 +1,6 @@
 // pages/plan-detail/plan-detail.js
 const db = require('../../utils/db.js')
-const { getTheme, CATEGORY_ICONS, CATEGORY_NAMES } = require('../../utils/theme.js')
+const { getTheme, getCategoryHex, hexSoft, CATEGORY_ICONS, CATEGORY_NAMES, loadAppearance, getMorandiTheme, themeVars, getBg, getCover, COVERS } = require('../../utils/theme.js')
 const dateUtil = require('../../utils/date.js')
 const { voiceBehavior } = require('../../utils/voice')
 
@@ -10,6 +10,13 @@ Page({
   data: {
     planId: '',
     plan: null,
+
+    // 外观
+    statusBarHeight: 44,
+    accentVars: '',
+    bgUrl: '',
+    coverUrl: '',
+    coverFailed: false,
 
     // Tab状态
     currentTab: 0,
@@ -46,10 +53,17 @@ Page({
     selectedDate: '',
     makeupNote: '',
     voiceRecording: false,
-    voiceProcessing: false
+    voiceProcessing: false,
+
+    // 更换封面
+    showCoverPicker: false,
+    coverList: []
   },
 
   onLoad: function (options) {
+    const { statusBarHeight } = wx.getSystemInfoSync()
+    this.setData({ statusBarHeight: statusBarHeight || 44 })
+    this.applyAppearance()
     if (options.id) {
       this.setData({ planId: options.id })
       this.loadPlanDetail(options.id)
@@ -57,10 +71,29 @@ Page({
   },
 
   onShow: function () {
+    this.applyAppearance()
     if (this.data.planId) {
       this.loadPlanDetail(this.data.planId)
     }
   },
+
+  // 应用外观（主题色 + 背景）
+  applyAppearance: function () {
+    const app = getApp()
+    const a = (app.globalData && app.globalData.appearance) || loadAppearance()
+    this.setData({
+      accentVars: themeVars(a.theme),
+      bgUrl: getBg(a.bg)
+    })
+  },
+
+  // 封面加载失败 → 渐变占位
+  onCoverError: function () {
+    this.setData({ coverFailed: true })
+  },
+
+  // 阻止事件冒泡
+  stopPropagation: function () {},
 
   // 加载计划详情
   loadPlanDetail: async function (id) {
@@ -69,6 +102,11 @@ Page({
 
       // 加载计划信息
       const plan = await db.get('plans', id)
+
+      // 分类色（封面渐变占位用，莫兰迪 CAT_COLOR）
+      const catHex = getCategoryHex(plan.category)
+      plan.themeLight = hexSoft(catHex)
+      plan.themeMain = catHex
 
       // 更新导航栏标题
       wx.setNavigationBarTitle({
@@ -83,7 +121,9 @@ Page({
       })
 
       // 提取打卡日期（Set 不进 data，存为实例属性避免被序列化）
-      this.checkInDates = new Set(checkIns.map(c => c.date))
+      this.checkInDates = new Set(checkIns.filter(c => c.type !== 'pre').map(c => c.date))
+      // 预打卡日期（type:'pre' 的未来记录）
+      this.preCheckInDates = new Set(checkIns.filter(c => c.type === 'pre').map(c => c.date))
 
       // 提取历史笔记
       const notes = checkIns
@@ -112,7 +152,9 @@ Page({
         notes,
         stats,
         currentYear,
-        currentMonth
+        currentMonth,
+        coverUrl: getCover(plan.cover || plan.img || '') || 'https://picsum.photos/seed/plan-' + id + '/750/500',
+        coverFailed: false
       })
 
       // 生成月历
@@ -199,12 +241,13 @@ Page({
     const firstDay = dateUtil.getFirstDayOfMonth(year, month)
     const today = dateUtil.getToday()
     const todayTime = new Date(today).getTime()
+    const plan = this.data.plan
 
     const calendarDays = []
 
     // 填充前面的空白
     for (let i = 0; i < firstDay; i++) {
-      calendarDays.push({ day: '', date: '', empty: true, isToday: false, checked: false })
+      calendarDays.push({ day: '', date: '', empty: true, isToday: false, checked: false, missed: false, pre: false })
     }
 
     // 填充日期
@@ -212,7 +255,10 @@ Page({
       const date = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
       const isToday = date === today
       const checked = this.checkInDates ? this.checkInDates.has(date) : false
-      const future = new Date(date).getTime() > todayTime
+      const pre = this.preCheckInDates ? this.preCheckInDates.has(date) : false
+      const dateTime = new Date(date).getTime()
+      const future = dateTime > todayTime
+      const isPast = dateTime < todayTime
 
       // 打卡强度分层：前10天 lvl1（浅），11-20 lvl2（中），其余满色
       let level = 0
@@ -220,6 +266,15 @@ Page({
         if (day <= 10) level = 1
         else if (day <= 20) level = 2
         else level = 0
+      }
+
+      // 漏打卡：过去日期、计划周期内、计划日、未打卡
+      let missed = false
+      if (isPast && !checked && !isToday && plan && plan.period) {
+        const inPeriod = !plan.period.start || (date >= plan.period.start && (!plan.period.end || date <= plan.period.end))
+        if (inPeriod && this.shouldCheckIn(plan, new Date(date))) {
+          missed = true
+        }
       }
 
       calendarDays.push({
@@ -230,6 +285,8 @@ Page({
         checked,
         level,
         future,
+        pre,
+        missed,
         makeup: false // 补卡红点：实际补卡数据可在此扩展
       })
     }
@@ -269,15 +326,24 @@ Page({
     }
   },
 
-  // 生成趋势图数据
+  // 生成趋势图数据（近 30 天真实完成度：计划日已打卡=100，计划日未打卡=0，非计划日留空）
   generateTrendData: function () {
-    // 模拟30天的趋势数据
+    const { plan, checkIns } = this.data
     const trendData = []
-    for (let i = 0; i < 30; i++) {
-      const value = Math.floor(Math.random() * 100)
+    const checkinSet = new Set((checkIns || []).map(c => c.date))
+    const today = new Date(dateUtil.getToday())
+
+    for (let i = 29; i >= 0; i--) {
+      const d = new Date(today)
+      d.setDate(d.getDate() - i)
+      const dateStr = dateUtil.formatDate(d)
+      const planDay = plan ? this.shouldCheckIn(plan, d) : true
+      let value = -1 // 非计划日
+      if (planDay) value = checkinSet.has(dateStr) ? 100 : 0
       trendData.push({
-        value: value,
-        height: Math.max(value, 5) // 最小高度5%
+        value,
+        skip: value < 0,
+        height: value >= 0 ? Math.max(value, 5) : 0
       })
     }
     this.setData({ trendData })
@@ -441,6 +507,57 @@ Page({
         title: '超过补卡时限',
         icon: 'none'
       })
+    } else if (diffDays < 0) {
+      // 未来日期 → 预打卡
+      this.confirmPreCheckin(date)
+    }
+  },
+
+  // 预打卡：为未来日期提前写入打卡记录（type:'pre'）
+  confirmPreCheckin: function (date) {
+    const { planId, plan } = this.data
+    wx.showModal({
+      title: '预打卡',
+      content: `提前为 ${date} 完成打卡？该日期将标记为「预打卡」`,
+      confirmText: '预打卡',
+      success: async (res) => {
+        if (!res.confirm) return
+        try {
+          await db.add('check_ins', {
+            plan_id: planId,
+            date,
+            done_tasks: plan && plan.tasks ? plan.tasks.map(t => t.id) : [],
+            note: '',
+            is_makeup: false,
+            type: 'pre',
+            created_at: new Date()
+          })
+          wx.showToast({ title: '已预打卡', icon: 'success' })
+          this.loadPlanDetail(planId)
+        } catch (err) {
+          console.error('[preCheckin] error:', err)
+          wx.showToast({ title: '预打卡失败', icon: 'none' })
+        }
+      }
+    })
+  },
+
+  // 时间轴行点击：待打卡→快速打卡、未来→预打卡、漏打卡→补卡
+  onTimelineTap: function (e) {
+    const { date, status } = e.currentTarget.dataset
+    if (!date) return
+    const today = dateUtil.getToday()
+    if (status === 'pending') {
+      this.quickCheckIn()
+    } else if (status === 'future') {
+      this.confirmPreCheckin(date)
+    } else if (status === 'missed') {
+      const diffDays = Math.floor((new Date(today) - new Date(date)) / (1000 * 60 * 60 * 24))
+      if (diffDays > 0 && diffDays <= 7) {
+        this.setData({ showMakeupModal: true, selectedDate: date, makeupNote: '' })
+      } else {
+        wx.showToast({ title: '超过补卡时限', icon: 'none' })
+      }
     }
   },
 
@@ -518,6 +635,50 @@ Page({
     wx.navigateTo({
       url: `/pages/plan-edit/plan-edit?id=${this.data.planId}`
     })
+  },
+
+  // 打开更换封面弹层（17 张 bean-covers + 随机换一张）
+  openCoverPicker: function () {
+    const cur = this.data.plan
+    const curSeed = cur && (cur.cover || cur.img)
+    this.setData({
+      showCoverPicker: true,
+      coverList: COVERS.map(c => Object.assign({}, c, { selected: c.seed === curSeed }))
+    })
+  },
+
+  // 关闭更换封面弹层
+  closeCoverPicker: function () {
+    this.setData({ showCoverPicker: false })
+  },
+
+  // 选择封面
+  pickCover: function (e) {
+    const seed = e.currentTarget.dataset.seed
+    this.saveCover(seed)
+  },
+
+  // 随机换一张
+  randomCover: function () {
+    const cur = this.data.plan
+    const curSeed = cur && (cur.cover || cur.img)
+    const pool = COVERS.filter(c => c.seed !== curSeed)
+    const seed = pool[Math.floor(Math.random() * pool.length)].seed
+    this.saveCover(seed)
+  },
+
+  // 保存封面并刷新
+  saveCover: async function (seed) {
+    const { planId } = this.data
+    try {
+      await db.update('plans', planId, { cover: seed })
+      this.setData({ showCoverPicker: false })
+      wx.showToast({ title: '封面已更新', icon: 'success' })
+      this.loadPlanDetail(planId)
+    } catch (err) {
+      console.error('[saveCover] error:', err)
+      wx.showToast({ title: '更新失败', icon: 'none' })
+    }
   },
 
   // 返回上一页

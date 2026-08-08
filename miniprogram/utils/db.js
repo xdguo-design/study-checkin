@@ -14,12 +14,27 @@ let _openidPending = null
 // app.js 异步初始化完成的 Promise（外部可 await）
 let _initPromise = null
 
+// 判定"集合不存在"类错误（-502005 / DATABASE_COLLECTION_NOT_EXIST）
+function isCollectionNotExist(e) {
+  if (!e) return false
+  const code = String(e.errCode || e.code || '')
+  const msg = (e.errMsg || e.message || String(e)).toLowerCase()
+  return (
+    code === '-502005' ||
+    msg.includes('collection not exists') ||
+    msg.includes('db or table not exist') ||
+    msg.includes('database_collection_not_exist')
+  )
+}
+
 /**
  * 数据库工具类
  */
 class DB {
   constructor() {
     // 不在构造时实例化 wx.cloud.database()，延迟到首次调用
+    // 已尝试创建过的集合（内存缓存，避免重复 createCollection）
+    this._createdCols = {}
   }
 
   get db() {
@@ -79,13 +94,52 @@ class DB {
   }
 
   /**
+   * 集合不存在时自动补建并重试一次（自愈，避免 DATABASE_COLLECTION_NOT_EXIST）
+   * @param {string} collection 集合名称
+   * @param {string} actionName 操作名（用于日志）
+   * @param {Function} fn 实际操作
+   */
+  async _runWithSelfHeal(collection, actionName, fn) {
+    await this._ensureInit()
+    try {
+      return await fn()
+    } catch (err) {
+      if (isCollectionNotExist(err)) {
+        await this._createCollection(collection)
+        // 集合刚建好，重试一次（若仍失败则抛给调用方）
+        try {
+          return await fn()
+        } catch (e2) {
+          console.error(`[DB] ${actionName} error:`, e2)
+          throw e2
+        }
+      }
+      console.error(`[DB] ${actionName} error:`, err)
+      throw err
+    }
+  }
+
+  // 前端 SDK 直接建集合（基础库 >= 2.10.0 支持）；已存在/无权限时忽略
+  async _createCollection(name) {
+    if (this._createdCols[name]) return
+    const db = getDB()
+    if (typeof db.createCollection !== 'function') return
+    try {
+      await db.createCollection(name)
+      console.log('[DB] 集合自愈创建: ' + name)
+    } catch (e) {
+      // 已存在或当前环境不支持：忽略
+    }
+    this._createdCols[name] = true
+  }
+
+  /**
    * 查询数据
    * @param {string} collection 集合名称
    * @param {object} options 查询条件
    */
   async query(collection, options = {}) {
-    try {
-      await this._ensureInit()
+    return this._runWithSelfHeal(collection, 'query', async () => {
       const { where = {}, limit = 20, skip = 0, orderBy = {} } = options
       let query = this.db.collection(collection)
 
@@ -101,10 +155,7 @@ class DB {
 
       const res = await query.skip(skip).limit(limit).get()
       return res.data
-    } catch (err) {
-      console.error('[DB] query error:', err)
-      throw err
-    }
+    })
   }
 
   /**
@@ -113,14 +164,10 @@ class DB {
    * @param {object} data 数据
    */
   async add(collection, data) {
-    try {
-      await this._ensureInit()
+    return this._runWithSelfHeal(collection, 'add', async () => {
       const res = await this.db.collection(collection).add({ data })
       return res._id
-    } catch (err) {
-      console.error('[DB] add error:', err)
-      throw err
-    }
+    })
   }
 
   /**
@@ -130,14 +177,10 @@ class DB {
    * @param {object} data 更新数据
    */
   async update(collection, id, data) {
-    try {
-      await this._ensureInit()
+    return this._runWithSelfHeal(collection, 'update', async () => {
       await this.db.collection(collection).doc(id).update({ data })
       return true
-    } catch (err) {
-      console.error('[DB] update error:', err)
-      throw err
-    }
+    })
   }
 
   /**
@@ -146,14 +189,10 @@ class DB {
    * @param {string} id 文档 ID
    */
   async remove(collection, id) {
-    try {
-      await this._ensureInit()
+    return this._runWithSelfHeal(collection, 'remove', async () => {
       await this.db.collection(collection).doc(id).remove()
       return true
-    } catch (err) {
-      console.error('[DB] remove error:', err)
-      throw err
-    }
+    })
   }
 
   /**
@@ -162,14 +201,10 @@ class DB {
    * @param {string} id 文档 ID
    */
   async get(collection, id) {
-    try {
-      await this._ensureInit()
+    return this._runWithSelfHeal(collection, 'get', async () => {
       const res = await this.db.collection(collection).doc(id).get()
       return res.data
-    } catch (err) {
-      console.error('[DB] get error:', err)
-      throw err
-    }
+    })
   }
 
   /**
@@ -178,18 +213,14 @@ class DB {
    * @param {object} where 查询条件
    */
   async count(collection, where = {}) {
-    try {
-      await this._ensureInit()
+    return this._runWithSelfHeal(collection, 'count', async () => {
       let query = this.db.collection(collection)
       if (Object.keys(where).length > 0) {
         query = query.where(where)
       }
       const res = await query.count()
       return res.total
-    } catch (err) {
-      console.error('[DB] count error:', err)
-      throw err
-    }
+    })
   }
 
   /**
@@ -201,6 +232,9 @@ class DB {
 }
 
 const dbInstance = new DB()
+
+// 导出 isCollectionNotExist，供页面判断"集合缺失"错误并降级
+dbInstance.isCollectionNotExist = isCollectionNotExist
 
 // 导出 db.command 以便在查询中使用（同样 lazy）
 Object.defineProperty(dbInstance, 'command', {

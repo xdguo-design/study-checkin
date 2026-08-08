@@ -44,6 +44,17 @@ exports.main = async (event, context) => {
   const today = getTodayDate()
 
   try {
+    // 0. 自愈：奖励/打卡相关集合缺失时自动创建（避免 DATABASE_COLLECTION_NOT_EXIST）
+    if (typeof db.createCollection === 'function') {
+      for (const name of ['stats', 'check_ins', 'rewards', 'reward_grants']) {
+        try {
+          await db.createCollection(name)
+        } catch (e) {
+          // 已存在：忽略
+        }
+      }
+    }
+
     // 1. 检查计划是否存在
     const planRes = await db.collection('plans').doc(plan_id).get()
     const plan = planRes.data
@@ -119,7 +130,6 @@ exports.main = async (event, context) => {
         stats: statsUpdate,
         reward: rewardGranted,
         achievements: newAchievements
-      }
       }
     }
   } catch (err) {
@@ -365,7 +375,7 @@ async function grantReward(openid, plan, date) {
         }
       })
     } else {
-      const totals = { flower: 0, bear: 0, point: 0, custom: 0 }
+      const totals = { hat: 0, bear: 0, point: 0, custom: 0 }
       totals[reward.type] = amount
       await db.collection('rewards').add({
         data: {

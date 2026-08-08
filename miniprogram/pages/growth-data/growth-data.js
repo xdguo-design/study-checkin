@@ -1,5 +1,34 @@
 Page({
-  data: { activeTab: 'overview' },
+  data: {
+    activeTab: 'overview',
+    placeholderTitle: '',
+    // 外观
+    statusBarHeight: 44,
+    accentVars: '',
+    bgUrl: ''
+  },
+
+  onLoad() {
+    const { statusBarHeight } = wx.getSystemInfoSync()
+    this.setData({ statusBarHeight: statusBarHeight || 44 })
+    this.applyAppearance()
+  },
+
+  // 应用外观（主题色 + 背景）
+  applyAppearance() {
+    const { loadAppearance, themeVars, getBg } = require('../../utils/theme.js')
+    const app = getApp()
+    const a = (app.globalData && app.globalData.appearance) || loadAppearance()
+    this.setData({
+      accentVars: themeVars(a.theme),
+      bgUrl: getBg(a.bg)
+    })
+  },
+
+  // 返回
+  goBack() {
+    wx.navigateBack({ delta: 1 })
+  },
 
   onReady() {
     // 页面准备好后绘制图表
@@ -7,7 +36,12 @@ Page({
 
   switchTab(e) {
     const tab = e.currentTarget.dataset.tab
-    this.setData({ activeTab: tab })
+    const titles = { plan: '训练计划', skill: '技能图谱', ai: 'AI 报告' }
+    this.setData({ activeTab: tab, placeholderTitle: titles[tab] || '' })
+    // 未开放子 Tab：toast 示意（对齐原型）
+    if (titles[tab]) {
+      wx.showToast({ title: `${titles[tab]}视图建设中`, icon: 'none' })
+    }
     // 延迟绘制，确保 canvas 渲染完成
     if (tab === 'overview' || tab === 'radar') {
       setTimeout(() => this.drawRadar(), 200)
@@ -63,7 +97,7 @@ Page({
 
       // 数据
       const data = [88, 85, 84, 90, 81, 82]
-      const labels = ['乐理', '演奏', '视唱', '练耳', '模考', '节奏']
+      const labels = ['专注', '坚持', '完成率', '效率', '自律', '互动']
 
       // 数据多边形
       ctx.beginPath()
@@ -78,7 +112,7 @@ Page({
       ctx.closePath()
       ctx.fillStyle = 'rgba(108,99,255,0.25)'
       ctx.fill()
-      ctx.strokeStyle = '#6C63FF'
+      ctx.strokeStyle = '#8CA48F'
       ctx.lineWidth = 2
       ctx.stroke()
 
@@ -93,7 +127,7 @@ Page({
 
         ctx.beginPath()
         ctx.arc(x, y, 3, 0, Math.PI * 2)
-        ctx.fillStyle = '#6C63FF'
+        ctx.fillStyle = '#8CA48F'
         ctx.fill()
 
         ctx.fillStyle = '#666'
@@ -107,7 +141,7 @@ Page({
       })
 
       // 中心评分
-      ctx.fillStyle = '#6C63FF'
+      ctx.fillStyle = '#8CA48F'
       ctx.font = 'bold 28px sans-serif'
       ctx.textAlign = 'center'
       ctx.fillText('86', cx, cy + 2)
@@ -183,7 +217,7 @@ Page({
         if (i === 0) ctx.moveTo(p.x, p.y)
         else ctx.lineTo(p.x, p.y)
       })
-      ctx.strokeStyle = '#6C63FF'
+      ctx.strokeStyle = '#8CA48F'
       ctx.lineWidth = 2
       ctx.lineJoin = 'round'
       ctx.stroke()
@@ -192,7 +226,7 @@ Page({
       points.forEach(p => {
         ctx.beginPath()
         ctx.arc(p.x, p.y, 3, 0, Math.PI * 2)
-        ctx.fillStyle = '#6C63FF'
+        ctx.fillStyle = '#8CA48F'
         ctx.fill()
       })
 

@@ -1,48 +1,34 @@
-<!-- 自定义 TabBar - 复刻原型样式 -->
+<!-- 自定义 TabBar - 黑色悬浮 pill（玻璃拟态 + 莫兰迪） -->
 <view class="tab-bar">
-  <view class="tab-item {{selected === 0 ? 'active' : ''}}" data-index="0" bindtap="switchTab">
-    <view class="tab-icon">
-      <svg viewBox="0 0 24 24" fill="none" style="width:22px;height:22px;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round">
-        <path d="M3 11l9-8 9 8v9a2 2 0 01-2 2h-4v-7H9v7H5a2 2 0 01-2-2z"/>
-      </svg>
-    </view>
-    <view class="tab-label">今日</view>
+  <view class="bn-item {{selected === 0 ? 'is-active' : ''}}" data-index="0" bindtap="switchTab"
+        style="{{selected === 0 ? 'color:' + accent : ''}}">
+    <image class="bn-ico" src="{{selected === 0 ? iconHomeActive : iconHome}}" mode="aspectFit" />
+    <text>今日</text>
   </view>
-  <view class="tab-item {{selected === 1 ? 'active' : ''}}" data-index="1" bindtap="switchTab">
-    <view class="tab-icon">
-      <svg viewBox="0 0 24 24" fill="none" style="width:22px;height:22px;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round">
-        <rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/>
-      </svg>
-    </view>
-    <view class="tab-label">计划</view>
+  <view class="bn-item {{selected === 1 ? 'is-active' : ''}}" data-index="1" bindtap="switchTab"
+        style="{{selected === 1 ? 'color:' + accent : ''}}">
+    <image class="bn-ico" src="{{selected === 1 ? iconPlansActive : iconPlans}}" mode="aspectFit" />
+    <text>计划</text>
   </view>
-  <!-- 中间凸起 + 按钮 -->
-  <view class="tab-item add-btn" data-index="2" bindtap="onAddTap">
-    <view class="add-icon">
-      <svg viewBox="0 0 24 24" fill="none" style="width:22px;height:22px;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round">
-        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-      </svg>
+  <!-- 中间 + FAB -->
+  <view class="bn-add">
+    <view class="fab" style="background:{{accent}}" bindtap="onAddTap">
+      <image class="fab-ico" src="{{iconPlus}}" mode="aspectFit" />
     </view>
   </view>
-  <view class="tab-item {{selected === 3 ? 'active' : ''}}" data-index="3" bindtap="switchTab">
-    <view class="tab-icon">
-      <svg viewBox="0 0 24 24" fill="none" style="width:22px;height:22px;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round">
-        <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/>
-      </svg>
-    </view>
-    <view class="tab-label">圈子</view>
+  <view class="bn-item {{selected === 3 ? 'is-active' : ''}}" data-index="3" bindtap="switchTab"
+        style="{{selected === 3 ? 'color:' + accent : ''}}">
+    <image class="bn-ico" src="{{selected === 3 ? iconCircleActive : iconCircle}}" mode="aspectFit" />
+    <text>圈子</text>
   </view>
-  <view class="tab-item {{selected === 4 ? 'active' : ''}}" data-index="4" bindtap="switchTab">
-    <view class="tab-icon">
-      <svg viewBox="0 0 24 24" fill="none" style="width:22px;height:22px;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round">
-        <circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/>
-      </svg>
-    </view>
-    <view class="tab-label">我的</view>
+  <view class="bn-item {{selected === 4 ? 'is-active' : ''}}" data-index="4" bindtap="switchTab"
+        style="{{selected === 4 ? 'color:' + accent : ''}}">
+    <image class="bn-ico" src="{{selected === 4 ? iconProfileActive : iconProfile}}" mode="aspectFit" />
+    <text>我的</text>
   </view>
 </view>
 
-<!-- 加号弹选弹层 - 复刻原型样式 -->
+<!-- 加号弹选弹层 -->
 <view class="add-mask {{showAddPopup ? 'show' : ''}}" bindtap="closeAddPopup"></view>
 <view class="add-popup {{showAddPopup ? 'show' : ''}}">
   <view class="add-row" bindtap="onAddNewPlan">
@@ -70,7 +56,7 @@
     <view class="ar-icon">🎁</view>
     <view>
       <view class="ar-title">制定任务奖励</view>
-      <view class="ar-desc">完成一次获得红花/小熊/积分</view>
+      <view class="ar-desc">完成一次获得毛线帽子/小熊/积分</view>
     </view>
   </view>
 </view>

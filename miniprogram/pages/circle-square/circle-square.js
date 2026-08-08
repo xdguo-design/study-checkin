@@ -4,6 +4,10 @@ const theme = require('../../utils/theme')
 
 Page({
   data: {
+    // 外观
+    statusBarHeight: 44,
+    accentVars: '',
+    bgUrl: '',
     categories: [
       { label: '全部', value: 'all' },
       { label: '📖 学习', value: 'study' },
@@ -14,12 +18,14 @@ Page({
       { label: '✨ 习惯', value: 'habit' }
     ],
     statuses: [
+      { label: '全部', value: 'all' },
       { label: '招募中', value: 'recruiting' },
       { label: '进行中', value: 'ongoing' },
+      { label: '已结束', value: 'ended' },
       { label: '我的圈子', value: 'mine' }
     ],
     activeCategory: 'all',
-    activeStatus: 'recruiting',
+    activeStatus: 'all',
     hasCircles: false,
     circles: [],
     loading: true,
@@ -33,14 +39,28 @@ Page({
   },
 
   onLoad: function () {
+    const { statusBarHeight } = wx.getSystemInfoSync()
+    this.setData({ statusBarHeight: statusBarHeight || 44 })
+    this.applyAppearance()
     this.getOpenidAndLoad()
     this.getLocation()
   },
 
   onShow: function () {
+    this.applyAppearance()
     if (this.data.openid) {
       this.loadCircles()
     }
+  },
+
+  // 应用外观（主题色 + 背景）
+  applyAppearance: function () {
+    const app = getApp()
+    const a = (app.globalData && app.globalData.appearance) || theme.loadAppearance()
+    this.setData({
+      accentVars: theme.themeVars(a.theme),
+      bgUrl: theme.getBg(a.bg)
+    })
   },
 
   onPullDownRefresh: function () {
@@ -220,7 +240,7 @@ Page({
 
         const circleIds = membersRes.map(m => m.circle_id)
         where._id = db.command.in(circleIds)
-      } else {
+      } else if (activeStatus !== 'all') {
         // 招募中或进行中
         where.status = activeStatus
 
@@ -320,8 +340,16 @@ Page({
       timeWindowText = `已结束 · ${durationText}`
     }
 
-    // 获取颜色
-    const color = theme.getCategoryColor(circle.cover_color || 'orange')
+    // 获取颜色（莫兰迪色板，替代旧 6 色亮色）
+    const COVER_PALETTE = {
+      orange: '#C88B3A',
+      yellow: '#B3A183',
+      blue: '#7E93AC',
+      green: '#5FA87E',
+      purple: '#9B8DB4',
+      red: '#B0826B'
+    }
+    const color = COVER_PALETTE[circle.cover_color] || '#8CA48F'
 
     // 生成展示用重叠头像（按人数，最多5个）
     const avatarPool = ['🧑', '👩', '👨', '👤', '🧑‍🎓']

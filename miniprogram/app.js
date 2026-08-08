@@ -1,6 +1,10 @@
 // app.js
 App({
   onLaunch: function () {
+    // 0. 读回外观配置（主题色 / 背景 / 头像），修复主题从不持久化生效的问题
+    const appearance = require('./utils/theme').loadAppearance()
+    this.globalData.appearance = appearance
+
     // 1. 先做轻量级检查（不阻塞首屏渲染）
     if (!wx.cloud) {
       console.error('请使用 2.2.3 或以上的基础库以使用云能力')
@@ -32,6 +36,8 @@ App({
       return this.getOpenid()
     }).then(openid => {
       this.globalData.openid = openid
+      // 首次启动自动生成演示数据（幂等，仅一次）
+      this._maybeSeedDemoData()
     }).catch(err => {
       this.globalData.cloudReady = false
       console.error('[云函数] [getOpenid] 获取失败: ', err)
@@ -43,6 +49,33 @@ App({
         })
       }
     })
+  },
+
+  // 首次启动自动建集合 + seed 演示数据（对齐原型），成功后才标记，失败下次启动重试
+  _maybeSeedDemoData: function() {
+    try {
+      const FLAG = 'checkin_seeded_v2'
+      if (wx.getStorageSync(FLAG)) return
+
+      // 1) 先尝试调用 init-indexes 云函数补建缺失集合（幂等）
+      wx.cloud.callFunction({ name: 'init-indexes' })
+        .catch(() => {}) // 未部署则忽略，seed 云函数内部也会自愈建集合
+        .then(() => {
+          // 2) 再调用 seed-test-data 生成演示数据
+          return wx.cloud.callFunction({ name: 'seed-test-data' })
+        })
+        .then(res => {
+          if (res && res.result && res.result.success) {
+            wx.setStorageSync(FLAG, true)
+            console.log('[seed] 演示数据已生成')
+          }
+        })
+        .catch(err => {
+          console.warn('[seed] 演示数据生成跳过（可稍后重试）:', err && err.errMsg)
+        })
+    } catch (e) {
+      // 本地存储异常不影响启动
+    }
   },
 
   // 获取用户 openid（走 utils/db.js 的内存缓存）
@@ -59,6 +92,7 @@ App({
     userInfo: null,
     openid: null,
     envId: '',
-    cloudReady: false
+    cloudReady: false,
+    appearance: null // { theme, bg, avatar, nickname }，由 onLaunch 读取
   }
 })

@@ -1,50 +1,62 @@
-<view class="pomo-stats-page">
-  <view class="nav-bar">
-    <view class="nav-back" bindtap="goBack">‹</view>
-    <view class="nav-title">番茄钟统计</view>
+<!--pages/pomodoro-stats/pomodoro-stats.wxml-->
+<!-- 番茄钟统计 · 玻璃拟态 + 莫兰迪 -->
+<view class="page-root" style="{{accentVars}}">
+  <view class="bg-layer" wx:if="{{bgUrl}}">
+    <image src="{{bgUrl}}" mode="aspectFill" />
   </view>
 
-  <scroll-view class="page-scroll" scroll-y>
-    <!-- 统计三连 -->
-    <view class="stat-3">
-      <view class="s3">
-        <view class="s3v">{{todayCount}}</view>
-        <view class="s3l">今日个数</view>
+  <view class="pomo-stats-page">
+    <view class="statusbar-spacer" style="height: {{statusBarHeight}}px;"></view>
+
+    <view class="nav-bar">
+      <view class="nav-back" bindtap="goBack">
+        <view class="icon-svg" data-icon="back"></view>
       </view>
-      <view class="s3">
-        <view class="s3v">{{totalMinutes}}</view>
-        <view class="s3l">总分钟</view>
-      </view>
-      <view class="s3">
-        <view class="s3v">{{streakDays}}</view>
-        <view class="s3l">连续天</view>
-      </view>
+      <view class="nav-title">番茄钟统计</view>
     </view>
 
-    <!-- 7天趋势 -->
-    <view class="section-head">
-      <view class="sh-title">最近 7 天</view>
-    </view>
-    <view class="bar-chart">
-      <view wx:for="{{weeklyData}}" wx:key="date" class="bar" style="height:{{item.height}}%">
-        <view class="bar-day">{{item.label}}</view>
-      </view>
-    </view>
-
-    <!-- 今日记录 -->
-    <view class="section-head">
-      <view class="sh-title">今日记录</view>
-    </view>
-    <view wx:for="{{todayRecords}}" wx:key="startTime" class="task-card">
-      <view>
-        <view class="tc-name">第 {{item.cycle}} 个 · {{item.timeRange}}</view>
-        <view class="tc-meta" style="color:{{item.status === 'completed' ? 'var(--c-green)' : 'var(--c-red)'}}">
-          {{item.status === 'completed' ? '✓ 完成' : '✗ 中断'}}
+    <scroll-view class="page-scroll" scroll-y>
+      <!-- 统计三连 -->
+      <view class="stat-3">
+        <view class="glass-card s3">
+          <view class="s3v">{{todayCount}}</view>
+          <view class="s3l">今日个数</view>
+        </view>
+        <view class="glass-card s3">
+          <view class="s3v">{{totalMinutes}}</view>
+          <view class="s3l">总分钟</view>
+        </view>
+        <view class="glass-card s3">
+          <view class="s3v">{{streakDays}}</view>
+          <view class="s3l">连续天</view>
         </view>
       </view>
-    </view>
-    <view wx:if="{{todayRecords.length === 0}}" style="text-align:center;padding:32px;color:var(--text-muted);font-size:13px">
-      今天还没有番茄钟记录
-    </view>
-  </scroll-view>
+
+      <!-- 7天趋势 -->
+      <view class="section-head">
+        <text class="title">最近 7 天</text>
+      </view>
+      <view class="glass-card bar-chart">
+        <view wx:for="{{weeklyData}}" wx:key="date" class="bar" style="height:{{item.height}}%">
+          <view class="bar-day">{{item.label}}</view>
+        </view>
+      </view>
+
+      <!-- 今日记录 -->
+      <view class="section-head">
+        <text class="title">今日记录</text>
+      </view>
+      <view wx:for="{{todayRecords}}" wx:key="startTime" class="glass-card rec-card">
+        <view>
+          <view class="tc-name">第 {{item.cycle}} 个 · {{item.timeRange}}</view>
+          <view class="tc-meta" style="color:{{item.status === 'completed' ? 'var(--ok-green)' : 'var(--coral)'}}">
+            {{item.status === 'completed' ? '✓ 完成' : '✗ 中断'}}
+          </view>
+        </view>
+      </view>
+      <view wx:if="{{todayRecords.length === 0}}" class="rec-empty">
+        今天还没有番茄钟记录
+      </view>
+    </scroll-view>
+  </view>
 </view>

@@ -2,5 +2,6 @@
   "usingComponents": {
     "heat-map": "/components/heat-map/heat-map"
   },
+  "navigationStyle": "custom",
   "navigationBarTitleText": "我的"
 }

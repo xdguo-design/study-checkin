@@ -140,7 +140,7 @@ env: 'your-env-id', // TODO: 请替换为您的云开发环境 ID
 2. 点击左侧「数据库」
 3. 点击「添加集合」
 
-### 6.2 创建 7 个集合
+### 6.2 创建 13 个集合
 
 按照以下顺序创建集合：
 
@@ -148,9 +148,17 @@ env: 'your-env-id', // TODO: 请替换为您的云开发环境 ID
 2. **check_ins** - 打卡记录
 3. **stats** - 用户统计
 4. **deskmates** - 同桌关系
-5. **circles** - 圈子定义
-6. **circle_members** - 圈子成员
-7. **circle_messages** - 圈子聊天
+5. **deskmate_likes** - 同桌点赞
+6. **circles** - 圈子定义
+7. **circle_members** - 圈子成员
+8. **circle_messages** - 圈子聊天
+9. **rewards** - 奖励汇总（用户奖励余额，缺省会报 `DATABASE_COLLECTION_NOT_EXIST`）
+10. **reward_grants** - 奖励发放记录
+11. **user_profiles** - 用户资料（头像、昵称）
+12. **user_settings** - 用户设置
+13. **pomodoros** - 番茄钟记录
+
+> 也可以跳过手动创建：部署 `init-indexes` 云函数并调用一次，它会自动创建以上全部集合及索引。
 
 ### 6.3 配置数据库权限
 

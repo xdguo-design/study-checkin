@@ -1,9 +1,19 @@
 <!--pages/circle-create/circle-create.wxml-->
-<view class="container">
-  <view class="detail-nav">
-    <button class="back-btn" bindtap="goBack">‹</button>
-    <view class="detail-title">创建圈子</view>
+<!-- 创建圈子 · 玻璃拟态 + 莫兰迪 -->
+<view class="page-root" style="{{accentVars}}">
+  <view class="bg-layer" wx:if="{{bgUrl}}">
+    <image src="{{bgUrl}}" mode="aspectFill" />
   </view>
+
+  <view class="container">
+    <view class="statusbar-spacer" style="height: {{statusBarHeight}}px;"></view>
+
+    <view class="nav-bar">
+      <view class="nav-back" bindtap="goBack">
+        <view class="icon-svg" data-icon="back"></view>
+      </view>
+      <view class="nav-title">创建圈子</view>
+    </view>
 
   <view class="form-section">
     <view class="label">圈子名称</view>
@@ -171,4 +181,5 @@
   >
     {{submitting ? '创建中...' : '创建圈子'}}
   </button>
+  </view>
 </view>

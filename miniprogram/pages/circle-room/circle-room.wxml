@@ -1,16 +1,26 @@
 <!--pages/circle-room/circle-room.wxml-->
-<view class="container">
-  <!-- 加载状态 -->
-  <view wx:if="{{loading}}" class="loading-state">
-    <text>加载中...</text>
+<!-- 圈子内部 · 玻璃拟态 + 莫兰迪 -->
+<view class="page-root" style="{{accentVars}}">
+  <view class="bg-layer" wx:if="{{bgUrl}}">
+    <image src="{{bgUrl}}" mode="aspectFill" />
   </view>
 
-  <view wx:else>
-    <!-- 自定义导航栏 -->
-    <view class="detail-nav">
-      <button class="back-btn" bindtap="onBackTap">‹</button>
-      <view class="detail-title">{{circle.name}}</view>
+  <view class="container">
+    <view class="statusbar-spacer" style="height: {{statusBarHeight}}px;"></view>
+
+    <!-- 加载状态 -->
+    <view wx:if="{{loading}}" class="loading-state">
+      <text>加载中...</text>
     </view>
+
+    <view wx:else>
+      <!-- 自定义导航栏 -->
+      <view class="nav-bar">
+        <view class="nav-back" bindtap="onBackTap">
+          <view class="icon-svg" data-icon="back"></view>
+        </view>
+        <view class="nav-title">{{circle.name}}</view>
+      </view>
 
     <!-- ========== 未加入状态：圈子详情（加入前） ========== -->
     <view wx:if="{{!hasJoined}}" class="detail-section">
@@ -75,8 +85,11 @@
             <view class="br-bar-fill" style="width: {{item.completionRate}}%; {{item.completionRate >= 100 ? 'background: var(--success);' : ''}}"></view>
           </view>
           <view class="br-num">{{item.doneTasks}}/{{item.totalTasks || 5}}</view>
-          <view class="br-encourage" catchtap="encourage" data-name="{{item.isMe ? '我' : item.displayName}}">
-            {{item.completionRate >= 100 ? '✅' : '👍'}}
+          <view class="br-like">
+            <view class="br-encourage" catchtap="encourage" data-id="{{item._id}}" data-name="{{item.isMe ? '我' : item.displayName}}">
+              {{item.completionRate >= 100 ? '✅' : '👍'}}
+            </view>
+            <text class="br-like-num">❤️ {{item.likeCount || 0}}</text>
           </view>
         </view>
       </view>
@@ -87,9 +100,15 @@
         <view wx:if="{{messages.length === 0}}" class="chat-empty">
           <text>暂无消息，说点什么鼓励大家吧～</text>
         </view>
-        <view wx:for="{{messages}}" wx:key="_id" id="msg-{{item._id}}" class="chat-msg {{item.isMine ? 'me' : ''}}">
-          <text class="cm-name">{{item.isMine ? '我' : '小伙伴'}}:</text>
-          <text class="cm-text">{{item.displayContent}}</text>
+        <view wx:for="{{messages}}" wx:key="_id" id="msg-{{item._id}}" class="chat-msg {{item.isMine ? 'me' : ''}} {{item.isSys ? 'sys' : ''}}"
+          bindlongpress="onMessageLongPress" data-id="{{item._id}}" data-mine="{{item.isMine}}">
+          <block wx:if="{{item.isSys}}">
+            <text class="cm-sys">{{item.displayContent}}</text>
+          </block>
+          <block wx:else>
+            <text class="cm-name">{{item.isMine ? '我' : '小伙伴'}}:</text>
+            <text class="cm-text">{{item.displayContent}}</text>
+          </block>
         </view>
       </scroll-view>
 
@@ -113,9 +132,10 @@
         <button class="ri-send" bindtap="sendMessage">发送</button>
       </view>
 
-      <!-- 快速打卡 -->
-      <view class="room-quick-checkin" bindtap="quickCheckin">
-        ⚡ 快速打卡（拉取我的今日计划）
+      <!-- 快捷打卡 + 离开圈子 -->
+      <view class="room-action-bar">
+        <button class="room-quick-checkin" bindtap="quickCheckin">⚡ 快捷打卡</button>
+        <button class="room-leave" bindtap="leaveCircle">离开圈子</button>
       </view>
     </view>
 
@@ -125,8 +145,24 @@
       <view class="summary-hero">
         <view class="sh-emoji">🎉</view>
         <view class="sh-text">本次共学习</view>
-        <view class="sh-num">{{circle.durationText || '学习时光'}}</view>
+        <view class="sh-num">{{summaryStats.durationText}}</view>
         <view class="sh-sub">{{members.length}} 位小伙伴一起完成</view>
+      </view>
+
+      <!-- 统计三连（对齐原型 page-summary） -->
+      <view class="summary-stats">
+        <view class="glass-card ss-item">
+          <view class="ss-num">{{summaryStats.durationText}}</view>
+          <view class="ss-label">学习时长</view>
+        </view>
+        <view class="glass-card ss-item">
+          <view class="ss-num">{{summaryStats.attendance}}</view>
+          <view class="ss-label">出席</view>
+        </view>
+        <view class="glass-card ss-item">
+          <view class="ss-num">{{summaryStats.completionRate}}%</view>
+          <view class="ss-label">完成度</view>
+        </view>
       </view>
 
       <!-- 出席名单 -->
@@ -150,9 +186,10 @@
         <view class="hh-from">— {{messages.length > 0 ? (messages[messages.length - 1].isMine ? '我' : '小伙伴') : '系统'}} · 收获 {{messages.length}} 条鼓励</view>
       </view>
 
-      <!-- 查看归档 -->
-      <view class="save-btn-bar">
-        <button class="save-btn archive-btn" bindtap="onBackTap">查看归档聊天</button>
+      <!-- 查看归档 + 导出 -->
+      <view class="save-btn-bar archive-actions">
+        <button class="save-btn" bindtap="openArchive">📜 查看归档聊天</button>
+        <button class="save-btn archive-btn" bindtap="exportArchive">导出归档</button>
       </view>
     </view>
 
@@ -180,4 +217,93 @@
       </view>
     </view>
   </view>
+
+  <!-- ========== 圈子内快捷打卡弹层 ========== -->
+  <view class="overlay {{showCheckinSheet ? 'show' : ''}}" bindtap="closeCheckinSheet">
+    <view class="sheet" catchtap="stopPropagation">
+      <view class="sheet-head">
+        <view class="sheet-title">打卡 · {{checkinPlanName}}</view>
+        <view class="sheet-close" bindtap="closeCheckinSheet">
+          <view class="icon-svg" data-icon="close"></view>
+        </view>
+      </view>
+
+      <view class="form-label">已完成任务（点击勾选）</view>
+      <view class="checkin-tasks">
+        <view wx:for="{{checkinTasks}}" wx:key="id" class="task-check {{item.completed ? 'checked' : ''}}" data-task-id="{{item.id}}" bindtap="onCheckinTaskChange">
+          <view class="tc-check">
+            <view class="icon-svg" data-icon="check"></view>
+          </view>
+          <text class="tc-text">{{item.name}}</text>
+          <view wx:if="{{item.type === 'number'}}" class="tc-step" catchtap="stopPropagation">
+            <view class="step-btn" data-task-id="{{item.id}}" data-delta="{{-1}}" bindtap="onCheckinStep">−</view>
+            <input
+              class="step-input"
+              type="number"
+              value="{{item.currentValue}}"
+              data-task-id="{{item.id}}"
+              bindinput="onCheckinNumberInput"
+              bindblur="onCheckinNumberBlur"
+            />
+            <view class="step-btn" data-task-id="{{item.id}}" data-delta="{{1}}" bindtap="onCheckinStep">+</view>
+            <text class="tc-unit">/{{item.targetValue}}{{item.unit}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="form-label">今天心情如何？</view>
+      <view class="mood-selector">
+        <view
+          wx:for="{{moodOptions}}"
+          wx:key="key"
+          class="mood-item {{selectedMood === item.key ? 'selected' : ''}}"
+          style="{{selectedMood === item.key ? 'background:' + item.bg + ';border-color:' + item.color : ''}}"
+          bindtap="onMoodSelect"
+          data-mood="{{item.key}}"
+        >
+          <text class="mood-emoji">{{item.key}}</text>
+          <text class="mood-label" style="{{selectedMood === item.key ? 'color:' + item.color : ''}}">{{item.label}}</text>
+        </view>
+      </view>
+
+      <view class="form-label">复盘笔记（可选）</view>
+      <textarea
+        class="form-input note-box"
+        placeholder="写下今天的感悟..."
+        value="{{noteText}}"
+        maxlength="500"
+        bindinput="onNoteInput"
+      />
+
+      <button class="btn-accent save-btn {{submitting ? 'disabled' : ''}}" bindtap="confirmCheckin" disabled="{{submitting}}">
+        <text>{{submitting ? '提交中...' : '确认打卡'}}</text>
+      </button>
+    </view>
+  </view>
+
+  <!-- ========== 归档聊天弹层 ========== -->
+  <view wx:if="{{showArchive}}" class="overlay show" bindtap="closeArchive">
+    <view class="sheet" catchtap="stopPropagation">
+      <view class="sheet-head">
+        <view class="sheet-title">📜 聊天归档</view>
+        <view class="sheet-close" bindtap="closeArchive">
+          <view class="icon-svg" data-icon="close"></view>
+        </view>
+      </view>
+      <scroll-view scroll-y class="archive-scroll">
+        <view wx:if="{{archiveMessages.length === 0}}" class="archive-empty">暂无消息记录</view>
+        <view wx:for="{{archiveMessages}}" wx:key="_id" class="archive-msg {{item.isSys ? 'sys' : ''}}">
+          <block wx:if="{{item.isSys}}">
+            <text class="cm-sys">{{item.displayContent}}</text>
+          </block>
+          <block wx:else>
+            <text class="am-time">{{item.timeStr}}</text>
+            <text class="am-name">{{item.isMine ? '我' : '小伙伴'}}:</text>
+            <text class="am-text">{{item.displayContent}}</text>
+          </block>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>
 </view>

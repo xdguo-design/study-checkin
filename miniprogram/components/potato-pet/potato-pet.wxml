@@ -1,0 +1,4 @@
+<!-- 悬浮猫咪土豆：固定定位覆盖全屏，内部 canvas 渲染 Lottie -->
+<view class="potato-wrap" bindtap="onTap">
+  <canvas type="2d" id="potatoCanvas" class="potato-canvas"></canvas>
+</view>

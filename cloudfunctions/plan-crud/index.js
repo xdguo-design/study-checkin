@@ -434,7 +434,7 @@ function validateReward(reward) {
   if (reward === undefined || reward === null) return { valid: true }
   if (typeof reward !== 'object') return { valid: false, errMsg: '奖励格式错误' }
   if (reward.enabled !== true) return { valid: true }
-  const validTypes = ['flower', 'bear', 'point', 'custom']
+  const validTypes = ['hat', 'bear', 'point', 'custom']
   if (!validTypes.includes(reward.type)) return { valid: false, errMsg: '无效的奖励类型' }
   if (!reward.name || String(reward.name).trim() === '') return { valid: false, errMsg: '奖励名称不能为空' }
   if (typeof reward.amount !== 'number' || reward.amount <= 0) return { valid: false, errMsg: '奖励数量必须为正数' }
@@ -443,12 +443,12 @@ function validateReward(reward) {
 
 function normalizeReward(reward) {
   if (!reward || typeof reward !== 'object') {
-    return { enabled: false, type: 'flower', icon: '🌸', name: '红花', amount: 1 }
+    return { enabled: false, type: 'hat', icon: '🧶', name: '毛线帽子', amount: 1 }
   }
   return {
     enabled: reward.enabled === true,
-    type: reward.type || 'flower',
-    icon: reward.icon || '🌸',
+    type: reward.type || 'hat',
+    icon: reward.icon || '🧶',
     name: reward.name || '',
     amount: typeof reward.amount === 'number' ? reward.amount : 0
   }

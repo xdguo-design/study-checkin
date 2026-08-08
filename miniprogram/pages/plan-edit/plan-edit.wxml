@@ -1,12 +1,20 @@
 <!--pages/plan-edit/plan-edit.wxml-->
-<view class="container">
-  <!-- 自定义导航栏 -->
-  <view class="detail-nav">
-    <view class="back-btn" hover-class="back-btn--hover" bindtap="goBack">
-      <text class="back-icon">‹</text>
-    </view>
-    <view class="detail-title">{{isEdit ? '编辑计划' : '新建计划'}}</view>
+<!-- 新建/编辑计划 · 玻璃拟态 + 莫兰迪 -->
+<view class="page-root" style="{{accentVars}}">
+  <view class="bg-layer" wx:if="{{bgUrl}}">
+    <image src="{{bgUrl}}" mode="aspectFill" />
   </view>
+
+  <view class="container">
+    <view class="statusbar-spacer" style="height: {{statusBarHeight}}px;"></view>
+
+    <!-- 自定义导航栏 -->
+    <view class="nav-bar">
+      <view class="nav-back" hover-class="nav-back--hover" bindtap="goBack">
+        <view class="icon-svg" data-icon="back"></view>
+      </view>
+      <view class="nav-title">{{isEdit ? '编辑计划' : '新建计划'}}</view>
+    </view>
 
   <!-- 计划名称 -->
   <view class="form-section">
@@ -208,7 +216,7 @@
         <switch
           checked="{{newTask.numeric}}"
           bindchange="onTaskNumericChange"
-          color="#FF8A3D"
+          color="#8CA48F"
         />
         <text class="switch-label">数值型任务</text>
       </view>
@@ -247,7 +255,7 @@
     <view class="section-title">完成奖励</view>
     <view class="reward-toggle-row">
       <text>完成一次任务获得奖励</text>
-      <switch checked="{{form.reward.enabled}}" bindchange="onRewardToggle" color="#FF8A3D" />
+      <switch checked="{{form.reward.enabled}}" bindchange="onRewardToggle" color="#8CA48F" />
     </view>
     <block wx:if="{{form.reward.enabled}}">
       <view class="chips reward-chips">
@@ -266,7 +274,7 @@
         </view>
         <input class="amount-input" type="number" placeholder="数量" value="{{form.reward.amount}}" bindinput="onRewardAmountInput" />
       </view>
-      <view class="reward-hint">例如：完成一次获得 2 朵红花 / 1 只小熊</view>
+      <view class="reward-hint">例如：完成一次获得 2 顶毛线帽子 / 1 只小熊</view>
     </block>
   </view>
 
@@ -326,4 +334,5 @@
       </view>
     </view>
   </view>
+</view>
 </view>

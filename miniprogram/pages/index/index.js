@@ -1,7 +1,7 @@
 // pages/index/index.js
 const db = require('../../utils/db')
 const dateUtil = require('../../utils/date')
-const { getTheme } = require('../../utils/theme')
+const { getTheme, getCategoryHex, hexSoft, loadAppearance, getMorandiTheme, themeVars, getBg, accentGradient, getCover, CATEGORY_NAMES } = require('../../utils/theme')
 
 Page({
   data: {
@@ -9,6 +9,16 @@ Page({
     dateText: '',
     greeting: '',
     loading: true,
+
+    // 外观（玻璃拟态 + 莫兰迪）
+    statusBarHeight: 44,
+    accentVars: '',
+    accentLight: '#D9E2DF',
+    accentDeep: '#5E7A66',
+    bgUrl: '',
+
+    // 天气（Open-Meteo 免费接口，失败降级 mock）
+    weather: { city: '北京', desc: '晴', temp: '--', hum: '--', icon: 'sun', mock: false, loading: false },
     
     // 进度数据
     doneCount: 0,
@@ -31,11 +41,11 @@ Page({
     checkinTasks: [], // 当前打卡的任务列表
     selectedMood: '', // 心情
     moodOptions: [
-      { key: '😊', label: '开心', color: '#FF9800', bg: '#FFF3E0' },
-      { key: '😌', label: '平静', color: '#4CAF50', bg: '#E8F5E9' },
-      { key: '😐', label: '一般', color: '#9E9E9E', bg: '#F0F0F0' },
-      { key: '😫', label: '疲惫', color: '#FF4081', bg: '#FCE4EC' },
-      { key: '😢', label: '低落', color: '#6C63FF', bg: '#EFEDFF' }
+      { key: '😊', label: '开心', color: '#D9A05B', bg: 'rgba(217,160,91,.22)' },
+      { key: '😌', label: '平静', color: '#7FA87E', bg: 'rgba(127,168,126,.22)' },
+      { key: '😐', label: '一般', color: '#9AA2AB', bg: 'rgba(154,162,171,.22)' },
+      { key: '😫', label: '疲惫', color: '#C08A9B', bg: 'rgba(192,138,155,.22)' },
+      { key: '😢', label: '低落', color: '#8E87A8', bg: 'rgba(142,135,168,.22)' }
     ],
     noteText: '', // 复盘笔记
     submitting: false,
@@ -46,7 +56,7 @@ Page({
     circleText: '3 个圈子正在招募',
 
     // 奖励反馈
-    rewardToast: { show: false, iconKey: 'flower', name: '', amount: 0 },
+    rewardToast: { show: false, iconKey: 'hat', name: '', amount: 0 },
     rewardTotals: null,
 
     // 番茄钟数据
@@ -58,14 +68,51 @@ Page({
   },
 
   onLoad: function () {
+    const { statusBarHeight } = wx.getSystemInfoSync()
+    this.setData({ statusBarHeight: statusBarHeight || 44 })
     this.initPage()
+    this.applyAppearance()
   },
 
   onShow: function () {
     // 每次显示页面时刷新数据
+    this.applyAppearance()
+    this.fetchWeather()
+    this.loadPomoToday()
     this.loadTodayPlans()
     this.loadUserStats()
     this.loadRewards()
+  },
+
+  /**
+   * 今日番茄钟数（本地 pomodoro_records）
+   */
+  loadPomoToday: function () {
+    try {
+      const today = dateUtil.getToday()
+      const records = wx.getStorageSync('pomodoro_records') || {}
+      const list = records[today] || []
+      this.setData({ pomoTodayCount: list.length })
+    } catch (e) {
+      this.setData({ pomoTodayCount: 0 })
+    }
+  },
+
+  /**
+   * 应用外观：主题色（内联 CSS 变量）+ 背景图
+   */
+  applyAppearance: function () {
+    const app = getApp()
+    const a = (app.globalData && app.globalData.appearance) || loadAppearance()
+    const t = getMorandiTheme(a.theme)
+    const grad = accentGradient(t.id)
+    this.setData({
+      accentVars: themeVars(t.id),
+      accentLight: grad.light,
+      accentDeep: grad.deep,
+      bgUrl: getBg(a.bg),
+      'weather.mock': false
+    })
   },
 
   /**
@@ -82,6 +129,60 @@ Page({
       dateText: `${month}月${day}日 ${weekday}`,
       greeting: dateUtil.getGreeting(this.data.doneCount, this.data.totalCount)
     })
+  },
+
+  /* ---------- 天气（Open-Meteo 免费接口，无需 key） ---------- */
+  WEATHER_CODES: {
+    0: ['晴', 'sun'], 1: ['大致晴朗', 'sun'], 2: ['局部多云', 'cloud-sun'], 3: ['阴', 'cloud'],
+    45: ['雾', 'fog'], 48: ['雾凇', 'fog'],
+    51: ['毛毛雨', 'drizzle'], 53: ['毛毛雨', 'drizzle'], 55: ['毛毛雨', 'rain'],
+    61: ['小雨', 'rain'], 63: ['中雨', 'rain'], 65: ['大雨', 'rain'],
+    66: ['冻雨', 'rain'], 67: ['冻雨', 'rain'],
+    71: ['小雪', 'snow'], 73: ['中雪', 'snow'], 75: ['大雪', 'snow'], 77: ['雪粒', 'snow'],
+    80: ['阵雨', 'rain'], 81: ['阵雨', 'rain'], 82: ['强阵雨', 'rain'],
+    85: ['阵雪', 'snow'], 86: ['阵雪', 'snow'],
+    95: ['雷阵雨', 'thunder'], 96: ['雷暴冰雹', 'thunder'], 99: ['雷暴冰雹', 'thunder']
+  },
+
+  mockWeather: function() {
+    this.setData({
+      weather: { city: '北京', desc: '晴', temp: 28, hum: 45, icon: 'sun', mock: true, loading: false }
+    })
+  },
+
+  fetchWeather: function() {
+    if (this.data.weather.loading) return
+    this.setData({ 'weather.loading': true, 'weather.mock': false })
+    // 通过云函数代理请求 open-meteo：wx.request 受 request 合法域名白名单限制，
+    // 而境外域名无法备案加入白名单，云函数服务端请求不受此限制。
+    wx.cloud.callFunction({
+      name: 'weather',
+      success: (res) => {
+        const c = res.result && res.result.current
+        if (c) {
+          const wc = this.WEATHER_CODES[c.weather_code] || ['晴', 'sun']
+          this.setData({
+            weather: {
+              city: '北京', desc: wc[0], temp: Math.round(c.temperature_2m),
+              hum: Math.round(c.relative_humidity_2m), icon: wc[1], mock: false, loading: false
+            }
+          })
+        } else {
+          this.mockWeather()
+        }
+      },
+      fail: () => {
+        this.mockWeather()
+      }
+    })
+  },
+
+  /**
+   * 计划封面加载失败 → 显示分类色渐变占位
+   */
+  onCoverError: function(e) {
+    const idx = e.currentTarget.dataset.index
+    this.setData({ [`plans[${idx}].coverFailed`]: true })
   },
 
   /**
@@ -178,12 +279,12 @@ Page({
         })
 
         // 计算颜色警告状态
-        const statusInfo = this.getPlanStatus(plan, todayCheckin)
+        const catHex = getCategoryHex(plan.category)
+        const statusInfo = this.getPlanStatus(plan, todayCheckin, catHex)
 
-        // 主题色（用于图标方块底色、border-left）
-        const _theme = getTheme(plan.color)
-        const themeLight = _theme.light
-        const themeMain = _theme.main
+        // 分类色（莫兰迪 CAT_COLOR，用于图标方块底色、border-left、进度条）
+        const themeLight = hexSoft(catHex)
+        const themeMain = catHex
 
         const doneCount = taskList.filter(t => t.completed || (t.type === 'number' && t.currentValue >= t.targetValue)).length
         const totalCount = taskList.length
@@ -192,13 +293,18 @@ Page({
           id: plan._id,
           name: plan.name,
           icon: plan.icon || '📖',
-          color: plan.color || '#FF8A3D',
+          color: plan.color || '#8CA48F',
           themeLight: themeLight,
           themeMain: themeMain,
           category: plan.category,
+          catName: CATEGORY_NAMES[plan.category] || '其他',
+          // 分类图标 key（对齐原型 ICONS：study=book/sport=run/read=book2/habit=sparkle/skill/other=edit）
+          catKey: ['study','sport','read','habit','skill'].indexOf(plan.category) >= 0 ? plan.category : 'other',
           streak: plan.streak || 0,
           completion: plan.completion || 0,
           external: plan.external || null, // 外部学习 App 入口（如百词斩）
+          coverUrl: getCover(plan.cover || plan.img || '') || 'https://picsum.photos/seed/plan-' + plan._id + '/750/500',
+          coverFailed: false,
           tasks: taskList,
           doneCount: doneCount,
           totalCount: totalCount,
@@ -268,12 +374,12 @@ Page({
       const openid = await db.getOpenid()
       const res = await db.query('rewards', { where: { _openid: openid }, limit: 1 })
       if (res && res.length > 0) {
-        this.setData({ rewardTotals: Object.assign({ flower: 0, bear: 0, point: 0 }, res[0].totals || {}) })
+        this.setData({ rewardTotals: Object.assign({ hat: 0, bear: 0, point: 0 }, res[0].totals || {}) })
       } else {
-        this.setData({ rewardTotals: { flower: 0, bear: 0, point: 0 } })
+        this.setData({ rewardTotals: { hat: 0, bear: 0, point: 0 } })
       }
     } catch (err) {
-      console.error('[loadRewards] error:', err)
+      if (!db.isCollectionNotExist(err)) console.error('[loadRewards] error:', err)
     }
   },
 
@@ -414,16 +520,32 @@ Page({
   stopPropagation: function() {},
 
   /**
-   * 勾选任务（弹层内）
+   * 勾选任务（弹层内，整行点击切换）
    */
   onCheckinTaskChange: function(e) {
     const taskId = e.currentTarget.dataset.taskId
-    const checked = e.detail.value.length > 0
-    
     const tasks = this.data.checkinTasks
     const task = tasks.find(t => t.id === taskId)
     if (task) {
-      task.completed = checked
+      task.completed = !task.completed
+      this.setData({ checkinTasks: tasks })
+    }
+  },
+
+  /**
+   * 数值任务步进（−/＋ 按钮）
+   */
+  onCheckinStep: function(e) {
+    const taskId = e.currentTarget.dataset.taskId
+    const delta = Number(e.currentTarget.dataset.delta) || 0
+    const tasks = this.data.checkinTasks
+    const task = tasks.find(t => t.id === taskId)
+    if (task && task.type === 'number') {
+      const target = Number(task.targetValue) || 1
+      const cur = Number(task.currentValue) || 0
+      task.currentValue = Math.max(0, Math.min(cur + delta, target * 2))
+      // 数值达到目标 → 自动视为完成
+      task.completed = task.currentValue >= target
       this.setData({ checkinTasks: tasks })
     }
   },
@@ -439,6 +561,22 @@ Page({
     const task = tasks.find(t => t.id === taskId)
     if (task && task.type === 'number') {
       task.currentValue = Math.max(0, Math.min(value, task.targetValue * 2))
+      // 数值达到目标 → 自动视为完成
+      task.completed = task.currentValue >= task.targetValue
+      this.setData({ checkinTasks: tasks })
+    }
+  },
+
+  /**
+   * 数值输入失焦（去掉多余小数，与原型一致）
+   */
+  onCheckinNumberBlur: function(e) {
+    const taskId = e.currentTarget.dataset.taskId
+    const tasks = this.data.checkinTasks
+    const task = tasks.find(t => t.id === taskId)
+    if (task && task.type === 'number') {
+      task.currentValue = Math.round(Number(task.currentValue) || 0)
+      task.completed = task.currentValue >= task.targetValue
       this.setData({ checkinTasks: tasks })
     }
   },
@@ -469,8 +607,8 @@ Page({
 
     const { checkinPlanId, checkinTasks, selectedMood, noteText } = this.data
     
-    // 获取已完成的任务ID
-    const doneTasks = checkinTasks.filter(t => t.completed).map(t => t.id)
+    // 获取已完成的任务ID（勾选完成 或 数值达到目标）
+    const doneTasks = checkinTasks.filter(t => t.completed || (t.type === 'number' && t.currentValue >= t.targetValue)).map(t => t.id)
     
     if (doneTasks.length === 0) {
       wx.showToast({
@@ -542,7 +680,7 @@ Page({
 
   // 奖励类型 -> 线性图标 key
   _rewardIconKey(type) {
-    const m = { flower: 'flower', bear: 'bear', point: 'star', custom: 'gift' }
+    const m = { hat: 'flower', bear: 'bear', point: 'star', custom: 'gift' }
     return m[type] || 'gift'
   },
 
@@ -577,7 +715,7 @@ Page({
       }，确认吗？`,
       confirmText: '确认打卡',
       cancelText: '再想想',
-      confirmColor: '#FF8A3D',
+      confirmColor: '#8CA48F',
       success: async (modalRes) => {
         if (!modalRes.confirm) return
 
@@ -650,11 +788,29 @@ Page({
   },
 
   /**
+   * 跳转到计划列表（「查看全部」）
+   */
+  goToPlans: function() {
+    wx.switchTab({
+      url: '/pages/plans/plans'
+    })
+  },
+
+  /**
    * 跳转到圈子页面
    */
   goToCircle: function() {
     wx.switchTab({
       url: '/pages/circle-square/circle-square'
+    })
+  },
+
+  /**
+   * 跳转到同桌互督
+   */
+  goToDeskmate: function() {
+    wx.navigateTo({
+      url: '/pages/deskmate/deskmate'
     })
   },
 
@@ -679,55 +835,29 @@ Page({
   /**
    * 获取计划状态（用于颜色警告）
    */
-  getPlanStatus: function (plan, todayCheckin) {
-    const theme = getTheme(plan.color)
+  getPlanStatus: function (plan, todayCheckin, catHex) {
+    const normal = catHex || '#8CA48F'
+    const ok = { color: '#5FA87E', bg: 'rgba(95,168,126,.18)' }
 
     if (!plan.period || !plan.period.end) {
-      if (todayCheckin) {
-        return {
-          level: 'normal',
-          colorBar: theme.main,
-          badge: '今日已打卡',
-          badgeClass: 'normal',
-          icon: '✅',
-          pulse: false,
-          daysToEnd: null
-        }
-      }
-      return {
-        level: 'normal',
-        colorBar: theme.main,
-        badge: '',
-        badgeClass: 'normal',
-        icon: '',
-        pulse: false,
-        daysToEnd: null
-      }
+      return todayCheckin
+        ? { level: 'normal', colorBar: normal, badge: '今日已打卡', badgeClass: 'normal', icon: '✅', pulse: false, badgeColor: ok.color, badgeBg: ok.bg, daysToEnd: null }
+        : { level: 'normal', colorBar: normal, badge: '今日未打卡', badgeClass: 'normal', icon: '', pulse: false, badgeColor: normal, badgeBg: hexSoft(normal), daysToEnd: null }
     }
 
     const daysToEnd = dateUtil.daysBetween(plan.period.end)
 
     if (daysToEnd < 0) {
       return {
-        level: 'overdue',
-        colorBar: '#F85149',
-        badge: '已过期',
-        badgeClass: 'overdue',
-        icon: '❌',
-        pulse: true,
-        daysToEnd: daysToEnd
+        level: 'overdue', colorBar: '#F85149', badge: '已过期', badgeClass: 'overdue', icon: '❌', pulse: true,
+        badgeColor: '#F85149', badgeBg: 'rgba(248,81,73,.14)', daysToEnd: daysToEnd
       }
     }
 
     if (todayCheckin) {
       return {
-        level: 'normal',
-        colorBar: theme.main,
-        badge: '今日已打卡',
-        badgeClass: 'normal',
-        icon: '✅',
-        pulse: false,
-        daysToEnd: daysToEnd
+        level: 'normal', colorBar: normal, badge: '今日已打卡', badgeClass: 'normal', icon: '✅', pulse: false,
+        badgeColor: ok.color, badgeBg: ok.bg, daysToEnd: daysToEnd
       }
     }
 
@@ -736,36 +866,25 @@ Page({
 
     if (daysToEnd <= 3) {
       return {
-        level: isPlanDay ? 'expiring' : 'normal',
-        colorBar: '#FF6B35',
-        badge: isPlanDay ? `还剩 ${daysToEnd} 天` : '',
-        badgeClass: 'expiring',
-        icon: '🚨',
-        pulse: isPlanDay,
+        level: isPlanDay ? 'expiring' : 'normal', colorBar: '#FF6B35',
+        badge: isPlanDay ? `还剩 ${daysToEnd} 天` : '今日未打卡', badgeClass: 'expiring', icon: '🚨', pulse: isPlanDay,
+        badgeColor: isPlanDay ? '#FF6B35' : normal, badgeBg: isPlanDay ? 'rgba(255,107,53,.16)' : hexSoft(normal),
         daysToEnd: daysToEnd
       }
     }
 
     if (daysToEnd <= 7) {
       return {
-        level: isPlanDay ? 'warning' : 'normal',
-        colorBar: '#F5C518',
-        badge: isPlanDay ? '今日未打卡' : '',
-        badgeClass: 'warning',
-        icon: '⚠️',
-        pulse: false,
+        level: isPlanDay ? 'warning' : 'normal', colorBar: '#D9A62E',
+        badge: isPlanDay ? '今日未打卡' : '今日未打卡', badgeClass: 'warning', icon: '⚠️', pulse: false,
+        badgeColor: isPlanDay ? '#D9A62E' : normal, badgeBg: isPlanDay ? 'rgba(217,166,46,.18)' : hexSoft(normal),
         daysToEnd: daysToEnd
       }
     }
 
     return {
-      level: 'normal',
-      colorBar: theme.main,
-      badge: '',
-      badgeClass: 'normal',
-      icon: '',
-      pulse: false,
-      daysToEnd: daysToEnd
+      level: 'normal', colorBar: normal, badge: '今日未打卡', badgeClass: 'normal', icon: '', pulse: false,
+      badgeColor: normal, badgeBg: hexSoft(normal), daysToEnd: daysToEnd
     }
   },
 

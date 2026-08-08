@@ -74,12 +74,12 @@
 }
 
 .heat-cell.today {
-  box-shadow: 0 0 0 2rpx var(--primary, #FF8A3D);
+  box-shadow: 0 0 0 2rpx var(--primary, #8CA48F);
 }
 
 .heat-cell.selected {
   transform: scale(1.2);
-  box-shadow: 0 0 0 2rpx var(--primary, #FF8A3D);
+  box-shadow: 0 0 0 2rpx var(--primary, #8CA48F);
   z-index: 10;
 }
 
@@ -184,6 +184,6 @@
 
 .detail-count {
   font-size: 28rpx;
-  color: var(--primary, #FF8A3D);
+  color: var(--primary, #8CA48F);
   font-weight: 500;
 }

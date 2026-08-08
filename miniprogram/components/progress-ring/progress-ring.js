@@ -14,11 +14,16 @@ Component({
     },
     color: {
       type: String,
-      value: '#FF8A3D'
+      value: '#8CA48F'
+    },
+    // 进度环终点色（浅 → 深渐变）
+    colorTo: {
+      type: String,
+      value: '#5E7A66'
     },
     backgroundColor: {
       type: String,
-      value: '#FFF0E5'
+      value: 'rgba(255,255,255,.5)'
     },
     animate: {
       type: Boolean,

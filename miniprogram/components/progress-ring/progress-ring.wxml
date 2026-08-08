@@ -6,9 +6,9 @@
   ></view>
   <view
     class="ring-bar"
-    style="background: conic-gradient(from -90deg, {{color}} 0deg, {{color}} {{progressDeg}}deg, transparent {{progressDeg}}deg, transparent 360deg); width: {{size}}rpx; height: {{size}}rpx;"
+    style="background: conic-gradient(from -90deg, {{color}} 0deg, {{colorTo}} {{progressDeg}}deg, transparent {{progressDeg}}deg, transparent 360deg); width: {{size}}rpx; height: {{size}}rpx;"
   ></view>
-  <view class="ring-mask" style="width: {{innerSize}}rpx; height: {{innerSize}}rpx; background: #FFFFFF;"></view>
+  <view class="ring-mask" style="width: {{innerSize}}rpx; height: {{innerSize}}rpx;"></view>
   <view class="ring-content">
     <slot></slot>
   </view>

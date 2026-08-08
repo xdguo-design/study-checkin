@@ -1,8 +1,13 @@
 // pages/deskmate/deskmate.js
 const db = require('../../utils/db')
+const { loadAppearance, themeVars, getBg } = require('../../utils/theme')
 
 Page({
   data: {
+    // 外观
+    statusBarHeight: 44,
+    accentVars: '',
+    bgUrl: '',
     // 同桌状态：none(无同桌), inviting(邀请中), pending(待接受), active(已建立)
     deskmateStatus: 'none',
     // 同桌信息
@@ -42,6 +47,9 @@ Page({
   },
 
   onLoad: function (options) {
+    const { statusBarHeight } = wx.getSystemInfoSync()
+    this.setData({ statusBarHeight: statusBarHeight || 44 })
+    this.applyAppearance()
     // 检查是否从邀请链接进入
     if (options.inviter) {
       this.setData({
@@ -53,9 +61,25 @@ Page({
   },
 
   onShow: function () {
+    this.applyAppearance()
     if (this.data.openid) {
       this.loadDeskmateData()
     }
+  },
+
+  // 应用外观（主题色 + 背景）
+  applyAppearance: function () {
+    const app = getApp()
+    const a = (app.globalData && app.globalData.appearance) || loadAppearance()
+    this.setData({
+      accentVars: themeVars(a.theme),
+      bgUrl: getBg(a.bg)
+    })
+  },
+
+  // 返回
+  goBack: function () {
+    wx.navigateBack({ delta: 1 })
   },
 
   /**

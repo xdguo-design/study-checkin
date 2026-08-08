@@ -16,10 +16,10 @@ Component({
       value: {},
       observer: 'onHeatDataChange'
     },
-    // 主题色（默认橙色）
+    // 主题色（默认莫兰迪鼠尾草绿）
     themeColor: {
       type: String,
-      value: '#FF8A3D'
+      value: '#8CA48F'
     }
   },
 

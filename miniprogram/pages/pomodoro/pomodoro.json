@@ -1,5 +1,7 @@
 {
   "navigationStyle": "custom",
   "navigationBarTitleText": "番茄钟",
-  "usingComponents": {}
+  "usingComponents": {
+    "potato-pet": "/components/potato-pet/potato-pet"
+  }
 }

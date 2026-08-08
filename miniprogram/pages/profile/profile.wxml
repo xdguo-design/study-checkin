@@ -1,136 +1,264 @@
-<!-- 我的 - 复刻原型 -->
-<view class="container">
-  <view class="page-scroll">
-    <!-- 用户信息头部 -->
-    <view class="profile-head">
-      <view class="avatar-big">{{userInfo.avatar || '🦊'}}</view>
-      <view>
-        <view class="nick">{{userInfo.nickname || '同途打卡'}}</view>
-        <view class="pstat">累计 {{stats.totalDays || 0}} 天 · 连续 {{stats.currentStreak || 0}} 天</view>
-      </view>
-    </view>
+<!-- 我的 · 玻璃拟态 + 莫兰迪（原型 travel-hotel-prototype-check） -->
+<view class="page-root" style="{{accentVars}}">
+  <view class="bg-layer" wx:if="{{bgUrl}}">
+    <image src="{{bgUrl}}" mode="aspectFill" />
+  </view>
 
-    <!-- 主题切换 -->
-    <view class="theme-switcher" bindtap="toggleTheme">
-      <view class="ts-left">
-        <view class="ts-icon">{{themeMode === 'dark' ? '🌙' : '☀️'}}</view>
-        <view>
-          <view class="ts-title">{{themeMode === 'dark' ? '深色模式' : '浅色模式'}}</view>
-          <view class="ts-sub">{{themeMode === 'dark' ? '点击切换为浅色' : '点击切换为深色'}}</view>
+  <view class="container page-with-tabbar">
+    <view class="statusbar-spacer" style="height: {{statusBarHeight}}px;"></view>
+
+    <!-- 用户信息头部 -->
+    <view class="user-row">
+      <view class="user-avatar" bindtap="openAvatarSheet">
+        <image wx:if="{{avatarUri}}" src="{{avatarUri}}" class="ava-img" mode="aspectFit" />
+        <text wx:else>{{userInfo.avatar || '🦊'}}</text>
+        <view class="avatar-edit">
+          <view class="icon-svg" data-icon="edit"></view>
         </view>
       </view>
-      <view class="ts-toggle">
-        <view class="ts-option {{themeMode === 'light' ? 'on' : ''}}" catchtap="setThemeLight">浅</view>
-        <view class="ts-option {{themeMode === 'dark' ? 'on' : ''}}" catchtap="setThemeDark">深</view>
+      <view style="flex:1;min-width:0">
+        <view class="user-name-row">
+          <text class="user-name">{{userInfo.nickname || '同途打卡'}}</text>
+          <view class="name-edit" bindtap="onNicknameTap">
+            <view class="icon-svg" data-icon="edit"></view>
+          </view>
+        </view>
+        <view class="user-sub">
+          <view class="icon-svg" data-icon="fire"></view>
+          <text>累计 {{stats.totalDays || 0}} 天 · 连续 {{stats.currentStreak || 0}} 天 · Lv.{{stats.level || 1}}</text>
+        </view>
       </view>
     </view>
 
     <!-- 三列统计 -->
     <view class="stat-3">
-      <view class="s3">
+      <view class="glass-card s3">
         <view class="s3v">{{stats.planCount || 0}}</view>
         <view class="s3l">进行中</view>
       </view>
-      <view class="s3">
+      <view class="glass-card s3">
         <view class="s3v">{{stats.avgCompletion || 0}}%</view>
         <view class="s3l">完成率</view>
       </view>
-      <view class="s3">
+      <view class="glass-card s3">
         <view class="s3v">{{stats.totalDays || 0}}</view>
         <view class="s3l">累计天数</view>
       </view>
     </view>
 
+    <!-- 外观定制：主题色（莫兰迪） -->
+    <view class="glass-card cust-card" style="margin-top: 24rpx;">
+      <view class="cust-title">
+        <view class="icon-svg" data-icon="gift"></view>
+        <text>主题色（莫兰迪）</text>
+      </view>
+      <view class="swatch-grid">
+        <view
+          wx:for="{{themes}}"
+          wx:key="id"
+          class="swatch {{selectedTheme === item.id ? 'sel' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="onThemeSelect"
+        >
+          <view class="sw-dot" style="background:{{item.accent}}">
+            <view class="icon-svg" data-icon="check"></view>
+          </view>
+          <text class="sw-name">{{item.name}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 外观定制：背景 -->
+    <view class="glass-card cust-card">
+      <view class="cust-title">
+        <view class="icon-svg" data-icon="note"></view>
+        <text>背景</text>
+      </view>
+      <view class="bg-grid">
+        <view
+          wx:for="{{bgs}}"
+          wx:key="id"
+          class="bg-cell {{selectedBg === item.id ? 'sel' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="onBgSelect"
+        >
+          <image src="{{item.url}}" mode="aspectFill" class="bg-img" />
+          <text class="bg-name">{{item.name}}</text>
+          <view wx:if="{{selectedBg === item.id}}" class="bg-check">
+            <view class="icon-svg" data-icon="check"></view>
+          </view>
+        </view>
+      </view>
+    </view>
+
     <!-- 成长数据入口 -->
-    <view class="growth-entry" bindtap="goToGrowthData">
-      <view class="ge-left">
-        <view class="ge-icon">📊</view>
-        <view>
-          <view class="ge-title">成长数据</view>
-          <view class="ge-sub">能力雷达 · 训练计划 · 技能图谱</view>
-        </view>
+    <view class="glass-card entry-row" bindtap="goToGrowthData">
+      <view class="eb-icon">
+        <view class="icon-svg" data-icon="chart"></view>
       </view>
-      <view class="ge-right">
-        <view class="ge-score">{{stats.avgScore || 86}}</view>
-        <view class="ge-arrow">›</view>
+      <view style="flex:1">
+        <view class="eb-title">成长数据</view>
+        <view class="eb-sub">能力雷达 · 训练计划 · AI 报告</view>
       </view>
-    </view>
-
-    <!-- 奖励卡片 -->
-    <view class="reward-card">
-      <view class="rc-title">🎁 我的奖励</view>
-      <view class="rc-row">
-        <view class="rc-item">
-          <view style="font-size:26px">🌸</view>
-          <view class="ri-num">{{rewardTotals.flower || 0}}</view>
-          <view class="ri-label">红花</view>
-        </view>
-        <view class="rc-item">
-          <view style="font-size:26px">🧸</view>
-          <view class="ri-num">{{rewardTotals.bear || 0}}</view>
-          <view class="ri-label">小熊</view>
-        </view>
-        <view class="rc-item">
-          <view style="font-size:26px">⭐</view>
-          <view class="ri-num">{{rewardTotals.point || 0}}</view>
-          <view class="ri-label">积分</view>
-        </view>
+      <view class="ge-score">{{stats.avgScore || 86}}</view>
+      <view class="eb-arrow">
+        <view class="icon-svg" data-icon="arrow"></view>
       </view>
     </view>
 
-    <!-- 热力图 -->
+    <!-- 本年打卡热力图 -->
     <view class="section-head">
-      <view class="sh-title">本年打卡热力图</view>
+      <text class="title">本年打卡热力图</text>
     </view>
-    <view class="card">
+    <view class="glass-card heat-card">
       <heat-map
         year="{{currentYear}}"
         heatData="{{heatMapData}}"
-        themeColor="#6C63FF"
+        themeColor="{{selectedTheme === 'sage' ? '#8CA48F' : selectedTheme === 'mist' ? '#7E93AC' : selectedTheme === 'rose' ? '#B58E8B' : selectedTheme === 'oat' ? '#B3A183' : selectedTheme === 'lilac' ? '#9B8DB4' : selectedTheme === 'clay' ? '#B0826B' : '#8E9BA5'}}"
         bind:dateTap="onHeatMapDateTap"
       />
-      <view style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted);margin-top:8px">
-        少
-        <view class="heat-cell" style="width:12px;height:12px;display:inline-block;background:var(--bg-soft);border-radius:3px"></view>
-        <view class="heat-cell l1" style="width:12px;height:12px;display:inline-block;background:var(--brand);opacity:0.3;border-radius:3px"></view>
-        <view class="heat-cell l2" style="width:12px;height:12px;display:inline-block;background:var(--brand);opacity:0.55;border-radius:3px"></view>
-        <view class="heat-cell l3" style="width:12px;height:12px;display:inline-block;background:var(--brand);opacity:0.8;border-radius:3px"></view>
-        <view class="heat-cell l4" style="width:12px;height:12px;display:inline-block;background:var(--brand);opacity:1;border-radius:3px"></view>
-        多
+      <view class="heat-legend">
+        <text>少</text>
+        <view class="hl-cell" style="background:rgba(255,255,255,.45)"></view>
+        <view class="hl-cell" style="background:var(--accent);opacity:.3"></view>
+        <view class="hl-cell" style="background:var(--accent);opacity:.55"></view>
+        <view class="hl-cell" style="background:var(--accent);opacity:.8"></view>
+        <view class="hl-cell" style="background:var(--accent);opacity:1"></view>
+        <text>多</text>
       </view>
     </view>
 
     <!-- 设置 -->
     <view class="section-head">
-      <view class="sh-title">设置</view>
+      <text class="title">设置</text>
     </view>
-    <view class="setting-item" bindtap="setReminderTime">
-      <text>⏰ 每日提醒</text>
-      <text class="si-val">{{settings.reminderTime || '21:00'}} ›</text>
+    <view class="setting-row" bindtap="setReminderTime">
+      <view class="set-ic">
+        <view class="icon-svg" data-icon="clock"></view>
+      </view>
+      <text>每日提醒</text>
+      <view class="si-val">{{settings.reminderTime || '21:00'}} ›</view>
     </view>
-    <view class="setting-item" bindtap="setMakeupLimit">
-      <text>🔁 每月补卡</text>
-      <text class="si-val">{{settings.makeupLimit === 999 ? '无限制' : (settings.makeupLimit || 3) + ' 次'}} ›</text>
+    <view class="setting-row" bindtap="setMakeupLimit">
+      <view class="set-ic">
+        <view class="icon-svg" data-icon="users"></view>
+      </view>
+      <text>每月补卡</text>
+      <view class="si-val">{{settings.makeupLimit === 999 ? '无限制' : (settings.makeupLimit || 3) + ' 次'}} ›</view>
     </view>
-    <view class="setting-item">
-      <text>🔔 同桌提醒</text>
+    <view class="setting-row">
+      <view class="set-ic">
+        <view class="icon-svg" data-icon="users"></view>
+      </view>
+      <text>同桌提醒</text>
       <view class="switch {{settings.deskmateReminder !== false ? 'on' : ''}}" bindtap="toggleDeskmateReminder"></view>
     </view>
-    <view class="setting-item" bindtap="toggleTheme">
-      <text>🎨 主题</text>
-      <text class="si-val" id="themeLabel">{{themeMode === 'dark' ? '深色' : '浅色'}} ›</text>
+    <view class="setting-row" bindtap="exportData">
+      <view class="set-ic">
+        <view class="icon-svg" data-icon="note"></view>
+      </view>
+      <text>数据导出</text>
+      <view class="si-val">CSV / JSON ›</view>
     </view>
-    <view class="setting-item" bindtap="exportData">
-      <text>📤 数据导出</text>
-      <text class="si-val">P1 ›</text>
+    <view class="setting-row" bindtap="showHelp">
+      <view class="set-ic">
+        <view class="icon-svg" data-icon="gift"></view>
+      </view>
+      <text>使用帮助</text>
+      <view class="si-val">›</view>
     </view>
-    <view class="setting-item" bindtap="showHelp">
-      <text>📖 使用帮助</text>
-      <text class="si-val">›</text>
+    <view class="setting-row" bindtap="showAbout">
+      <view class="set-ic">
+        <view class="icon-svg" data-icon="clock"></view>
+      </view>
+      <text>关于我们</text>
+      <view class="si-val">{{appVersion}} ›</view>
     </view>
-    <view class="setting-item">
-      <text>ℹ️ 关于我们</text>
-      <text class="si-val">v1.0 ›</text>
+  </view>
+
+  <!-- 更换头像弹层 -->
+  <view class="overlay {{avatarSheetOpen ? 'show' : ''}}" bindtap="closeAvatarSheet">
+    <view class="sheet" catchtap="stopPropagation">
+      <view class="sheet-head">
+        <view class="sheet-title">更换头像</view>
+        <view class="sheet-close" bindtap="closeAvatarSheet">
+          <view class="icon-svg" data-icon="close"></view>
+        </view>
+      </view>
+      <view class="form-label">选择一个喜欢的图标</view>
+      <view class="avatar-grid">
+        <view
+          wx:for="{{avatars}}"
+          wx:key="id"
+          class="avatar-cell {{selectedAvatar === item.id ? 'sel' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="onPickAvatar"
+        >
+          <image src="{{item.uri}}" class="ava-cell-img" mode="aspectFit" />
+          <text class="av-name">{{item.name}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 修改昵称弹层 -->
+  <view class="overlay {{showNicknameModal ? 'show' : ''}}" bindtap="hideNicknameModal">
+    <view class="sheet" catchtap="stopPropagation">
+      <view class="sheet-head">
+        <view class="sheet-title">修改昵称</view>
+        <view class="sheet-close" bindtap="hideNicknameModal">
+          <view class="icon-svg" data-icon="close"></view>
+        </view>
+      </view>
+      <view class="form-label">昵称（1 - 20 字）</view>
+      <input
+        class="form-input"
+        value="{{nicknameInput}}"
+        maxlength="20"
+        placeholder="输入新昵称"
+        bindinput="onNicknameInput"
+      />
+      <button class="btn-accent save-btn" bindtap="confirmNickname">保存昵称</button>
+    </view>
+  </view>
+
+  <!-- 关于我们弹层 -->
+  <view class="overlay {{aboutOpen ? 'show' : ''}}" bindtap="closeAbout">
+    <view class="sheet" catchtap="stopPropagation">
+      <view class="sheet-head">
+        <view class="sheet-title">关于我们</view>
+        <view class="sheet-close" bindtap="closeAbout">
+          <view class="icon-svg" data-icon="close"></view>
+        </view>
+      </view>
+      <view class="about-body">
+        <view class="about-logo"><view class="icon-svg" data-icon="flower"></view></view>
+        <view class="about-name">同途打卡</view>
+        <view class="about-ver">学习打卡小程序 · {{appVersion}}</view>
+        <view class="about-desc">记录学习计划，坚持每日打卡，同桌互相督促，一起变好。</view>
+        <view class="about-line"></view>
+        <view class="mp-card">
+          <view class="mp-ic"><view class="icon-svg" data-icon="gift"></view></view>
+          <view class="mp-info">
+            <view class="mp-name">{{mpName || '公众号名称'}}</view>
+            <view class="mp-id">微信号：{{mpId || '—'}}</view>
+          </view>
+        </view>
+        <view class="about-tip">关注公众号，第一时间获取新功能与使用帮助</view>
+        <view class="about-line"></view>
+        <view class="changelog">
+          <view class="cl-title">版本更新</view>
+          <view class="cl-item" wx:for="{{changelog}}" wx:key="version">
+            <view class="cl-head">
+              <text class="cl-ver">{{item.version}}</text>
+              <text class="cl-tag">{{item.title}}</text>
+            </view>
+            <view class="cl-list">
+              <view class="cl-row" wx:for="{{item.items}}" wx:for-item="it" wx:key="*this">· {{it}}</view>
+            </view>
+          </view>
+        </view>
+      </view>
     </view>
   </view>
 </view>

@@ -1,37 +1,65 @@
-<view class="pomo-settings-page">
-  <view class="nav-bar">
-    <view class="nav-back" bindtap="goBack">‹</view>
-    <view class="nav-title">番茄钟设置</view>
+<!--pages/pomodoro-settings/pomodoro-settings.wxml-->
+<!-- 番茄钟设置 · 玻璃拟态 + 莫兰迪 -->
+<view class="page-root" style="{{accentVars}}">
+  <view class="bg-layer" wx:if="{{bgUrl}}">
+    <image src="{{bgUrl}}" mode="aspectFill" />
   </view>
 
-  <scroll-view class="page-scroll" scroll-y>
-    <view class="form-group">
-      <view class="form-label">专注时长</view>
-      <view class="chips">
-        <view wx:for="{{focusOptions}}" wx:key="value"
-          class="chip {{selectedFocus === item.value ? 'active' : ''}}"
-          bindtap="selectFocus" data-value="{{item.value}}">{{item.label}}</view>
+  <view class="pomo-settings-page">
+    <view class="statusbar-spacer" style="height: {{statusBarHeight}}px;"></view>
+
+    <view class="nav-bar">
+      <view class="nav-back" bindtap="goBack">
+        <view class="icon-svg" data-icon="back"></view>
       </view>
+      <view class="nav-title">番茄钟设置</view>
     </view>
 
-    <view class="form-group">
-      <view class="form-label">休息时长</view>
-      <view class="chips">
-        <view wx:for="{{restOptions}}" wx:key="value"
-          class="chip {{selectedRest === item.value ? 'active' : ''}}"
-          bindtap="selectRest" data-value="{{item.value}}">{{item.label}}</view>
+    <scroll-view class="page-scroll" scroll-y>
+      <!-- 今日统计（对齐原型 vs-stats） -->
+      <view class="glass-card vs-stats">
+        <view class="vs-item">
+          <view class="vs-num">{{todayStats.count}}</view>
+          <view class="vs-lbl">今日完成</view>
+        </view>
+        <view class="vs-item">
+          <view class="vs-num">{{todayStats.minutes}}</view>
+          <view class="vs-lbl">总分钟</view>
+        </view>
+        <view class="vs-item">
+          <view class="vs-num">{{todayStats.streakDays}}</view>
+          <view class="vs-lbl">连续天数</view>
+        </view>
       </view>
-    </view>
 
-    <view class="form-group">
-      <view class="form-label">长休息（每 4 个）</view>
-      <view class="chips">
-        <view wx:for="{{longRestOptions}}" wx:key="value"
-          class="chip {{selectedLongRest === item.value ? 'active' : ''}}"
-          bindtap="selectLongRest" data-value="{{item.value}}">{{item.label}}</view>
+      <view class="glass-card form-group">
+        <view class="form-label">专注时长</view>
+        <view class="chips">
+          <view wx:for="{{focusOptions}}" wx:key="value"
+            class="chip {{selectedFocus === item.value ? 'active' : ''}}"
+            bindtap="selectFocus" data-value="{{item.value}}">{{item.label}}</view>
+        </view>
       </view>
-    </view>
 
-    <button class="save-btn" bindtap="saveSettings">保存设置</button>
-  </scroll-view>
+      <view class="glass-card form-group">
+        <view class="form-label">休息时长</view>
+        <view class="chips">
+          <view wx:for="{{restOptions}}" wx:key="value"
+            class="chip {{selectedRest === item.value ? 'active' : ''}}"
+            bindtap="selectRest" data-value="{{item.value}}">{{item.label}}</view>
+        </view>
+      </view>
+
+      <view class="glass-card form-group">
+        <view class="form-label">长休息（每 4 个）</view>
+        <view class="chips">
+          <view wx:for="{{longRestOptions}}" wx:key="value"
+            class="chip {{selectedLongRest === item.value ? 'active' : ''}}"
+            bindtap="selectLongRest" data-value="{{item.value}}">{{item.label}}</view>
+        </view>
+      </view>
+
+      <button class="btn-accent save-btn" bindtap="saveSettings">保存设置</button>
+    </scroll-view>
+  </view>
 </view>

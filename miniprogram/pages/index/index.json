@@ -1,7 +1,8 @@
 {
   "usingComponents": {
     "progress-ring": "/components/progress-ring/progress-ring",
-    "task-row": "/components/task-row/task-row"
+    "potato-pet": "/components/potato-pet/potato-pet"
   },
+  "navigationStyle": "custom",
   "enablePullDownRefresh": true
 }

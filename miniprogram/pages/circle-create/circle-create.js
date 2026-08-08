@@ -6,6 +6,10 @@ const { voiceBehavior } = require('../../utils/voice')
 Page({
   behaviors: [voiceBehavior],
   data: {
+    // 外观
+    statusBarHeight: 44,
+    accentVars: '',
+    bgUrl: '',
     name: '',
     categories: [
       { label: '📖 学习', value: 'study' },
@@ -44,7 +48,20 @@ Page({
   },
 
   onLoad: function () {
+    const { statusBarHeight } = wx.getSystemInfoSync()
+    this.setData({ statusBarHeight: statusBarHeight || 44 })
+    this.applyAppearance()
     this.initDateTime()
+  },
+
+  // 应用外观（主题色 + 背景）
+  applyAppearance: function () {
+    const app = getApp()
+    const a = (app.globalData && app.globalData.appearance) || theme.loadAppearance()
+    this.setData({
+      accentVars: theme.themeVars(a.theme),
+      bgUrl: theme.getBg(a.bg)
+    })
   },
 
   /**

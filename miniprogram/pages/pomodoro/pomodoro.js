@@ -1,12 +1,18 @@
 // pages/pomodoro/pomodoro.js
 const db = require('../../utils/db.js')
+const { loadAppearance, themeVars, getBg } = require('../../utils/theme.js')
 Page({
   data: {
+    // 外观
+    statusBarHeight: 44,
+    accentVars: '',
+    bgUrl: '',
     // 计时器状态
     isRunning: false,
     isResting: false,
+    petMode: 'idle',
     displayTime: '25:00',
-    statusText: '专注中',
+    statusText: '准备专注 · 第 1 个',
     currentCycle: 1,
 
     // 时间配置(分钟)
@@ -38,6 +44,9 @@ Page({
   },
 
   onLoad: function (options) {
+    const { statusBarHeight } = wx.getSystemInfoSync()
+    this.setData({ statusBarHeight: statusBarHeight || 44 })
+    this.applyAppearance()
     // 从本地存储加载设置
     this.loadSettings()
 
@@ -47,7 +56,18 @@ Page({
 
   onShow: function () {
     // 页面显示时刷新设置
+    this.applyAppearance()
     this.loadSettings()
+  },
+
+  // 应用外观（主题色 + 背景）
+  applyAppearance: function () {
+    const app = getApp()
+    const a = (app.globalData && app.globalData.appearance) || loadAppearance()
+    this.setData({
+      accentVars: themeVars(a.theme),
+      bgUrl: getBg(a.bg)
+    })
   },
 
   onUnload: function () {
@@ -117,11 +137,17 @@ Page({
         clearInterval(this.data.timerId)
         this.setData({
           timerId: null,
-          isRunning: false
+          isRunning: false,
+          petMode: 'idle'
         })
       }
     } else {
       // 开始
+      const isResting = this.data.isResting
+      this.setData({
+        petMode: isResting ? 'idle' : 'knit',
+        statusText: isResting ? '休息中' : `专注中 · 第 ${this.data.currentCycle} 个`
+      })
       const timerId = setInterval(() => {
         let { remainingTime } = this.data
 
@@ -167,12 +193,14 @@ Page({
         icon: 'success',
         duration: 2000
       })
+      this.setData({ petMode: 'happy' })
 
       // 保存记录
       this.savePomodoroRecord()
 
       // 跳转到休息页
       setTimeout(() => {
+        this.setData({ petMode: 'idle' })
         wx.navigateTo({
           url: `/pages/pomodoro-rest/pomodoro-rest?cycle=${currentCycle}`
         })
@@ -190,9 +218,9 @@ Page({
   },
 
   /**
-   * 保存番茄钟记录
+   * 保存番茄钟记录 + 发放毛线帽子奖励（+1，幂等）
    */
-  savePomodoroRecord: function () {
+  savePomodoroRecord: async function () {
     const { currentCycle, linkedTask } = this.data
 
     // 获取今日记录
@@ -209,11 +237,50 @@ Page({
       startTime: new Date().toISOString(),
       duration: this.data.focusDuration,
       task: linkedTask,
-      status: 'completed'
+      status: 'completed',
+      rewardGranted: false
     })
 
     // 保存到本地
     wx.setStorageSync('pomodoro_records', records)
+
+    // 完成一次专注 → 发放 1 顶毛线帽子（对齐原型 +1）
+    this.grantHatReward()
+  },
+
+  /**
+   * 发放毛线帽子奖励（云数据库 rewards 集合，grant_id 幂等去重）
+   */
+  async grantHatReward() {
+    try {
+      const today = this.getTodayDate()
+      const grantId = `pomo-${today}-${this.data.currentCycle}`
+      const exists = await db.query('reward_grants', { where: { grant_id: grantId }, limit: 1 })
+      if (exists && exists.length > 0) return
+
+      await db.add('reward_grants', {
+        grant_id: grantId,
+        type: 'hat',
+        amount: 1,
+        source: 'pomodoro',
+        created_at: db.db.serverDate()
+      })
+
+      const list = await db.query('rewards', { where: {}, limit: 1 })
+      if (list && list.length > 0) {
+        await db.update('rewards', list[0]._id, {
+          'totals.hat': db.command.inc(1)
+        })
+      } else {
+        await db.add('rewards', {
+          totals: { hat: 1, bear: 0, point: 0, custom: 0 }
+        })
+      }
+
+      wx.showToast({ title: '获得 1 顶毛线帽子 🧶', icon: 'none' })
+    } catch (err) {
+      console.error('[grantHatReward] error:', err)
+    }
   },
 
   /**
@@ -221,13 +288,14 @@ Page({
    */
   startNewPomodoro: function () {
     const { currentCycle, cyclesBeforeLongRest, focusDuration } = this.data
+    const nextCycle = currentCycle + 1
 
     this.setData({
       isResting: false,
-      currentCycle: currentCycle + 1,
+      currentCycle: nextCycle,
       remainingTime: focusDuration * 60,
       displayTime: this.formatTime(focusDuration * 60),
-      statusText: '专注中',
+      statusText: `准备专注 · 第 ${nextCycle} 个`,
       progressAngle: 0
     })
   },
@@ -251,8 +319,14 @@ Page({
       clearInterval(this.data.timerId)
     }
 
-    // 返回上一页
-    wx.navigateBack()
+    // 土豆（猫）难过一下，再返回上一页
+    this.setData({
+      showEndModal: false,
+      petMode: 'sad'
+    })
+    setTimeout(() => {
+      wx.navigateBack()
+    }, 900)
   },
 
   /**

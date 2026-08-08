@@ -1,13 +1,25 @@
 <!--pages/plans/plans.wxml-->
-<view class="container">
-  <!-- 导航栏 -->
-  <view class="nav-bar">
-    <view class="nav-title">我的计划</view>
+<!-- 计划列表 · 玻璃拟态 + 莫兰迪 -->
+<view class="page-root" style="{{accentVars}}">
+  <view class="bg-layer" wx:if="{{bgUrl}}">
+    <image src="{{bgUrl}}" mode="aspectFill" />
   </view>
 
-  <view class="page-scroll">
+  <view class="container page-with-tabbar">
+    <view class="statusbar-spacer" style="height: {{statusBarHeight}}px;"></view>
+
+    <!-- 导航栏 -->
+    <view class="nav-bar">
+      <view class="nav-title">我的计划</view>
+      <view class="nav-right">
+        <view class="icon-btn" bindtap="goToCreate">
+          <view class="icon-svg" data-icon="plus"></view>
+        </view>
+      </view>
+    </view>
+
     <!-- 分类筛选 -->
-    <view class="chips">
+    <view class="chips" style="margin-bottom: 16rpx;">
       <view
         wx:for="{{categories}}"
         wx:key="value"
@@ -17,32 +29,85 @@
       >{{item.label}}</view>
     </view>
 
+    <!-- 状态筛选 -->
+    <view class="chips" style="margin-bottom: 20rpx;">
+      <view
+        wx:for="{{statusFilters}}"
+        wx:key="value"
+        class="chip {{activeStatus === item.value ? 'active' : ''}}"
+        bindtap="changeStatus"
+        data-value="{{item.value}}"
+      >{{item.label}}</view>
+    </view>
+
     <!-- 加载状态 -->
     <view wx:if="{{loading}}" class="loading-text">加载中...</view>
 
     <!-- 空状态 -->
-    <view wx:elif="{{!hasPlans}}" class="empty-text">还没有计划，点击右下角 + 新建计划</view>
+    <view wx:elif="{{!hasPlans}}" class="glass-card empty-text">该筛选下暂无计划，点右上角 + 新建</view>
 
-    <!-- 计划列表 -->
+    <!-- 计划列表（封面卡） -->
     <view wx:else class="plan-list">
       <view
         wx:for="{{filteredPlans}}"
         wx:key="_id"
-        class="plan-item"
-        style="border-left:8rpx solid {{item.color || '#6C63FF'}}"
+        class="glass-card plan-card {{item.statusInfo.level}}"
         bindtap="goToDetail"
         data-id="{{item._id}}"
       >
-        <view class="pi-icon-wrap" style="background:{{item.bg || '#EFEDFF'}}">{{item.icon || '📖'}}</view>
-        <view class="pi-body">
-          <view class="pi-name">{{item.name}}</view>
-          <view class="pi-tasks">{{item.taskCount || 0}} 个任务</view>
+        <!-- 封面 -->
+        <view class="plan-cover">
+          <image
+            wx:if="{{!item.coverFailed}}"
+            src="{{item.coverUrl}}"
+            mode="aspectFill"
+            class="pc-img"
+            data-index="{{index}}"
+            binderror="onCoverError"
+          />
+          <view wx:else class="pc-fallback" style="background: linear-gradient(135deg, {{item.theme.light}}, {{item.theme.main}});">
+            <text class="pc-fallback-icon">{{item.icon}}</text>
+          </view>
+          <view class="cover-tag">
+            <text>{{item.icon}}</text>
+            <text>{{item.categoryName}}</text>
+          </view>
+          <view wx:if="{{item.isLongTerm}}" class="cover-badge">长期计划</view>
         </view>
-        <view class="pi-progress">{{item.doneCount || 0}}/{{item.totalCount || 0}}</view>
+
+        <!-- 计划主体 -->
+        <view class="plan-row">
+          <view class="color-bar" style="background:{{item.statusInfo.colorBar}}"></view>
+          <view class="plan-icon" style="color:{{item.theme.main}};background:{{item.theme.light}}">
+            <text>{{item.icon}}</text>
+          </view>
+          <view class="plan-body">
+            <view class="plan-name">
+              <text>{{item.name}}</text>
+            </view>
+            <view class="plan-tasks">{{item.taskCount || 0}} 个任务 · 连续 {{item.stats.streak || 0}} 天</view>
+            <view class="plan-bar">
+              <view style="width: {{item.stats.completionRate || 0}}%; background:{{item.theme.main}};"></view>
+            </view>
+          </view>
+          <view class="plan-right">
+            <view
+              wx:if="{{item.statusInfo.badge}}"
+              class="plan-state {{item.statusInfo.pulse ? 'pulse' : ''}}"
+              style="background:{{item.statusInfo.badgeBg}};color:{{item.statusInfo.badgeColor}}"
+            >
+              <text>{{item.statusInfo.icon}}</text>
+              <text>{{item.statusInfo.badge}}</text>
+            </view>
+            <view class="plan-cnt">
+              <text>{{item.stats.completionRate || 0}}%</text>
+            </view>
+          </view>
+        </view>
       </view>
     </view>
 
     <!-- 底部提示 -->
-    <view class="bottom-tip">点击右下角 + 新建计划</view>
+    <view class="bottom-tip">点击卡片查看详情 · 点右上角 + 新建计划</view>
   </view>
 </view>

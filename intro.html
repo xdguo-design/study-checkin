@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>同途打卡 · 和小伙伴一起坚持的学习打卡小程序</title>
+<style>
+/* ============================================================
+   同途打卡 · 功能介绍页（公众号长图风格）
+   沿用原型视觉语言：玻璃拟态 + 莫兰迪主题色 + 浅蓝渐变画布
+   移动端优先竖版长排版，桌面打开居中限宽。
+   ============================================================ */
+:root {
+  --accent: #8CA48F;                 /* 莫兰迪鼠尾草绿 */
+  --accent-deep: #6E8A73;
+  --ink: #1a1f1c;
+  --ink-2: #5a6258;
+  --ink-3: #8a948f;
+  --glass: rgba(255, 255, 255, .55);
+  --glass-soft: rgba(255, 255, 255, .38);
+  --line: rgba(26, 31, 28, .08);
+  --canvas-1: #D6E4F0;
+  --canvas-2: #EFF5FB;
+  --canvas-3: #E7EFE6;
+  --coral: #C97561;                  /* 莫兰迪珊瑚 */
+  --lilac: #A9A7C7;                  /* 莫兰迪丁香 */
+  --sand: #C9B186;                   /* 莫兰迪沙 */
+  --radius: 18px;
+  --font: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --serif: "Georgia", "Songti SC", "STSong", serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body { -webkit-font-smoothing: antialiased; }
+
+body {
+  font-family: var(--font);
+  color: var(--ink);
+  background:
+    radial-gradient(120% 60% at 0% 0%, var(--canvas-1) 0%, transparent 55%),
+    radial-gradient(120% 60% at 100% 30%, var(--canvas-3) 0%, transparent 55%),
+    linear-gradient(180deg, var(--canvas-2), #f3f6f4);
+  min-height: 100vh;
+  line-height: 1.7;
+}
+
+/* ---------- 长图容器 ---------- */
+.wrap {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 0 40px;
+  background: linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,.2));
+}
+
+/* ---------- 顶部 Hero ---------- */
+.hero {
+  position: relative;
+  padding: 56px 28px 44px;
+  overflow: hidden;
+}
+.hero::before {
+  content: "";
+  position: absolute; inset: -40% 30% auto -10%;
+  height: 320px;
+  background: radial-gradient(closest-side, rgba(140,164,143,.35), transparent 70%);
+  filter: blur(10px);
+  pointer-events: none;
+}
+.hero::after {
+  content: "";
+  position: absolute; inset: -20% -20% auto 50%;
+  height: 280px;
+  background: radial-gradient(closest-side, rgba(169,167,199,.32), transparent 70%);
+  filter: blur(10px);
+  pointer-events: none;
+}
+.brand-tag {
+  position: relative;
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 12px; letter-spacing: 1px; color: var(--accent-deep);
+  background: var(--glass);
+  padding: 6px 14px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.6);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.brand-tag .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.hero h1 {
+  position: relative;
+  font-family: var(--serif);
+  font-size: 44px; line-height: 1.15; font-weight: 700;
+  margin: 22px 0 6px; letter-spacing: -0.5px;
+  color: var(--ink);
+}
+.hero h1 .accent { color: var(--accent-deep); }
+.hero .slogan {
+  position: relative;
+  font-size: 17px; color: var(--ink-2); margin-top: 14px;
+  max-width: 340px;
+}
+.hero .meta {
+  position: relative;
+  margin-top: 26px;
+  display: flex; flex-wrap: wrap; gap: 10px;
+}
+.chip {
+  font-size: 12.5px; color: var(--ink-2);
+  background: var(--glass-soft);
+  padding: 7px 13px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.5);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+
+/* ---------- 通用区块 ---------- */
+.section { padding: 0 24px; margin-top: 8px; }
+.section-eyebrow {
+  font-size: 12px; letter-spacing: 2px; color: var(--accent-deep);
+  text-transform: uppercase; margin-bottom: 6px; font-weight: 600;
+}
+.section-title {
+  font-family: var(--serif);
+  font-size: 26px; font-weight: 700; line-height: 1.3;
+  color: var(--ink); margin-bottom: 10px;
+}
+.section-desc {
+  font-size: 15px; color: var(--ink-2); margin-bottom: 18px;
+}
+
+/* ---------- 功能卡片（图文） ---------- */
+.feat {
+  position: relative;
+  background: var(--glass);
+  border: 1px solid rgba(255,255,255,.6);
+  border-radius: 24px;
+  padding: 22px 20px 24px;
+  margin: 18px 16px;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 8px 30px rgba(90,110,100,.10);
+}
+.feat-head {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 14px;
+}
+.feat-num {
+  flex: none;
+  width: 34px; height: 34px; border-radius: 10px;
+  display: grid; place-items: center;
+  font-family: var(--serif); font-size: 16px; font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+  box-shadow: 0 4px 12px rgba(140,164,143,.4);
+}
+.feat-name { font-size: 18px; font-weight: 700; color: var(--ink); }
+.feat-sub { font-size: 12px; color: var(--ink-3); margin-top: 1px; }
+.feat-body {
+  font-size: 14.5px; color: var(--ink-2); line-height: 1.75;
+}
+.feat-body strong { color: var(--ink); font-weight: 600; }
+
+/* 原型截图 —— 用手机框包裹，呼应原型本体 */
+.shot {
+  margin: 16px -4px 4px;
+  border-radius: 22px;
+  padding: 8px;
+  background: #16181d;
+  box-shadow: 0 16px 40px rgba(20,30,25,.28);
+}
+.shot img {
+  display: block; width: 100%; height: auto;
+  border-radius: 16px;
+}
+
+/* 要点标签条 */
+.points {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px;
+}
+.point {
+  font-size: 12px; color: var(--accent-deep);
+  background: rgba(140,164,143,.14);
+  padding: 5px 11px; border-radius: 8px;
+}
+
+/* ---------- 分组分隔 ---------- */
+.group-title {
+  display: flex; align-items: center; gap: 12px;
+  margin: 36px 28px 6px;
+}
+.group-title .bar { flex: 1; height: 1px; background: var(--line); }
+.group-title span {
+  font-size: 12px; letter-spacing: 3px; color: var(--ink-3);
+  font-weight: 600;
+}
+
+/* ---------- 亮点统计条 ---------- */
+.stats {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 10px; margin: 20px 20px 0;
+}
+.stat {
+  text-align: center;
+  background: var(--glass);
+  border: 1px solid rgba(255,255,255,.55);
+  border-radius: 16px;
+  padding: 16px 8px;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.stat .v { font-family: var(--serif); font-size: 24px; font-weight: 700; color: var(--accent-deep); }
+.stat .l { font-size: 11.5px; color: var(--ink-3); margin-top: 3px; }
+
+/* ---------- 关注引导 ---------- */
+.cta {
+  margin: 40px 20px 8px;
+  padding: 34px 26px;
+  border-radius: 26px;
+  text-align: center;
+  background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+  color: #fff;
+  box-shadow: 0 16px 40px rgba(140,164,143,.4);
+  position: relative; overflow: hidden;
+}
+.cta::before {
+  content: ""; position: absolute; inset: 40% -30% auto -30%; height: 200px;
+  background: radial-gradient(closest-side, rgba(255,255,255,.25), transparent 70%);
+}
+.cta h2 { position: relative; font-family: var(--serif); font-size: 24px; margin-bottom: 8px; }
+.cta p { position: relative; font-size: 14px; opacity: .92; margin-bottom: 20px; }
+.cta-btn {
+  position: relative;
+  display: inline-block;
+  font-size: 15px; font-weight: 600; color: var(--accent-deep);
+  background: #fff; padding: 12px 30px; border-radius: 999px;
+  text-decoration: none;
+  box-shadow: 0 6px 18px rgba(0,0,0,.12);
+}
+
+/* ---------- 页脚 ---------- */
+.foot {
+  text-align: center; padding: 30px 28px 10px;
+  font-size: 12px; color: var(--ink-3); line-height: 1.9;
+}
+.foot .logo { font-family: var(--serif); font-size: 15px; color: var(--ink-2); margin-bottom: 6px; }
+
+/* ---------- 桌面适配 ---------- */
+@media (min-width: 560px) {
+  body { padding: 30px 0; }
+  .wrap {
+    border-radius: 32px;
+    box-shadow: 0 30px 80px rgba(40,60,50,.18);
+    overflow: hidden;
+  }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ========== Hero ========== -->
+  <header class="hero">
+    <div class="brand-tag"><span class="dot"></span>同途打卡 · 小程序</div>
+    <h1>和小伙伴一起<br><span class="accent">坚持</span>每一件小事</h1>
+    <p class="slogan">一款把学习计划、打卡、番茄钟、同桌互督和圈子自习室装进玻璃拟态小程序里的陪伴式成长工具。</p>
+    <div class="meta">
+      <span class="chip">🥔 土豆小屋养成</span>
+      <span class="chip">🍅 番茄钟专注</span>
+      <span class="chip">🤝 同桌互督</span>
+      <span class="chip">🏠 圈子自习室</span>
+      <span class="chip">🎨 7 款莫兰迪主题</span>
+    </div>
+  </header>
+
+  <!-- ========== 数据条 ========== -->
+  <div class="stats">
+    <div class="stat"><div class="v">13</div><div class="l">个功能页面</div></div>
+    <div class="stat"><div class="v">5</div><div class="l">大核心模块</div></div>
+    <div class="stat"><div class="v">7</div><div class="l">款主题配色</div></div>
+  </div>
+
+  <!-- ========== 产品定位 ========== -->
+  <section class="section" style="margin-top:34px;">
+    <div class="section-eyebrow">WHY · 为什么做</div>
+    <h2 class="section-title">坚持很难，但一个人坚持更难</h2>
+    <p class="section-desc">
+      背单词、跑步、读书、早睡……我们都知道该做，却总在第三天放弃。
+      同途打卡不只是一个待办清单——它把「被看见」和「被陪伴」做成了产品的底色：
+      你打卡，同桌给你点赞；你专注，圈子里的伙伴和你一起亮着灯。
+    </p>
+  </section>
+
+  <!-- ========== 分组一：每日核心 ========== -->
+  <div class="group-title"><span>每日核心</span><div class="bar"></div></div>
+
+  <article class="feat">
+    <div class="feat-head">
+      <div class="feat-num">1</div>
+      <div><div class="feat-name">今日首页</div><div class="feat-sub">Today · 一屏看清今天</div></div>
+    </div>
+    <div class="feat-body">
+      打开就是今天：<strong>天气与日期</strong>、<strong>任务进度 3/8</strong>、连续打卡天数、进行中 / 完成率 / 番茄钟三项速览。
+      下方是今日计划卡片、我的奖励（红花 / 小熊 / 积分），以及通往同桌、番茄钟的快捷入口。还有一个悬浮的 <strong>🥔 土豆</strong>，点它进小屋。
+      <div class="points"><span class="point">天气打卡</span><span class="point">任务概览</span><span class="point">奖励速览</span><span class="point">连续天数</span></div>
+    </div>
+    <div class="shot"><img src="shots/01-home.png" alt="今日首页"></div>
+  </article>
+
+  <article class="feat">
+    <div class="feat-head">
+      <div class="feat-num">2</div>
+      <div><div class="feat-name">我的计划</div><div class="feat-sub">Plans · 学习 / 运动 / 阅读 / 习惯</div></div>
+    </div>
+    <div class="feat-body">
+      把模糊的「我要变好」拆成一条条具体计划：<strong>考研英语、健身 30 天、每日读书、早睡打卡、实习日报</strong>……
+      每条计划自带任务清单、进度、到期提醒与智能状态色（未打卡 / 快到期 / 已过期 / 已完成）。
+      <div class="points"><span class="point">分类管理</span><span class="point">到期预警</span><span class="point">一键打卡</span></div>
+    </div>
+    <div class="shot"><img src="shots/02-plans.png" alt="我的计划"></div>
+  </article>
+
+  <article class="feat">
+    <div class="feat-head">
+      <div class="feat-num">3</div>
+      <div><div class="feat-name">计划详情与打卡</div><div class="feat-sub">Detail · 单计划的进度与奖励</div></div>
+    </div>
+    <div class="feat-body">
+      点开任意计划，看到完整任务、打卡日历、连续记录与<strong>任务奖励</strong>设置——
+      完成任务可获得红花 / 小熊 / 积分，让坚持有即时回馈。右上角一键打卡，今天就算赢。
+    </div>
+    <div class="shot"><img src="shots/05-detail.png" alt="计划详情"></div>
+  </article>
+
+  <!-- ========== 分组二：专注与陪伴 ========== -->
+  <div class="group-title"><span>专注 · 陪伴</span><div class="bar"></div></div>
+
+  <article class="feat">
+    <div class="feat-head">
+      <div class="feat-num">4</div>
+      <div><div class="feat-name">番茄钟专注</div><div class="feat-sub">Pomodoro · 25 + 5 专注模式</div></div>
+    </div>
+    <div class="feat-body">
+      经典 <strong>25 分钟专注 + 5 分钟休息</strong>，可自定义时长。开始后进入沉浸倒计时，
+      中断会记录原因（「来了个电话」），结束后自动统计今日个数与专注时长。
+      <div class="points"><span class="point">自定义时长</span><span class="point">中断记录</span><span class="point">今日统计</span></div>
+    </div>
+    <div class="shot"><img src="shots/06-pomo.png" alt="番茄钟专注"></div>
+  </article>
+
+  <article class="feat">
+    <div class="feat-head">
+      <div class="feat-num">5</div>
+      <div><div class="feat-name">同桌互督</div><div class="feat-sub">Deskmate · 一个人会懈怠，两个人不会</div></div>
+    </div>
+    <div class="feat-body">
+      配一位<strong>同桌</strong>，互相看见对方的打卡与专注状态。近 7 天对比、互相点赞、同桌连续天数——
+      把「别人还在学」变成最朴素的动力。
+      <div class="points"><span class="point">状态共享</span><span class="point">互相点赞</span><span class="point">7 天对比</span></div>
+    </div>
+    <div class="shot"><img src="shots/09-deskmate.png" alt="同桌互督"></div>
+  </article>
+
+  <article class="feat">
+    <div class="feat-head">
+      <div class="feat-num">6</div>
+      <div><div class="feat-name">圈子自习室</div><div class="feat-sub">Room · 到点开灯，一起亮着</div></div>
+    </div>
+    <div class="feat-body">
+      在圈子广场约一群人，<strong>到点自动开始</strong>。自习室里有共享看板看大家都在干什么、
+      限时聊天、距离结束倒计时，结束自动归档生成总结。
+      <div class="points"><span class="point">附近优先</span><span class="point">共享看板</span><span class="point">限时聊天</span></div>
+    </div>
+    <div class="shot"><img src="shots/12-room.png" alt="圈子自习室"></div>
+  </article>
+
+  <article class="feat">
+    <div class="feat-head">
+      <div class="feat-num">7</div>
+      <div><div class="feat-name">圈子总结</div><div class="feat-sub">Summary · 高光时刻与归档</div></div>
+    </div>
+    <div class="feat-body">
+      圈子结束后，自动汇总<strong>学习时长、高光时刻与聊天归档</strong>。
+      让每一次共同坚持都留下可回看的痕迹。
+    </div>
+    <div class="shot"><img src="shots/13-summary.png" alt="圈子总结"></div>
+  </article>
+
+  <!-- ========== 分组三：成长与趣味 ========== -->
+  <div class="group-title"><span>成长 · 趣味</span><div class="bar"></div></div>
+
+  <article class="feat">
+    <div class="feat-head">
+      <div class="feat-num">8</div>
+      <div><div class="feat-name">土豆小屋</div><div class="feat-sub">Potato Hut · 用坚持装修一个家</div></div>
+    </div>
+    <div class="feat-body">
+      最受欢迎的彩蛋：专注和打卡赚来的<strong>袜子</strong>（货币），可以给土豆买家具、装修小屋。
+      把枯燥的坚持，变成一个慢慢长出来的小世界。
+      <div class="points"><span class="point">家具商店</span><span class="point">完成度</span><span class="point">养成收集</span></div>
+    </div>
+    <div class="shot"><img src="shots/11-hut.png" alt="土豆小屋"></div>
+  </article>
+
+  <article class="feat">
+    <div class="feat-head">
+      <div class="feat-num">9</div>
+      <div><div class="feat-name">成长数据</div><div class="feat-sub">Growth · 看见自己的轨迹</div></div>
+    </div>
+    <div class="feat-body">
+      <strong>全年打卡热力图</strong>、能力雷达、技能图谱、训练计划，再加一份 AI 报告。
+      坚持这件事，需要被数据温柔地确认。
+      <div class="points"><span class="point">打卡热力图</span><span class="point">能力雷达</span><span class="point">AI 报告</span></div>
+    </div>
+    <div class="shot"><img src="shots/10-growth.png" alt="成长数据"></div>
+  </article>
+
+  <article class="feat">
+    <div class="feat-head">
+      <div class="feat-num">10</div>
+      <div><div class="feat-name">番茄钟统计 · 个人中心</div><div class="feat-sub">趋势 / 设置 / 主题色</div></div>
+    </div>
+    <div class="feat-body">
+      番茄钟有独立的设置与近 7 天统计；个人中心里能切换<strong>7 款莫兰迪主题色</strong>、
+      换背景、设置每日提醒与补卡、数据导出（CSV / JSON）。
+    </div>
+    <div class="points" style="margin-top:6px;">
+      <span class="point">番茄钟统计</span><span class="point">番茄钟设置</span><span class="point">个人中心</span><span class="point">圈子广场</span>
+    </div>
+    <div class="shot"><img src="shots/08-pomo-stats.png" alt="番茄钟统计"></div>
+    <div class="shot"><img src="shots/04-profile.png" alt="个人中心"></div>
+  </article>
+
+  <!-- ========== 视觉风格 ========== -->
+  <div class="group-title"><span>视觉语言</span><div class="bar"></div></div>
+
+  <section class="section">
+    <h2 class="section-title">玻璃拟态 × 莫兰迪</h2>
+    <p class="section-desc">
+      整个产品建立在半透明玻璃卡片（backdrop-filter 毛玻璃）+ 浅蓝 / 浅绿渐变画布之上，
+      配色取自莫兰迪色系——鼠尾草绿、丁香灰、沙土黄、珊瑚红。低饱和、柔而不弱，
+      长时间盯看也不累，是「陪伴型」工具该有的温度。
+    </p>
+  </section>
+
+  <div style="display:flex; gap:10px; margin:0 24px 8px; flex-wrap:wrap;">
+    <div style="flex:1; min-width:90px; border-radius:14px; padding:18px 12px; color:#fff; background:#8CA48F;"><div style="font-size:11px;opacity:.85;">鼠尾草绿</div><div style="font-family:var(--serif);font-size:14px;margin-top:4px;">#8CA48F</div></div>
+    <div style="flex:1; min-width:90px; border-radius:14px; padding:18px 12px; color:#fff; background:#A9A7C7;"><div style="font-size:11px;opacity:.85;">丁香灰</div><div style="font-family:var(--serif);font-size:14px;margin-top:4px;">#A9A7C7</div></div>
+    <div style="flex:1; min-width:90px; border-radius:14px; padding:18px 12px; color:#fff; background:#C9B186;"><div style="font-size:11px;opacity:.85;">沙土黄</div><div style="font-family:var(--serif);font-size:14px;margin-top:4px;">#C9B186</div></div>
+    <div style="flex:1; min-width:90px; border-radius:14px; padding:18px 12px; color:#fff; background:#C97561;"><div style="font-size:11px;opacity:.85;">珊瑚红</div><div style="font-family:var(--serif);font-size:14px;margin-top:4px;">#C97561</div></div>
+  </div>
+
+  <!-- ========== 关注引导 ========== -->
+  <div class="cta" id="follow">
+    <h2>一起来，同途不孤单</h2>
+    <p>关注公众号，第一时间体验「同途打卡」小程序</p>
+    <!-- 发布前替换：把公众号二维码图片放到同目录 qrcode.jpg，即可显示。 -->
+    <div style="position:relative; display:inline-block; margin-top:4px;">
+      <img src="qrcode.jpg" alt="公众号二维码" style="width:150px; height:150px; border-radius:16px; background:#fff; object-fit:cover; display:block;" onerror="this.style.display='none';document.getElementById('qrAlt').style.display='block';">
+      <div id="qrAlt" style="display:none; width:150px; height:150px; border-radius:16px; background:#fff; color:var(--accent-deep); font-size:13px; line-height:150px;">
+        ← 在此放置公众号二维码
+      </div>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <div class="logo">同途打卡</div>
+    <div>和小伙伴一起坚持，互相点赞</div>
+    <div style="margin-top:8px; opacity:.7;">玻璃拟态原型 · 莫兰迪主题 · 全功能可交互</div>
+  </footer>
+
+</div>
+</body>
+</html>

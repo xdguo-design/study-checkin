@@ -30,6 +30,15 @@ exports.main = async (event, context) => {
   }
 
   try {
+    // 0. 封禁检查：被多次举报的用户临时禁言，禁止加入圈子
+    const bannedCheck = await checkBanned(openid)
+    if (bannedCheck.banned) {
+      return {
+        success: false,
+        errMsg: bannedCheck.errMsg
+      }
+    }
+
     // 1. 查询圈子信息
     const circleRes = await db.collection('circles').doc(circle_id).get()
     const circle = circleRes.data
@@ -122,5 +131,40 @@ exports.main = async (event, context) => {
       errMsg: err.message || '加入失败',
       error: err
     }
+  }
+}
+
+/**
+ * 封禁检查
+ * 用户被举报达阈值后 user_profiles.banned 会写入 banned_at（封禁到期时间）。
+ * 到期时间未过则拒绝加入；已过期则视为解封。
+ *
+ * @param {string} openid 用户 openid
+ * @returns {Promise<{banned: boolean, errMsg?: string}>}
+ */
+async function checkBanned(openid) {
+  try {
+    const profileRes = await db.collection('user_profiles')
+      .where({ _openid: openid })
+      .get()
+
+    const profile = profileRes.data[0]
+    if (!profile || !profile.banned || !profile.banned.banned_at) {
+      return { banned: false }
+    }
+
+    const banUntil = new Date(profile.banned.banned_at).getTime()
+    if (Date.now() < banUntil) {
+      const remainHours = Math.ceil((banUntil - Date.now()) / (60 * 60 * 1000))
+      return {
+        banned: true,
+        errMsg: `你因多次违规已被禁言，约 ${remainHours} 小时后解除`
+      }
+    }
+    return { banned: false }
+  } catch (err) {
+    // 查询失败时放行，记日志便于排查
+    console.error('[circle-join] checkBanned error:', err)
+    return { banned: false }
   }
 }

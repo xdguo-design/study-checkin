@@ -1,6 +1,17 @@
 // pages/profile/profile.js
 const db = require('../../utils/db.js')
 const { voiceBehavior } = require('../../utils/voice')
+const {
+  loadAppearance,
+  saveAppearance,
+  themeVars,
+  getBg,
+  getMorandiTheme,
+  MORANDI_THEMES,
+  BGS,
+  AVATARS,
+  avatarDataUri
+} = require('../../utils/theme.js')
 
 Page({
   behaviors: [voiceBehavior],
@@ -8,6 +19,63 @@ Page({
    * 页面的初始数据
    */
   data: {
+    // 外观（玻璃拟态 + 莫兰迪）
+    statusBarHeight: 44,
+    accentVars: '',
+    bgUrl: '',
+    themes: MORANDI_THEMES,
+    bgs: BGS,
+    avatars: AVATARS.map(a => ({ id: a.id, name: a.name, uri: avatarDataUri(a.id) })),
+    selectedTheme: 'sage',
+    selectedBg: 'img1',
+    selectedAvatar: 'fox',
+    avatarUri: '',
+    avatarSheetOpen: false,
+    // 关于我们
+    aboutOpen: false,
+    mpName: '',        // 公众号名称（待配置）
+    mpId: '',          // 公众号微信号（待配置）
+    appVersion: 'v1.3', // 当前版本
+    // 版本更新日志（最新在前）
+    changelog: [
+      {
+        version: 'v1.3',
+        title: '积分与奖励体系',
+        items: [
+          '新增毛线帽子 / 小熊 / 积分奖励，全站统一发放',
+          '连续打卡每满 7 天可获得小熊纪念',
+          '积分可兑换补卡券、头像框等装饰（即将上线）'
+        ]
+      },
+      {
+        version: 'v1.2',
+        title: '成就系统',
+        items: [
+          '连续打卡 7 天解锁头像替换',
+          '连续打卡 14 天解锁自定义头像',
+          '连续打卡 30 天解锁成长雷达图'
+        ]
+      },
+      {
+        version: 'v1.1',
+        title: '学习圈子',
+        items: [
+          '新增线上学习圈子，限时小房间一起学',
+          '支持圈子内打卡互动与统计'
+        ]
+      },
+      {
+        version: 'v1.0',
+        title: '首个版本',
+        items: [
+          '创建学习计划，每日打卡',
+          '1v1 同桌互相督促',
+          '番茄钟专注计时',
+          '成长数据与年度热力图'
+        ]
+      }
+    ],
+
     // 用户信息
     userInfo: {
       avatar: '',
@@ -72,7 +140,7 @@ Page({
     nicknameInput: '',
 
     // 奖励汇总
-    rewardTotals: { flower: 0, bear: 0, point: 0, custom: 0 },
+    rewardTotals: { hat: 0, bear: 0, point: 0, custom: 0 },
     voiceRecording: false,
     voiceProcessing: false,
     themeMode: 'light',
@@ -83,6 +151,9 @@ Page({
    * 生命周期函数--监听页面加载
    */
   onLoad: function (options) {
+    const { statusBarHeight } = wx.getSystemInfoSync()
+    this.setData({ statusBarHeight: statusBarHeight || 44 })
+    this.applyAppearance()
     this.loadUserData()
   },
 
@@ -90,7 +161,61 @@ Page({
    * 生命周期函数--监听页面显示
    */
   onShow: function () {
+    this.applyAppearance()
     this.loadUserData()
+  },
+
+  /**
+   * 应用外观：主题色（内联 CSS 变量）+ 背景 + 头像
+   */
+  applyAppearance: function () {
+    const app = getApp()
+    const a = (app.globalData && app.globalData.appearance) || loadAppearance()
+    this.setData({
+      accentVars: themeVars(a.theme),
+      bgUrl: getBg(a.bg),
+      selectedTheme: a.theme,
+      selectedBg: a.bg,
+      selectedAvatar: a.avatar,
+      avatarUri: avatarDataUri(a.avatar)
+    })
+  },
+
+  /* ---------- 主题色 / 背景 / 头像（原型"我的"页外观定制） ---------- */
+  onThemeSelect: function (e) {
+    const id = e.currentTarget.dataset.id
+    saveAppearance({ theme: id })
+    const app = getApp()
+    if (app.globalData) app.globalData.appearance = loadAppearance()
+    this.applyAppearance()
+    wx.showToast({ title: '已切换主题色', icon: 'none' })
+  },
+
+  onBgSelect: function (e) {
+    const id = e.currentTarget.dataset.id
+    saveAppearance({ bg: id })
+    const app = getApp()
+    if (app.globalData) app.globalData.appearance = loadAppearance()
+    this.applyAppearance()
+    wx.showToast({ title: '已切换背景', icon: 'none' })
+  },
+
+  openAvatarSheet: function () {
+    this.setData({ avatarSheetOpen: true })
+  },
+
+  closeAvatarSheet: function () {
+    this.setData({ avatarSheetOpen: false })
+  },
+
+  onPickAvatar: async function (e) {
+    const id = e.currentTarget.dataset.id
+    saveAppearance({ avatar: id })
+    const app = getApp()
+    if (app.globalData) app.globalData.appearance = loadAppearance()
+    this.applyAppearance()
+    this.setData({ avatarSheetOpen: false })
+    wx.showToast({ title: '已更换头像', icon: 'none' })
   },
 
   /**
@@ -190,7 +315,8 @@ Page({
             avgCompletion: this.data.stats.avgCompletion,
             totalDays: statData.total_days || 0,
             currentStreak: statData.current_streak || 0,
-            longestStreak: statData.longest_streak || 0
+            longestStreak: statData.longest_streak || 0,
+            level: Math.min(12, Math.floor((statData.total_days || 0) / 7) + 1)
           },
           achievements: achievements,
           heatMapData: heatMapData,
@@ -306,7 +432,7 @@ Page({
         return Object.assign({}, this.data.rewardTotals, res[0].totals || {})
       }
     } catch (err) {
-      console.error('[loadRewards] error:', err)
+      if (!db.isCollectionNotExist(err)) console.error('[loadRewards] error:', err)
     }
     return this.data.rewardTotals
   },
@@ -444,27 +570,6 @@ Page({
   },
 
   /**
-   * 主题切换
-   */
-  toggleTheme() {
-    const next = this.data.themeMode === 'light' ? 'dark' : 'light'
-    this.setData({ themeMode: next })
-    // 设置到全局，其他页面通过 getApp() 读取
-    const app = getApp()
-    app.globalData.themeMode = next
-    // 修改 page 的 data-theme 属性（需在 app.wxss 配合）
-    wx.setStorageSync('themeMode', next)
-  },
-
-  setThemeLight() {
-    if (this.data.themeMode !== 'light') this.toggleTheme()
-  },
-
-  setThemeDark() {
-    if (this.data.themeMode !== 'dark') this.toggleTheme()
-  },
-
-  /**
    * 跳转成长数据
    */
   goToGrowthData() {
@@ -571,7 +676,7 @@ Page({
       // 使用时间选择器
       const res = await new Promise((resolve, reject) => {
         wx.showActionSheet({
-          itemList: ['21:00', '21:30', '22:00', '关闭提醒'],
+          itemList: ['21:00', '20:00', '22:00', '关闭提醒'],
           success: (res) => {
             resolve(res.tapIndex)
           },
@@ -587,7 +692,7 @@ Page({
           newTime = '21:00'
           break
         case 1:
-          newTime = '21:30'
+          newTime = '20:00'
           break
         case 2:
           newTime = '22:00'
@@ -620,7 +725,7 @@ Page({
 
       const res = await new Promise((resolve, reject) => {
         wx.showActionSheet({
-          itemList: ['1 次', '2 次', '3 次', '5 次', '无限制'],
+          itemList: ['3 次', '2 次', '4 次', '5 次'],
           success: (res) => {
             resolve(res.tapIndex)
           },
@@ -633,19 +738,16 @@ Page({
       let newLimit = 3
       switch (res) {
         case 0:
-          newLimit = 1
+          newLimit = 3
           break
         case 1:
           newLimit = 2
           break
         case 2:
-          newLimit = 3
+          newLimit = 4
           break
         case 3:
           newLimit = 5
-          break
-        case 4:
-          newLimit = 999 // 无限制
           break
       }
 
@@ -731,8 +833,25 @@ Page({
     })
   },
 
-  changeTheme() {
-    wx.showToast({ title: '主题切换敬请期待 🌙', icon: 'none' })
+  /**
+   * 使用帮助
+   */
+  showHelp() {
+    wx.showToast({ title: '点击底部 + 新建计划/圈子，卡片可直接打卡', icon: 'none' })
+  },
+
+  /**
+   * 关于我们
+   */
+  showAbout() {
+    this.setData({ aboutOpen: true })
+  },
+
+  /**
+   * 关闭关于我们弹层
+   */
+  closeAbout() {
+    this.setData({ aboutOpen: false })
   },
 
   /**

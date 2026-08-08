@@ -18,14 +18,14 @@
   ],
   "window": {
     "backgroundTextStyle": "dark",
-    "navigationBarBackgroundColor": "#FFF8F1",
+    "navigationBarBackgroundColor": "#D6E4F0",
     "navigationBarTitleText": "同途打卡",
     "navigationBarTextStyle": "black"
   },
   "tabBar": {
     "custom": true,
     "color": "#B5AEA8",
-    "selectedColor": "#FF8A3D",
+    "selectedColor": "#8CA48F",
     "backgroundColor": "#FFFFFF",
     "borderStyle": "white",
     "list": [
