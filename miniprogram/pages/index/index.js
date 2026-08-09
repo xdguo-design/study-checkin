@@ -53,7 +53,7 @@ Page({
     // 同桌状态
     hasDeskmate: false,
     deskmateInfo: null,
-    circleText: '3 个圈子正在招募',
+    circleText: '和好友互相督促打卡',
 
     // 奖励反馈
     rewardToast: { show: false, iconKey: 'hat', name: '', amount: 0 },
@@ -82,6 +82,10 @@ Page({
     this.loadTodayPlans()
     this.loadUserStats()
     this.loadRewards()
+    // 同步自定义 tabBar 选中态（官方推荐：组件自身 pageLifetimes.show 在切换时不可靠）
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+      this.getTabBar().setData({ selected: 0 })
+    }
   },
 
   /**
@@ -845,7 +849,7 @@ Page({
         : { level: 'normal', colorBar: normal, badge: '今日未打卡', badgeClass: 'normal', icon: '', pulse: false, badgeColor: normal, badgeBg: hexSoft(normal), daysToEnd: null }
     }
 
-    const daysToEnd = dateUtil.daysBetween(plan.period.end)
+    const daysToEnd = dateUtil.daysFromToday(plan.period.end)
 
     if (daysToEnd < 0) {
       return {
@@ -900,7 +904,7 @@ Page({
       case 'daily':
         return true
       case 'weekly':
-        return plan.frequency.days.includes(dayOfWeek)
+        return (plan.frequency.days || []).includes(dayOfWeek)
       case 'custom':
         return true
       default:

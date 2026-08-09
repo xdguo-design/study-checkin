@@ -43,6 +43,10 @@ Page({
   onShow: function () {
     this.applyAppearance()
     this.loadPlans()
+    // 同步自定义 tabBar 选中态（官方推荐：组件自身 pageLifetimes.show 在切换时不可靠）
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+      this.getTabBar().setData({ selected: 1 })
+    }
   },
 
   // 应用外观（主题色 + 背景）
@@ -172,7 +176,7 @@ Page({
         : { level: 'normal', colorBar: normal, badge: '今日未打卡', badgeClass: 'normal', icon: '', pulse: false, badgeColor: normal, badgeBg: hexSoft(normal), daysToEnd: null }
     }
 
-    const daysToEnd = dateUtil.daysBetween(plan.period.end)
+    const daysToEnd = dateUtil.daysFromToday(plan.period.end)
     const today = new Date(dateUtil.getToday())
 
     // 已过期
@@ -267,7 +271,7 @@ Page({
       case 'daily':
         return true
       case 'weekly':
-        return plan.frequency.days.includes(dayOfWeek)
+        return (plan.frequency.days || []).includes(dayOfWeek)
       case 'custom':
         return true
       default:

@@ -227,7 +227,7 @@ Page({
       case 'daily':
         return true
       case 'weekly':
-        return plan.frequency.days.includes(dayOfWeek)
+        return (plan.frequency.days || []).includes(dayOfWeek)
       case 'custom':
         return true // 自定义逻辑需要根据实际需求实现
       default:
@@ -596,7 +596,7 @@ Page({
       const checkInData = {
         plan_id: planId,
         date: selectedDate,
-        done_tasks: plan.tasks.map(t => t.id), // 标记所有任务完成
+        done_tasks: (plan.tasks || []).map(t => t.id), // 标记所有任务完成
         note: makeupNote,
         is_makeup: true,
         created_at: new Date()
@@ -707,7 +707,7 @@ Page({
       const checkInData = {
         plan_id: planId,
         date: today,
-        done_tasks: plan.tasks.map(t => t.id),
+        done_tasks: (plan.tasks || []).map(t => t.id),
         note: '',
         is_makeup: false,
         created_at: new Date()

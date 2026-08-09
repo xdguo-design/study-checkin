@@ -65,20 +65,6 @@ class DateUtil {
   }
 
   /**
-   * 计算两个日期之间的天数差
-   * @param {string} dateStr - 日期字符串 YYYY-MM-DD
-   * @returns {number} 天数差（负数表示已过期）
-   */
-  daysBetween(dateStr) {
-    const target = new Date(dateStr)
-    const today = new Date()
-    today.setHours(0, 0, 0, 0)
-    target.setHours(0, 0, 0, 0)
-    const diff = target.getTime() - today.getTime()
-    return Math.floor(diff / (1000 * 60 * 60 * 24))
-  }
-
-  /**
    * 判断两个日期是否连续
    * @param {string} date1 日期1
    * @param {string} date2 日期2
@@ -143,31 +129,57 @@ class DateUtil {
   }
 
   /**
-   * 获取问候语（按时间段细分，贴合学习打卡场景）
-   * 可传 doneCount/totalCount 显示进度相关问候
+   * 计算某日期距今天的天数差
+   * @param {string} dateStr - 日期字符串 YYYY-MM-DD
+   * @returns {number} 天数差（负数表示已过期，0 为今天）
+   */
+  daysFromToday(dateStr) {
+    const target = new Date(dateStr)
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+    target.setHours(0, 0, 0, 0)
+    const diff = target.getTime() - today.getTime()
+    return Math.floor(diff / (1000 * 60 * 60 * 24))
+  }
+
+  /**
+   * 获取问候语（俏皮风，按进度/时段随机轮换，贴合学习打卡场景）
+   * 可传 doneCount/totalCount 显示进度相关问候；不传则按时段问候
    */
   getGreeting(doneCount, totalCount) {
     const hour = new Date().getHours()
     const done = typeof doneCount === 'number' ? doneCount : -1
     const total = typeof totalCount === 'number' ? totalCount : 0
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)]
 
-    // 已全部完成 —— 优先返回成就问候
-    if (done >= 0 && total > 0 && done >= total) {
-      return '🎉 太棒了，今日任务全部完成！'
+    const playfulDone = [
+      '哇！今日任务全灭，土豆为你撒花 🎉',
+      '任务清空！你是今天的小超人 🦸',
+      '全！部！完！成！土豆给你比个心 ❤️'
+    ]
+    const playfulIn = [
+      '就差一点点啦，土豆在给你打气！',
+      '稳住！做完这几个就能愉快摸鱼啦',
+      '冲鸭！任务敲完就能去玩了～',
+      '小土豆全程围观中，快把任务干掉！',
+      '加油鸭，做完这波奖励自己一下！'
+    ]
+
+    // 有进度信息时，按进度给俏皮问候（与原型一致）
+    if (done >= 0 && total > 0) {
+      if (done >= total) return pick(playfulDone)
+      if (done === 0) return '今天还没打卡呢，土豆在等你迈出第一步 👀'
+      return pick(playfulIn)
     }
 
-    // 按时段问候
-    if (hour < 6) return '🛌 夜深了，早点休息吧'
-    if (hour < 9) return '☀️ 早上好，新的一天加油！'
-    if (hour < 12) return '🌤 上午好，专注当下'
-    if (hour < 14) return '🌞 中午好，记得吃饭休息'
-    if (hour < 18) return '🌤 下午好，继续坚持'
-    if (hour < 22) {
-      if (done >= 0 && done === 0) return '🌙 晚上好，今天辛苦啦，放松一下吧'
-      if (done >= 0 && total > 0 && done < total) return '🌙 晚上好，还有一点点，做完早点休息哦'
-      return '🌙 晚上好，注意休息呀'
-    }
-    return '🛌 太晚啦，快去睡觉吧'
+    // 无进度信息，按时段问候
+    if (hour < 6) return '深夜了，土豆都睡了，你也快睡吧 🛌'
+    if (hour < 9) return '早起的鸟儿有虫吃，你有一只土豆 ☀️'
+    if (hour < 12) return '上午好呀！先干掉一两个任务热热身'
+    if (hour < 14) return '中午啦！吃饱喝足下午继续冲'
+    if (hour < 18) return '下午好，别让土豆等太久哦～'
+    if (hour < 22) return '晚上好鸭！还有精力就再打一卡'
+    return '太晚啦！土豆批准你去睡觉 🛌'
   }
 }
 
