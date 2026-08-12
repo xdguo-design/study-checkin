@@ -1,7 +1,7 @@
 // pages/index/index.js
 const db = require('../../utils/db')
 const dateUtil = require('../../utils/date')
-const { getTheme, getCategoryHex, hexSoft, loadAppearance, getMorandiTheme, themeVars, getBg, accentGradient, getCover, CATEGORY_NAMES } = require('../../utils/theme')
+const { getTheme, getCategoryHex, hexSoft, loadAppearance, getMorandiTheme, themeVars, getBg, accentGradient, getCover, resolveCovers, CATEGORY_NAMES, DEFAULT_COVER_SEED } = require('../../utils/theme')
 
 Page({
   data: {
@@ -18,7 +18,7 @@ Page({
     bgUrl: '',
 
     // 天气（Open-Meteo 免费接口，失败降级 mock）
-    weather: { city: '北京', desc: '晴', temp: '--', hum: '--', icon: 'sun', mock: false, loading: false },
+    weather: { city: '当前位置', desc: '晴', temp: '--', hum: '--', icon: 'sun', mock: false, loading: false },
     
     // 进度数据
     doneCount: 0,
@@ -150,34 +150,45 @@ Page({
 
   mockWeather: function() {
     this.setData({
-      weather: { city: '北京', desc: '晴', temp: 28, hum: 45, icon: 'sun', mock: true, loading: false }
+      weather: { city: '当前位置', desc: '晴', temp: 28, hum: 45, icon: 'sun', mock: true, loading: false }
     })
   },
 
   fetchWeather: function() {
     if (this.data.weather.loading) return
     this.setData({ 'weather.loading': true, 'weather.mock': false })
-    // 通过云函数代理请求 open-meteo：wx.request 受 request 合法域名白名单限制，
-    // 而境外域名无法备案加入白名单，云函数服务端请求不受此限制。
-    wx.cloud.callFunction({
-      name: 'weather',
-      success: (res) => {
-        const c = res.result && res.result.current
-        if (c) {
-          const wc = this.WEATHER_CODES[c.weather_code] || ['晴', 'sun']
-          this.setData({
-            weather: {
-              city: '北京', desc: wc[0], temp: Math.round(c.temperature_2m),
-              hum: Math.round(c.relative_humidity_2m), icon: wc[1], mock: false, loading: false
-            }
-          })
-        } else {
+    // 获取用户定位（授权被拒/定位失败时回退北京默认坐标）
+    const getPosition = () => new Promise((resolve) => {
+      wx.getLocation({
+        type: 'wgs84',
+        success: (loc) => resolve({ latitude: loc.latitude, longitude: loc.longitude }),
+        fail: () => resolve({})
+      })
+    })
+    getPosition().then((pos) => {
+      // 通过云函数代理请求 open-meteo：wx.request 受 request 合法域名白名单限制，
+      // 而境外域名无法备案加入白名单，云函数服务端请求不受此限制。
+      wx.cloud.callFunction({
+        name: 'weather',
+        data: { latitude: pos.latitude, longitude: pos.longitude },
+        success: (res) => {
+          const c = res.result && res.result.current
+          if (c) {
+            const wc = this.WEATHER_CODES[c.weather_code] || ['晴', 'sun']
+            this.setData({
+              weather: {
+                city: (res.result && res.result.city) || '当前位置', desc: wc[0], temp: Math.round(c.temperature_2m),
+                hum: Math.round(c.relative_humidity_2m), icon: wc[1], mock: false, loading: false
+              }
+            })
+          } else {
+            this.mockWeather()
+          }
+        },
+        fail: () => {
           this.mockWeather()
         }
-      },
-      fail: () => {
-        this.mockWeather()
-      }
+      })
     })
   },
 
@@ -256,25 +267,30 @@ Page({
 
         // 构建任务列表
         const taskList = tasks.map((task, index) => {
-          const taskId = `${plan._id}_task_${index}`
-          const isCompleted = doneTasks.includes(taskId)
+          // 任务 id 约定：新数据用落库时的 task.id（t_xxx / t0），老数据无 id 时回退派生 id
+          const derivedId = `${plan._id}_task_${index}`
+          const taskId = task.id || derivedId
+          // 兼容老数据：type/numeric、name/title 两套字段都识别
+          const taskType = task.type || (task.numeric ? 'number' : 'boolean')
+          // 兼容历史打卡记录（曾用派生 id 写入 done_tasks）
+          const isCompleted = doneTasks.includes(taskId) || doneTasks.includes(derivedId)
 
           // 数值型任务
           let currentValue = 0
-          if (task.type === 'number') {
-            currentValue = values[taskId] || 0
+          if (taskType === 'number') {
+            currentValue = values[taskId] != null ? values[taskId] : (values[derivedId] || 0)
           }
 
           totalTasks++
-          if (isCompleted || (task.type === 'number' && currentValue >= task.target)) {
+          if (isCompleted || (taskType === 'number' && currentValue >= task.target)) {
             completedTasks++
           }
 
           return {
             id: taskId,
             // 兜底避免 task-row 收到 null 触发 "expected String but get null" 警告
-            name: task.name == null ? '' : task.name,
-            type: task.type || 'boolean',
+            name: task.name == null ? (task.title == null ? '' : task.title) : task.name,
+            type: taskType,
             completed: isCompleted,
             currentValue: currentValue,
             targetValue: task.target || 1,
@@ -307,7 +323,7 @@ Page({
           streak: plan.streak || 0,
           completion: plan.completion || 0,
           external: plan.external || null, // 外部学习 App 入口（如百词斩）
-          coverUrl: getCover(plan.cover || plan.img || '') || 'https://picsum.photos/seed/plan-' + plan._id + '/750/500',
+          coverUrl: '', // 先空，setData 后由 resolveCovers 转 https 填充
           coverFailed: false,
           tasks: taskList,
           doneCount: doneCount,
@@ -332,6 +348,13 @@ Page({
         progressPercent: progressPercent,
         remainText: remainCount > 0 ? `今天还有 ${remainCount} 个任务` : '太棒了，今日任务已全部完成！',
         greeting: dateUtil.getGreeting(completedTasks, totalTasks)
+      })
+
+      // cloud:// 在渲染层不被自动转换，需 getTempFileURL 转成 https 后再渲染封面
+      const _coverSeeds = plansWithTasks.map(p => p.cover || p.img || DEFAULT_COVER_SEED)
+      resolveCovers(_coverSeeds).then(map => {
+        plansWithTasks.forEach((p, i) => { p.coverUrl = map[_coverSeeds[i]] || getCover(_coverSeeds[i]) })
+        this.setData({ plans: plansWithTasks })
       })
 
       wx.hideLoading()
@@ -787,7 +810,7 @@ Page({
   goToPlanDetail: function(e) {
     const planId = e.currentTarget.dataset.planId
     wx.navigateTo({
-      url: `/pages/plan-detail/plan-detail?id=${planId}`
+      url: `/packageA/pages/plan-detail/plan-detail?id=${planId}`
     })
   },
 
@@ -801,7 +824,7 @@ Page({
   },
 
   /**
-   * 跳转到圈子页面
+   * 跳转到自习页面（原圈子广场）
    */
   goToCircle: function() {
     wx.switchTab({
@@ -814,7 +837,7 @@ Page({
    */
   goToDeskmate: function() {
     wx.navigateTo({
-      url: '/pages/deskmate/deskmate'
+      url: '/packageA/pages/deskmate/deskmate'
     })
   },
 
@@ -823,7 +846,16 @@ Page({
    */
   goToPomodoro: function() {
     wx.navigateTo({
-      url: '/pages/pomodoro/pomodoro'
+      url: '/packageA/pages/pomodoro/pomodoro'
+    })
+  },
+
+  /**
+   * 跳转到土豆小屋（点屏幕悬浮土豆进入）
+   */
+  goToPotatoHouse: function() {
+    wx.navigateTo({
+      url: '/packageA/pages/potato-house/potato-house'
     })
   },
 
@@ -880,7 +912,7 @@ Page({
     if (daysToEnd <= 7) {
       return {
         level: isPlanDay ? 'warning' : 'normal', colorBar: '#D9A62E',
-        badge: isPlanDay ? '今日未打卡' : '今日未打卡', badgeClass: 'warning', icon: '⚠️', pulse: false,
+        badge: '今日未打卡', badgeClass: 'warning', icon: '⚠️', pulse: false,
         badgeColor: isPlanDay ? '#D9A62E' : normal, badgeBg: isPlanDay ? 'rgba(217,166,46,.18)' : hexSoft(normal),
         daysToEnd: daysToEnd
       }
@@ -915,9 +947,8 @@ Page({
   /**
    * 下拉刷新
    */
-  onPullDownRefresh: function() {
-    this.loadTodayPlans()
-    this.loadUserStats()
+  onPullDownRefresh: async function() {
+    await Promise.all([this.loadTodayPlans(), this.loadUserStats()])
     wx.stopPullDownRefresh()
   }
 })

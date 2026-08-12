@@ -164,14 +164,25 @@ async function acceptInvite(openid, inviteId) {
       }
     }
 
-    // 6. 更新邀请记录，建立同桌关系
-    await db.collection('deskmates').doc(inviteId).update({
-      data: {
-        openids: [invite.inviter, openid],
-        status: 'active',
-        updated_at: db.serverDate()
+    // 6. 原子化建立同桌关系：只有 status 仍为 pending 时才能转 active
+    // 避免并发竞态（A、B 同时通过前面检查 → 双 accept → 后到的 update 覆盖 openids，先到者被踢出）
+    const updateRes = await db.collection('deskmates')
+      .where({ _id: inviteId, _openid: invite.inviter, status: 'pending' })
+      .update({
+        data: {
+          openids: [invite.inviter, openid],
+          status: 'active',
+          updated_at: db.serverDate()
+        }
+      })
+
+    // 没有命中（stats 0），说明该邀请已被并发接受或状态变更
+    if (!updateRes.stats || updateRes.stats.updated === 0) {
+      return {
+        success: false,
+        errMsg: '邀请已被他人接受或已失效'
       }
-    })
+    }
 
     return {
       success: true,

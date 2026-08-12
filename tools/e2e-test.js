@@ -111,16 +111,16 @@ async function runAllTests(mp) {
   const pages = [
     { path: '/pages/index/index', name: '首页' },
     { path: '/pages/plans/plans', name: '计划列表' },
-    { path: '/pages/plan-edit/plan-edit', name: '新建计划' },
-    { path: '/pages/plan-detail/plan-detail', name: '计划详情' },
+    { path: '/packageA/pages/plan-edit/plan-edit', name: '新建计划' },
+    { path: '/packageA/pages/plan-detail/plan-detail', name: '计划详情' },
     { path: '/pages/circle-square/circle-square', name: '圈子广场' },
-    { path: '/pages/circle-create/circle-create', name: '创建圈子' },
-    { path: '/pages/circle-room/circle-room', name: '圈子房间' },
-    { path: '/pages/deskmate/deskmate', name: '同桌' },
+    { path: '/packageA/pages/circle-create/circle-create', name: '创建圈子' },
+    { path: '/packageA/pages/circle-room/circle-room', name: '圈子房间' },
+    { path: '/packageA/pages/deskmate/deskmate', name: '同桌' },
     { path: '/pages/profile/profile', name: '我的' },
-    { path: '/pages/pomodoro/pomodoro', name: '番茄钟' },
-    { path: '/pages/pomodoro-settings/pomodoro-settings', name: '番茄钟设置' },
-    { path: '/pages/pomodoro-stats/pomodoro-stats', name: '番茄钟统计' },
+    { path: '/packageA/pages/pomodoro/pomodoro', name: '番茄钟' },
+    { path: '/packageA/pages/pomodoro-settings/pomodoro-settings', name: '番茄钟设置' },
+    { path: '/packageA/pages/pomodoro-stats/pomodoro-stats', name: '番茄钟统计' },
   ]
 
   for (const p of pages) {
@@ -139,7 +139,7 @@ async function runAllTests(mp) {
   console.log('✏️  2. 计划编辑关键路径\n')
 
   try {
-    const page = await mp.reLaunch('/pages/plan-edit/plan-edit')
+    const page = await mp.reLaunch('/packageA/pages/plan-edit/plan-edit')
     await sleep(1500)
     await page.screenshot({ path: path.join(SNAPSHOT_DIR, '01-plan-edit-init.png') })
     pass('plan-edit 初始截图')
@@ -196,7 +196,7 @@ async function runAllTests(mp) {
   console.log('\n' + '━'.repeat(50))
   console.log('🍅 3. 番茄钟操作\n')
   try {
-    const page = await mp.reLaunch('/pages/pomodoro/pomodoro')
+    const page = await mp.reLaunch('/packageA/pages/pomodoro/pomodoro')
     await sleep(1500)
     await page.screenshot({ path: path.join(SNAPSHOT_DIR, '04-pomodoro-init.png') })
     pass('番茄钟截图')

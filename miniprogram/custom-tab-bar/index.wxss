@@ -1,13 +1,13 @@
-/* 底部黑色悬浮 pill 导航（玻璃拟态原型 travel-hotel-prototype-check.html，1:1 复刻）
+/* 底部黑色悬浮 pill 导航（玻璃拟态原型 bean-prototype.html，1:1 复刻）
    换算基准：750rpx = 375px（1rpx = 0.5px）
    原型 .bottom-nav: left/right 16px、bottom 18px、height 62px、padding 0 8px
    真机在原型 bottom(36rpx) 基础上叠加 safe-area-inset-bottom */
 .tab-bar {
   position: fixed;
-  left: 20rpx;        /* 收窄：两侧各内收 20rpx（10px），比任务卡片窄一点点 */
-  right: 20rpx;
-  bottom: calc(-10rpx + env(safe-area-inset-bottom)); /* 再向下 5px（10rpx） */
-  height: 141rpx;
+  left: 32rpx;        /* 原型 16px */
+  right: 32rpx;
+  bottom: calc(8rpx + env(safe-area-inset-bottom)); /* 原型 4px：悬浮位再调低 */
+  height: 124rpx;     /* 原型 62px */
   border-radius: 999rpx;
   background: #111111;
   box-shadow: 0 24rpx 48rpx rgba(0, 0, 0, .22); /* 原型 0 12px 24px */
@@ -20,15 +20,15 @@
 /* tab 项：图标在上、文字在下（column），5 项 flex:1 均匀分布 */
 .bn-item {
   flex: 1;
-  height: 120rpx;
+  height: 96rpx;      /* 原型 48px */
   border-radius: 999rpx;
   display: flex;
   flex-direction: column; /* 上下排列，对齐原型 */
   align-items: center;
   justify-content: center;
-  gap: 6rpx;
+  gap: 4rpx;          /* 原型 2px */
   color: #A4A6AB;
-  font-size: 30rpx;
+  font-size: 20rpx;   /* 原型 10px */
   transition: background .2s ease, color .2s ease;
   padding: 0 8rpx;
   box-sizing: border-box;
@@ -36,8 +36,8 @@
 
 /* 图标尺寸 */
 .bn-ico {
-  width: 57rpx;
-  height: 57rpx;
+  width: 38rpx;       /* 原型 19px */
+  height: 38rpx;
   display: block;
   flex-shrink: 0;
 }
@@ -46,18 +46,18 @@
   /* 选中态：无背景胶囊，仅图标+文字变 accent 色（对齐原型） */
 }
 
-/* 中间 FAB：往上提，凸出于黑条顶部 */
+/* 中间 FAB：往上提，顶部仅高出黑条 4px（原型 fab 50px、margin-bottom 16px 的效果） */
 .bn-add {
-  flex: 1;
+  flex: 1.1;          /* 原型 1.1 */
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: -40rpx;   /* 上提，露出 tab 黑条 */
+  margin-top: -20rpx; /* 原型 FAB 顶部高出黑条 8rpx */
 }
 
 .fab {
-  width: 108rpx;
-  height: 108rpx;
+  width: 100rpx;      /* 原型 50px */
+  height: 100rpx;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -66,8 +66,8 @@
 }
 
 .fab-ico {
-  width: 51rpx;
-  height: 51rpx;
+  width: 40rpx;       /* 原型 20px */
+  height: 40rpx;
   display: block;
 }
 
@@ -94,8 +94,8 @@
   position: fixed;
   left: 32rpx;
   right: 32rpx;
-  /* 弹层底部紧贴导航条上方：导航条 bottom 36rpx + 安全区 + 高 94rpx + 间距 12rpx */
-  bottom: calc(132rpx + env(safe-area-inset-bottom)); /* 跟随导航条下移 10rpx */
+  /* 弹层底部紧贴导航条上方：导航条 bottom 8rpx + 高 124rpx + 间距 12rpx */
+  bottom: calc(144rpx + env(safe-area-inset-bottom)); /* 跟随导航条悬浮位 */
   background: rgba(255, 255, 255, .94);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
@@ -125,6 +125,13 @@
 .add-row:not(:last-child) {
   border-bottom: 1rpx solid rgba(0, 0, 0, .06);
 }
+
+.add-row.is-disabled {
+  opacity: .38;
+  pointer-events: none;
+}
+.add-row.is-disabled .ar-title { color: #999; }
+.add-row.is-disabled .ar-desc  { color: #bbb; }
 
 .ar-icon {
   width: 76rpx;

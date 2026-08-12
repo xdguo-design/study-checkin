@@ -50,9 +50,9 @@ async function main() {
     ['/pages/plans/plans', '02-plans'],
     ['/pages/circle-square/circle-square', '03-circle'],
     ['/pages/profile/profile', '04-profile'],
-    ['/pages/pomodoro-stats/pomodoro-stats', '05-pomo-stats'],
-    ['/pages/plan-detail/plan-detail', '06-plan-detail'],
-    ['/pages/growth-data/growth-data', '07-growth']
+    ['/packageA/pages/pomodoro-stats/pomodoro-stats', '05-pomo-stats'],
+    ['/packageA/pages/plan-detail/plan-detail', '06-plan-detail'],
+    ['/packageA/pages/growth-data/growth-data', '07-growth']
   ]
 
   for (const [p, name] of targets) {

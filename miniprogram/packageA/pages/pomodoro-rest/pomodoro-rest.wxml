@@ -1,0 +1,35 @@
+<!--packageA/pages/pomodoro-rest/pomodoro-rest.wxml-->
+<!-- 番茄钟休息 · 玻璃拟态 + 莫兰迪 -->
+<view class="page-root" style="{{accentVars}}">
+  <view class="bg-layer" wx:if="{{bgUrl}}">
+    <image src="{{bgUrl}}" mode="aspectFill" />
+  </view>
+
+  <view class="rest-page">
+    <view class="statusbar-spacer" style="height: {{statusBarHeight}}px;"></view>
+
+    <view class="nav-bar">
+      <view class="nav-back" bindtap="goBack">
+        <view class="icon-svg" data-icon="back"></view>
+      </view>
+      <view class="nav-title">☕ 休息中</view>
+    </view>
+
+    <scroll-view class="page-scroll" scroll-y>
+      <view class="pomo-tomato">☕</view>
+
+      <!-- 计时器圆 -->
+      <view class="pomo-circle rest">
+        <view class="pomo-time">{{displayTime}}</view>
+        <view class="pomo-state">休息中</view>
+      </view>
+
+      <view class="complete-badge">🎉 已完成 {{completedCycles}} 个番茄钟！</view>
+
+      <view class="pomo-btns">
+        <button class="pomo-btn primary" bindtap="skipRest">⏭ 跳过休息</button>
+        <button class="pomo-btn ghost" bindtap="endSession">⏹ 结束本次</button>
+      </view>
+    </scroll-view>
+  </view>
+</view>

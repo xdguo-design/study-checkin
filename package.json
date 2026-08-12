@@ -11,7 +11,10 @@
     "audit": "node tools/audit.js",
     "ci": "node tools/ci-check.js",
     "test:audit": "node tools/audit.js",
-    "test:pages": "node tools/page-test.js"
+    "test:pages": "node tools/page-test.js",
+    "check:size": "node tools/check-size.js",
+    "deps:restore": "node tools/deps-location.js restore",
+    "deps:move-out": "node tools/deps-location.js move-out"
   },
   "devDependencies": {
     "jest": "^29.7.0",

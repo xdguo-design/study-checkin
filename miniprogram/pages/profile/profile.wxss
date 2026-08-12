@@ -8,14 +8,12 @@
   border-radius: 50%;
   flex-shrink: 0;
   position: relative;
-  background: var(--accent-soft);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 52rpx;
-  border: 2rpx solid var(--glass-border);
 }
-.ava-img { width: 68rpx; height: 68rpx; }
+.ava-img { width: 100%; height: 100%; }
 .avatar-edit {
   position: absolute;
   right: -4rpx;

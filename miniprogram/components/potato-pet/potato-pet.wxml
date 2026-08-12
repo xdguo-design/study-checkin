@@ -1,4 +1,4 @@
-<!-- 悬浮猫咪土豆：固定定位覆盖全屏，内部 canvas 渲染 Lottie -->
-<view class="potato-wrap" bindtap="onTap">
-  <canvas type="2d" id="potatoCanvas" class="potato-canvas"></canvas>
+<!-- 悬浮猫咪土豆（静态图片版）：不渲染 Lottie，避免渲染层报错 -->
+<view class="potato-wrap {{inline ? 'inline' : ''}}" bindtap="onTap">
+  <image class="potato-img" src="{{imgSrc}}" mode="aspectFit" />
 </view>

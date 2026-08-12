@@ -59,29 +59,58 @@ function checkUnitTests() {
   }
 }
 
-// ====== 3. 页面注册完整性 ======
+// ====== 3. 页面注册完整性（主包 + 分包） ======
 function checkPageRegistration() {
   console.log('\n📋 3. 页面注册完整性\n')
   const appJson = JSON.parse(fs.readFileSync(path.join(MINIROOT, 'app.json'), 'utf8'))
-  const registeredPages = new Set(appJson.pages.map(p => p.replace(/^pages\//, '').replace(/\/[^/]+$/, '')).filter(p => p !== '_placeholder'))
-  const actualPages = fs.readdirSync(path.join(MINIROOT, 'pages')).filter(d => !d.startsWith('_'))
-  actualPages.forEach(p => {
-    if (!registeredPages.has(p)) {
-      step(`页面 ${p} 未在 app.json 注册`, false, '')
-    }
-  })
-  step(`已注册 ${registeredPages.size} 个页面 / 实际 ${actualPages.length} 个`, registeredPages.size === actualPages.length,
-    `差异: ${[...registeredPages].filter(x => !actualPages.includes(x)).join(', ')}`)
-
-  // 检查每个页面必需的 4 个文件
-  let missing = 0
-  for (const p of actualPages) {
-    for (const ext of ['.js', '.wxml', '.wxss', '.json']) {
-      const f = path.join(MINIROOT, 'pages', p, p + ext)
-      if (!fs.existsSync(f)) { missing++; step(`页面 ${p} 缺失 ${p + ext}`, false, '') }
+  const registered = [] // { full, dir }
+  for (const p of (appJson.pages || [])) {
+    if (p === '_placeholder') continue
+    registered.push({ full: p, dir: path.join(MINIROOT, p.split('/').slice(0, 2).join('/')) })
+  }
+  for (const sub of (appJson.subpackages || appJson.subPackages || [])) {
+    const root = (sub.root || '').replace(/\/+$/, '')
+    for (const p of (sub.pages || [])) {
+      if (p === '_placeholder') continue
+      registered.push({ full: `${root}/${p}`, dir: path.join(MINIROOT, root, p.split('/').slice(0, 2).join('/')) })
     }
   }
-  if (missing === 0) step('所有页面文件完整', true, '')
+
+  // 校验每个注册页面的 4 个文件
+  let missing = 0
+  for (const r of registered) {
+    const base = path.join(MINIROOT, r.full)
+    for (const ext of ['.js', '.wxml', '.wxss', '.json']) {
+      if (!fs.existsSync(base + ext)) { missing++; step(`页面 ${r.full} 缺失 ${r.full}${ext}`, false, '') }
+    }
+  }
+  step(`已注册 ${registered.length} 个页面，文件完整`, missing === 0, missing ? `${missing} 个缺失` : '')
+
+  // 反向校验：实际页面目录 vs 已注册（主包 pages + 各分包 root/pages）
+  const registeredDirs = new Set(registered.map(r => r.dir))
+  const actualDirs = []
+  const mainPagesDir = path.join(MINIROOT, 'pages')
+  if (fs.existsSync(mainPagesDir)) {
+    for (const d of fs.readdirSync(mainPagesDir)) {
+      if (d.startsWith('_')) continue
+      if (fs.statSync(path.join(mainPagesDir, d)).isDirectory()) actualDirs.push(path.join(mainPagesDir, d))
+    }
+  }
+  for (const sub of (appJson.subpackages || appJson.subPackages || [])) {
+    const root = (sub.root || '').replace(/\/+$/, '')
+    const subPagesDir = path.join(MINIROOT, root, 'pages')
+    if (fs.existsSync(subPagesDir)) {
+      for (const d of fs.readdirSync(subPagesDir)) {
+        if (d.startsWith('_')) continue
+        if (fs.statSync(path.join(subPagesDir, d)).isDirectory()) actualDirs.push(path.join(subPagesDir, d))
+      }
+    }
+  }
+  let unregistered = 0
+  actualDirs.forEach(d => {
+    if (!registeredDirs.has(d)) { unregistered++; step(`目录 ${path.relative(MINIROOT, d)} 未在 app.json 注册`, false, '') }
+  })
+  step(`实际页面目录 ${actualDirs.length} 个 / 已注册 ${registered.length} 个`, unregistered === 0, unregistered ? `${unregistered} 个未注册` : '')
 }
 
 // ====== 4. 组件注册完整性 ======
@@ -139,18 +168,26 @@ function checkCompilation() {
   step('预览生成', preview.ok, preview.err?.slice(0, 100))
 }
 
-// ====== 7. 文件名规范 ======
+// ====== 7. 文件名规范（主包 + 分包） ======
 function checkNaming() {
   console.log('\n📁 7. 文件名规范\n')
   const issues = []
-  const pagesDir = path.join(MINIROOT, 'pages')
-  for (const dir of fs.readdirSync(pagesDir)) {
-    if (dir.startsWith('_') || dir === 'node_modules') continue
-    const full = path.join(pagesDir, dir)
-    if (!fs.statSync(full).isDirectory()) continue
-    for (const ext of ['.js', '.wxml', '.wxss', '.json']) {
-      const expected = path.join(full, dir + ext)
-      if (!fs.existsSync(expected)) issues.push(`${dir}/${dir}${ext} 缺失`)
+  const appJson = JSON.parse(fs.readFileSync(path.join(MINIROOT, 'app.json'), 'utf8'))
+  const pageDirs = [path.join(MINIROOT, 'pages')]
+  for (const sub of (appJson.subpackages || appJson.subPackages || [])) {
+    const root = (sub.root || '').replace(/\/+$/, '')
+    pageDirs.push(path.join(MINIROOT, root, 'pages'))
+  }
+  for (const pagesDir of pageDirs) {
+    if (!fs.existsSync(pagesDir)) continue
+    for (const dir of fs.readdirSync(pagesDir)) {
+      if (dir.startsWith('_') || dir === 'node_modules') continue
+      const full = path.join(pagesDir, dir)
+      if (!fs.statSync(full).isDirectory()) continue
+      for (const ext of ['.js', '.wxml', '.wxss', '.json']) {
+        const expected = path.join(full, dir + ext)
+        if (!fs.existsSync(expected)) issues.push(`${path.relative(MINIROOT, full)}/${dir}${ext} 缺失`)
+      }
     }
   }
   step('文件名规范', issues.length === 0, issues.slice(0, 5).join(', ') + (issues.length > 5 ? `... 共${issues.length}` : ''))

@@ -140,20 +140,24 @@ async function updateUserStats(stat, today, yesterday) {
  */
 async function calculateStreak(openid, today) {
   try {
-    // 获取所有打卡日期（去重）
+    // 获取所有打卡日期（去重），排除未来预打卡（type:'pre' / 晚于今天的日期），避免虚增连续
     const checkinsRes = await db.collection('check_ins')
       .where({
         _openid: openid
       })
       .field({
-        date: true
+        date: true,
+        type: true
       })
       .orderBy('date', 'desc')
       .limit(1000)
       .get()
 
+    // 只统计今天及以前、非预打卡的记录
+    const valid = (checkinsRes.data || []).filter(c => c.date && c.type !== 'pre' && c.date <= today)
+
     // 去重日期
-    const dateSet = new Set(checkinsRes.data.map(c => c.date))
+    const dateSet = new Set(valid.map(c => c.date))
     const dates = Array.from(dateSet).sort().reverse()
 
     if (dates.length === 0) {

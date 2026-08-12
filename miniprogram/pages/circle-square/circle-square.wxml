@@ -1,5 +1,5 @@
 <!--pages/circle-square/circle-square.wxml-->
-<!-- 圈子广场 · 玻璃拟态 + 莫兰迪 -->
+<!-- 个人自习列表 · 玻璃拟态 + 莫兰迪（v1.4：仅展示本人创建的时段） -->
 <view class="page-root" style="{{accentVars}}">
   <view class="bg-layer" wx:if="{{bgUrl}}">
     <image src="{{bgUrl}}" mode="aspectFill" />
@@ -8,86 +8,43 @@
   <view class="container page-with-tabbar">
     <view class="statusbar-spacer" style="height: {{statusBarHeight}}px;"></view>
 
-    <!-- 导航栏 -->
     <view class="nav-bar">
-      <view class="nav-title">圈子广场</view>
+      <view class="nav-title">我的自习</view>
       <view class="nav-right">
-        <view class="icon-btn" bindtap="onCreateCircle">
+        <view class="icon-btn is-disabled">
           <view class="icon-svg" data-icon="plus"></view>
         </view>
       </view>
     </view>
 
-    <!-- 定位条 -->
-    <view class="glass-card loc-bar" bindtap="toggleNearby">
-      <view class="loc-left">
-        <view class="icon-svg" data-icon="pin"></view>
-        <text class="loc-addr">{{myAddress || '朝阳区 · 望京'}}</text>
-      </view>
-      <view class="loc-toggle {{sortByDistance ? 'on' : ''}}">{{sortByDistance ? '已开启距离优先' : '附近优先'}}</view>
+    <view class="page-hint glass-card">
+      <text>仅你本人可见 · 个人自习时段</text>
     </view>
 
-    <!-- 分类筛选 -->
-    <view class="chips" style="margin-bottom: 16rpx;">
-      <view
-        wx:for="{{categories}}"
-        wx:key="value"
-        class="chip {{activeCategory === item.value ? 'active' : ''}}"
-        bindtap="changeCategory"
-        data-value="{{item.value}}"
-      >{{item.label}}</view>
-    </view>
-
-    <!-- 状态筛选 -->
-    <view class="chips" style="margin-bottom: 20rpx;">
-      <view
-        wx:for="{{statuses}}"
-        wx:key="value"
-        class="chip {{activeStatus === item.value ? 'active' : ''}}"
-        bindtap="changeStatus"
-        data-value="{{item.value}}"
-      >{{item.label}}</view>
-    </view>
-
-    <!-- 加载状态 -->
     <view wx:if="{{loading}}" class="loading-text">加载中...</view>
 
-    <!-- 空状态 -->
-    <view wx:elif="{{!hasCircles}}" class="glass-card empty-state">
+    <view wx:elif="{{!hasSessions}}" class="glass-card empty-state">
       <view class="empty-icon">🌐</view>
-      <view class="empty-text">暂无圈子，去创建一个吧～</view>
+      <view class="empty-text">还没有自习时段，稍后再来看看</view>
     </view>
 
-    <!-- 圈子列表 -->
-    <view wx:else class="circle-list">
+    <view wx:else class="session-list">
       <view
-        wx:for="{{circles}}"
+        wx:for="{{sessions}}"
         wx:key="_id"
-        class="glass-card circle-card"
-        bindtap="onCircleTap"
+        class="glass-card session-card"
+        bindtap="onSessionTap"
         data-id="{{item._id}}"
       >
-        <view class="cc-top">
-          <view class="cc-icon" style="background:{{item.color}}22">
-            <text class="cc-icon-emoji">{{item.category === 'study' ? '📖' : item.category === 'sport' ? '🏃' : item.category === 'outdoor' ? '🥾' : item.category === 'read' ? '📚' : item.category === 'skill' ? '💻' : '✨'}}</text>
-          </view>
-          <view class="cc-name">{{item.name}}</view>
-          <text class="cc-status {{item.status}}">{{item.statusText}}</text>
+        <view class="sc-top">
+          <view class="sc-name">{{item.name}}</view>
+          <text class="sc-status {{item.status}}">{{item.statusText}}</text>
         </view>
-        <view class="cc-meta">
-          <view class="icon-svg" data-icon="pin"></view>
-          <text>{{item.distanceText ? item.distanceText + ' · ' : ''}}{{item.address || ''}}</text>
-        </view>
-        <view class="cc-meta">
+        <view class="sc-meta">
           <view class="icon-svg" data-icon="clock"></view>
-          <text>{{item.timeWindowText}} · {{item.member_count || 0}}/{{item.max_members || 0}} 人</text>
+          <text>{{item.timeWindowText}}</text>
         </view>
-        <view class="cc-action">
-          <text class="cc-tag">#{{item.topic || item.category}}</text>
-          <view class="btn-accent cc-btn {{item.isFull ? 'disabled' : ''}}">
-            <text>{{item.status === 'recruiting' ? '立即加入' : item.status === 'ongoing' ? '进入圈子' : '查看总结'}}</text>
-          </view>
-        </view>
+        <view wx:if="{{item.intro}}" class="sc-intro">{{item.intro}}</view>
       </view>
     </view>
   </view>

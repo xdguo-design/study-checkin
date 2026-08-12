@@ -35,9 +35,19 @@ Page({
     aboutOpen: false,
     mpName: '',        // 公众号名称（待配置）
     mpId: '',          // 公众号微信号（待配置）
-    appVersion: 'v1.3', // 当前版本
+    appVersion: 'v1.4', // 当前版本
     // 版本更新日志（最新在前）
     changelog: [
+      {
+        version: 'v1.4',
+        title: '自律工具升级',
+        items: [
+          '将"圈子广场"重塑为"我的自习"：仅展示本人创建的私人学习时段',
+          '下线公共浏览、加入、邀请、聊天、鼓励、举报等多人互动功能',
+          '保留：个人倒计时、个人打卡、个人总结',
+          '小程序类目调整为工具/效率类'
+        ]
+      },
       {
         version: 'v1.3',
         title: '积分与奖励体系',
@@ -58,10 +68,10 @@ Page({
       },
       {
         version: 'v1.1',
-        title: '学习圈子',
+        title: '学习时段（已下线）',
         items: [
-          '新增线上学习圈子，限时小房间一起学',
-          '支持圈子内打卡互动与统计'
+          '原"学习圈子"模块已在 v1.4 改造为纯个人的"我的自习"',
+          '不再支持多人房间、邀请、聊天、鼓励点赞等功能'
         ]
       },
       {
@@ -163,6 +173,10 @@ Page({
   onShow: function () {
     this.applyAppearance()
     this.loadUserData()
+    // 同步自定义 tabBar 选中态（官方推荐：组件自身 pageLifetimes.show 在切换时不可靠）
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+      this.getTabBar().setData({ selected: 4 })
+    }
   },
 
   /**
@@ -171,13 +185,15 @@ Page({
   applyAppearance: function () {
     const app = getApp()
     const a = (app.globalData && app.globalData.appearance) || loadAppearance()
+    const accent = getMorandiTheme(a.theme).accent
     this.setData({
       accentVars: themeVars(a.theme),
       bgUrl: getBg(a.bg),
       selectedTheme: a.theme,
       selectedBg: a.bg,
       selectedAvatar: a.avatar,
-      avatarUri: avatarDataUri(a.avatar)
+      avatarUri: avatarDataUri(a.avatar, accent),
+      avatars: AVATARS.map(x => ({ id: x.id, name: x.name, uri: avatarDataUri(x.id, accent) }))
     })
   },
 
@@ -234,14 +250,19 @@ Page({
         await this.waitForOpenid()
       }
 
-      // 并行加载数据
-      const [userStats, planStats, userSettings, userProfile, rewardData] = await Promise.all([
+      // 并行加载数据（不用数组解构，避免开发者工具 es6→es5 编译时依赖 @swc/runtime 外部 helper）
+      const results = await Promise.all([
         this.loadUserStats(),
         this.loadPlanStats(),
         this.loadUserSettings(),
         this.loadUserProfile(),
         this.loadRewards()
       ])
+      const userStats = results[0]
+      const planStats = results[1]
+      const userSettings = results[2]
+      const userProfile = results[3]
+      const rewardData = results[4]
 
       this.setData({
         loading: false,
@@ -578,7 +599,7 @@ Page({
       wx.showToast({ title: '继续打卡 30 天解锁成长数据', icon: 'none' })
       return
     }
-    wx.navigateTo({ url: '/pages/growth-data/growth-data' })
+    wx.navigateTo({ url: '/packageA/pages/growth-data/growth-data' })
   },
 
   /**
@@ -837,7 +858,7 @@ Page({
    * 使用帮助
    */
   showHelp() {
-    wx.showToast({ title: '点击底部 + 新建计划/圈子，卡片可直接打卡', icon: 'none' })
+    wx.showToast({ title: '点击底部 + 新建计划或开始番茄钟，卡片可直接打卡', icon: 'none' })
   },
 
   /**

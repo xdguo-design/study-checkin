@@ -11,6 +11,59 @@
   padding: 12rpx 28rpx;
 }
 
+/* ---------- 彩色 hero 顶栏（随当前主题色，参考原型橙色顶栏） ---------- */
+.hero-nav {
+  /* 抵消 container 的左右 padding，让渐变铺满屏宽 */
+  margin: 0 -32rpx 24rpx;
+  padding: 22rpx 32rpx 32rpx;
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  color: #ffffff;
+  position: relative;
+  /* 渐变通过 inline style 注入，这里兜底给一个柔和米色 */
+  background: linear-gradient(135deg, #B3A183, #8C7A5A);
+}
+.hero-nav::after {
+  /* 底部柔化，避免硬切到玻璃卡片 */
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1rpx;
+  height: 24rpx;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .06), transparent);
+  pointer-events: none;
+}
+.hero-btn {
+  width: 68rpx;
+  height: 68rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .22);
+  border: 1rpx solid rgba(255, 255, 255, .35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.hero-btn:active { opacity: .75; }
+/* hero 顶栏内的图标默认是深色描边，这里反色变白 */
+.hero-btn .icon-svg {
+  filter: brightness(0) invert(1);
+  opacity: .95;
+}
+.hero-title {
+  flex: 1;
+  text-align: center;
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #ffffff;
+  letter-spacing: 2rpx;
+  text-shadow: 0 2rpx 8rpx rgba(0, 0, 0, .12);
+}
+
 /* ---------- 问候条 ---------- */
 .greet { padding: 4rpx 4rpx 36rpx; }
 .greet .date { font-size: 24rpx; color: var(--text-body); margin-bottom: 12rpx; }
@@ -19,22 +72,14 @@
   font-weight: 700;
   color: var(--text-h1);
   letter-spacing: -1rpx;
-  display: flex;
-  align-items: center;
-  gap: 16rpx;
+  margin-top: 20rpx;
 }
-.hello-sun {
-  width: 44rpx;
-  height: 44rpx;
-  flex-shrink: 0;
-}
-.hello-sun .icon-svg { width: 44rpx; height: 44rpx; opacity: .75; }
 
 .weather-pill {
   display: inline-flex;
   align-items: center;
   gap: 12rpx;
-  margin-top: 20rpx;
+  margin-top: 8rpx;
   padding: 12rpx 28rpx;
   border-radius: 999rpx;
   background: rgba(255, 255, 255, .42);
@@ -49,6 +94,7 @@
 
 /* ---------- 进度环卡片 ---------- */
 .ring-card {
+  position: relative; /* 土豆 inline 模式的定位基准 */
   display: flex;
   align-items: center;
   gap: 32rpx;

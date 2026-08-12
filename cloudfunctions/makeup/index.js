@@ -162,6 +162,13 @@ exports.main = async (event, context) => {
 async function validateMakeup(openid, date, today) {
   // 1. 检查日期是否在允许范围内（过去 7 天）
   const daysDiff = daysBetween(date, today)
+  // daysBetween 取绝对值，需额外拒绝今天及未来日期（避免 abs 造成的绕过）
+  if (date >= today) {
+    return {
+      valid: false,
+      errMsg: '不能补卡今天或未来的日期'
+    }
+  }
   if (daysDiff <= 0) {
     return {
       valid: false,
@@ -298,22 +305,25 @@ async function updateUserStats(openid) {
       return newStats
     }
 
-    // 2. 计算总打卡天数（去重）
+    // 2. 计算总打卡天数（去重，排除未来预打卡，与其余统计口径一致）
+    const todayStr = getTodayDate()
     const checkinsRes = await db.collection('check_ins')
       .where({
         _openid: openid
       })
       .field({
-        date: true
+        date: true,
+        type: true
       })
       .get()
 
-    const dateSet = new Set(checkinsRes.data.map(c => c.date))
+    const validDates = (checkinsRes.data || []).filter(c => c.date && c.type !== 'pre' && c.date <= todayStr)
+    const dateSet = new Set(validDates.map(c => c.date))
     const totalDays = dateSet.size
 
     // 3. 更新年度热力图
     const yearHeatmap = {}
-    checkinsRes.data.forEach(c => {
+    validDates.forEach(c => {
       if (yearHeatmap[c.date]) {
         yearHeatmap[c.date]++
       } else {
@@ -355,20 +365,24 @@ async function updateUserStats(openid) {
  */
 async function calculateStreak(openid, today) {
   try {
-    // 获取所有打卡日期（去重）
+    // 获取所有打卡日期（去重），排除未来预打卡（type:'pre' / 晚于今天的日期），避免虚增连续
     const checkinsRes = await db.collection('check_ins')
       .where({
         _openid: openid
       })
       .field({
-        date: true
+        date: true,
+        type: true
       })
       .orderBy('date', 'desc')
       .limit(1000)
       .get()
 
+    // 只统计今天及以前、非预打卡的记录
+    const valid = (checkinsRes.data || []).filter(c => c.date && c.type !== 'pre' && c.date <= today)
+
     // 去重日期
-    const dateSet = new Set(checkinsRes.data.map(c => c.date))
+    const dateSet = new Set(valid.map(c => c.date))
     const dates = Array.from(dateSet).sort().reverse()
 
     if (dates.length === 0) {

@@ -318,7 +318,7 @@ describe('回归清单：第一性原理发现的偏差', () => {
     const files = [
       'pages/index/index.js',
       'pages/plans/plans.js',
-      'pages/plan-detail/plan-detail.js'
+      'packageA/pages/plan-detail/plan-detail.js'
     ]
     for (const f of files) {
       const src = fs.readFileSync(path.join(__dirname, '../miniprogram/' + f), 'utf8')
@@ -331,7 +331,7 @@ describe('回归清单：第一性原理发现的偏差', () => {
   })
 
   test('REG-3 quickCheckIn/confirmMakeup 对 tasks 缺失有兜底', () => {
-    const src = fs.readFileSync(path.join(__dirname, '../miniprogram/pages/plan-detail/plan-detail.js'), 'utf8')
+    const src = fs.readFileSync(path.join(__dirname, '../miniprogram/packageA/pages/plan-detail/plan-detail.js'), 'utf8')
     // 允许以下两种安全形态：
     //  - (plan.tasks || []).map(...)    空值兜底
     //  - plan && plan.tasks ? plan.tasks.map(...) : []   三元保护
@@ -345,5 +345,85 @@ describe('回归清单：第一性原理发现的偏差', () => {
       return true
     })
     expect(risky).toEqual([])
+  })
+
+  test('REG-4 任务 schema 全链路统一（name/type + task.id 约定）', () => {
+    // 4a. plan-edit 落库任务必须同时带通用字段 name/type（兼容 title/numeric）
+    const planEditSrc = fs.readFileSync(path.join(__dirname, '../miniprogram/packageA/pages/plan-edit/plan-edit.js'), 'utf8')
+    const taskBlock = planEditSrc.split('\n').filter(l => /name: title\.trim\(\)|type: numeric \?/.test(l))
+    expect(taskBlock.length).toBeGreaterThanOrEqual(2)
+
+    // 4b. index.js 读取任务必须兼容 name/title、type/numeric 两套字段，且优先使用落库 task.id
+    const indexSrc = fs.readFileSync(path.join(__dirname, '../miniprogram/pages/index/index.js'), 'utf8')
+    expect(indexSrc).toMatch(/task\.name == null \? \(task\.title == null \? '' : task\.title\) : task\.name/)
+    expect(indexSrc).toMatch(/task\.type \|\| \(task\.numeric \? 'number' : 'boolean'\)/)
+    expect(indexSrc).toMatch(/taskId = task\.id \|\| derivedId/)
+
+    // 4c. 详情页快速打卡/补卡/预打卡写入的 done_tasks 必须与今日页同一套 id（task.id）
+    const detailSrc = fs.readFileSync(path.join(__dirname, '../miniprogram/packageA/pages/plan-detail/plan-detail.js'), 'utf8')
+    expect(detailSrc).toMatch(/\.map\(t => t\.id\)\.filter\(Boolean\)/)
+
+    // 4d. 不允许再出现 picsum 外域兜底
+    for (const f of ['pages/index/index.js', 'pages/plans/plans.js', 'packageA/pages/plan-detail/plan-detail.js']) {
+      const src = fs.readFileSync(path.join(__dirname, '../miniprogram/' + f), 'utf8')
+      expect(src).not.toMatch(/picsum/)
+    }
+  })
+
+  test('REG-5 完成率/连续天数不被预打卡虚增', () => {
+    // 5a. 列表页完成率按“计划日 + 今天以前”口径（不再用 checkIns.length 当分子）
+    const plansSrc = fs.readFileSync(path.join(__dirname, '../miniprogram/pages/plans/plans.js'), 'utf8')
+    expect(plansSrc).toMatch(/c\.date && c\.date <= today/)
+    expect(plansSrc).toMatch(/if \(checkinSet\.has\(dateUtil\.formatDate\(current\)\)\) completed\+\+/)
+
+    // 5b. 三处云函数（checkin / stats-refresh / makeup）连续天数都排除 type:'pre' 与未来日期
+    for (const fn of ['checkin', 'stats-refresh', 'makeup']) {
+      const src = fs.readFileSync(path.join(__dirname, `../cloudfunctions/${fn}/index.js`), 'utf8')
+      expect(src).toMatch(/c\.type !== 'pre' && c\.date <= today/)
+    }
+
+    // 5c. 详情页预打卡走 db.add（type:'pre' 不入统计），快速打卡/补卡走云函数
+    const detailSrc = fs.readFileSync(path.join(__dirname, '../miniprogram/packageA/pages/plan-detail/plan-detail.js'), 'utf8')
+    expect(detailSrc).toMatch(/type: 'pre'/)
+    expect(detailSrc).toMatch(/name: 'makeup'/)
+    expect(detailSrc).toMatch(/name: 'checkin'/)
+    // 累计天数也不含预打卡
+    expect(detailSrc).toMatch(/c\.type !== 'pre'/)
+  })
+
+  test('REG-6 背景图与封面不再依赖外部域名', () => {
+    const themeSrc = fs.readFileSync(path.join(__dirname, '../miniprogram/utils/theme.js'), 'utf8')
+    expect(themeSrc).not.toMatch(/unsplash/)
+    expect(themeSrc).toMatch(/\/images\/bg\/mountain-mist\.svg/)
+  })
+
+  test('REG-7 番茄钟切页不清零进度，且奖励查询强制 _openid 过滤', () => {
+    const src = fs.readFileSync(path.join(__dirname, '../miniprogram/packageA/pages/pomodoro/pomodoro.js'), 'utf8')
+    // onShow 不应再调用 loadSettings（会把进行中的 remainingTime 重置回满格）
+    // 用函数级断言：onShow 函数体内不应出现 loadSettings 调用
+    const onShowBlock = src.match(/onShow:\s*function[\s\S]*?\n  },/)
+    expect(onShowBlock).toBeTruthy()
+    expect(onShowBlock[1] || onShowBlock[0]).not.toMatch(/this\.loadSettings\(\)/)
+    // 奖励发放查询必须带 _openid，避免多用户串号
+    expect(src).toMatch(/where:\s*\{\s*_openid:\s*openid,\s*grant_id:/)
+    expect(src).toMatch(/where:\s*\{\s*_openid:\s*openid\s*\},\s*limit:\s*1[\s\S]*rewards/)
+    // 任务关联名兼容 name/title 两套字段
+    expect(src).toMatch(/pickerSelectedTask\.name != null/)
+  })
+
+  test('REG-8 同桌接受邀请原子化（防双 accept 并发踢人）', () => {
+    const src = fs.readFileSync(path.join(__dirname, '../cloudfunctions/invite-deskmate/index.js'), 'utf8')
+    // 必须用 where 条件 update（含 status:'pending'）+ 检查 updated 数量，而非 doc(id).update
+    expect(src).toMatch(/status:\s*'pending'/)
+    expect(src).toMatch(/\.update\(\{[\s\S]*?openids:\s*\[invite\.inviter,\s*openid\]/)
+    expect(src).toMatch(/updateRes\.stats\.updated === 0/)
+  })
+
+  test('REG-9 circle-room 个人总结按日期字符串比较时间窗', () => {
+    const src = fs.readFileSync(path.join(__dirname, '../miniprogram/packageA/pages/circle-room/circle-room.js'), 'utf8')
+    // 修复后不再用 new Date(c.date) 与带时刻的 startAt/endAt 比较（会把当天打卡误过滤）
+    expect(src).not.toMatch(/new Date\(c\.date\)/)
+    // 改为字符串范围比较
+    expect(src).toMatch(/c\.date >= startDate && c\.date <= endDate/)
   })
 })

@@ -1,0 +1,112 @@
+<!--packageA/pages/deskmate/deskmate.wxml-->
+<!-- 同桌互督 · 玻璃拟态 + 莫兰迪 -->
+<view class="page-root" style="{{accentVars}}">
+  <view class="bg-layer" wx:if="{{bgUrl}}">
+    <image src="{{bgUrl}}" mode="aspectFill" />
+  </view>
+
+  <view class="container">
+    <view class="statusbar-spacer" style="height: {{statusBarHeight}}px;"></view>
+
+    <!-- 导航栏 -->
+    <view class="nav-bar">
+      <view class="nav-back" bindtap="goBack">
+        <view class="icon-svg" data-icon="back"></view>
+      </view>
+      <view class="nav-title">我的同桌</view>
+    </view>
+
+    <view class="page-scroll">
+
+      <!-- 加载状态 -->
+      <view wx:if="{{loading}}" class="loading-text">加载中...</view>
+
+      <!-- 无同桌状态 -->
+      <view wx:elif="{{deskmateStatus === 'none'}}" class="glass-card empty-state">
+        <view class="empty-icon">🤝</view>
+        <view class="empty-title">还没有同桌</view>
+        <view class="empty-desc">邀请一位好友成为学习同桌，互相监督、共同进步</view>
+        <button class="btn-accent quick-btn" bindtap="generateInvite">邀请新同桌</button>
+      </view>
+
+      <!-- 邀请中状态 -->
+      <view wx:elif="{{deskmateStatus === 'inviting' || deskmateStatus === 'pending'}}" class="glass-card empty-state">
+        <view class="empty-icon">📨</view>
+        <view class="empty-title">邀请已发送</view>
+        <view class="empty-desc">等待对方接受邀请...</view>
+        <button class="btn-ghost quick-btn" bindtap="generateInvite">重新邀请</button>
+      </view>
+
+      <!-- 已有同桌 -->
+      <view wx:elif="{{deskmateStatus === 'active'}}" class="deskmate-content">
+        <!-- 问候语 -->
+        <view class="greet">
+          <view class="hello">和小伙伴一起坚持 👫</view>
+        </view>
+
+        <!-- VS 对比卡片 -->
+        <view class="glass-card vs-card">
+          <view class="vs-row">
+            <view class="vs-side">
+              <view class="vs-ava" style="background:var(--accent-soft)">
+                <view class="icon-svg" data-icon="users"></view>
+              </view>
+              <view class="vs-name">我</view>
+              <view class="vs-val">{{myStats.todayCompleted || 0}}/{{myStats.todayTotal || 5}}</view>
+              <view class="vs-lbl">今日完成</view>
+            </view>
+            <view class="vs-mid">VS</view>
+            <view class="vs-side">
+              <view class="vs-ava" style="background:rgba(217,166,46,.2)">
+                <view class="icon-svg" data-icon="users"></view>
+              </view>
+              <view class="vs-name">{{deskmate.nickname || '同桌'}}</view>
+              <view class="vs-val" style="color:var(--ok-green)">{{deskmateStats.todayCompleted || 0}}/{{deskmateStats.todayTotal || 5}}</view>
+              <view class="vs-lbl">今日完成</view>
+            </view>
+          </view>
+
+          <!-- 连续统计 -->
+          <view class="vs-stats">
+            <view class="st">
+              <view class="stv">{{myStats.currentStreak || 0}}</view>
+              <view class="stl">我的连续</view>
+            </view>
+            <view class="st">
+              <view class="stv" style="color:var(--ok-green)">{{deskmateStats.currentStreak || 0}}</view>
+              <view class="stl">同桌连续</view>
+            </view>
+            <view class="st">
+              <view class="stv">{{likeStatus.hasLiked && likeStatus.receivedLike ? '👍' : '🤝'}}</view>
+              <view class="stl">{{likeStatus.hasLiked && likeStatus.receivedLike ? '已互赞' : '待互动'}}</view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 近 7 天对比 -->
+        <view class="section-head">
+          <text class="title">近 7 天对比</text>
+        </view>
+        <view class="glass-card week-card">
+          <view class="week-grid">
+            <!-- 表头：星期 -->
+            <view class="week-cell week-label"></view>
+            <view wx:for="{{weekDays}}" wx:key="*this" class="week-cell week-day-label">{{item}}</view>
+
+            <!-- 我的行 -->
+            <view class="week-cell week-label">我</view>
+            <view wx:for="{{weekComparison.myWeek}}" wx:for-index="idx" wx:key="idx" class="week-cell cal-day {{item ? 'done' : 'miss'}}">{{item ? '✓' : '✗'}}</view>
+
+            <!-- 同桌行 -->
+            <view class="week-cell week-label">{{deskmate.nickname || '同桌'}}</view>
+            <view wx:for="{{weekComparison.deskmateWeek}}" wx:for-index="idx" wx:key="idx" class="week-cell cal-day {{item ? 'done' : 'miss'}}">{{item ? '✓' : '✗'}}</view>
+          </view>
+        </view>
+
+        <!-- 操作按钮 -->
+        <button class="btn-accent quick-btn {{likeStatus.hasLiked ? 'liked' : ''}}" bindtap="likeDeskmate">{{likeStatus.hasLiked ? '已互赞 ✓' : '👍 给同桌点赞'}}</button>
+        <button class="btn-ghost quick-btn" style="margin-top:20rpx" bindtap="generateInvite">邀请新同桌</button>
+      </view>
+    </view>
+  </view>
+</view>

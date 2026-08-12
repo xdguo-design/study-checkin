@@ -15,3 +15,30 @@ npm-debug.log*
 # 快照 / 截图产物
 review-screenshots/
 snapshots/
+shots/
+shots-tab.png
+.pw-tmp/
+
+# ZCode 会话计划文件
+.zcode/plans/
+
+# 根目录散落的大资源（开发/预览用，不进小程序包）
+bg-young.png
+bg-young-preview.jpg
+bg-young.jpg
+lottie.min.js
+potato-data.js
+.patch3.js
+screenshot-review.js
+
+# 原型截图产物（tools/shot-*.js 生成，体积大，不入库）
+bean-prototype-hut.png
+bean-prototype-latest.png
+shots-tab.png
+
+# 根目录原型 HTML（开发预览用）
+bean-prototype.html
+habit-21days.html
+intro.html
+prototype*.html
+travel-hotel-prototype*.html

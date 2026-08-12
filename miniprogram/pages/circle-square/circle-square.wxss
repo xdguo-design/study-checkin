@@ -1,68 +1,48 @@
-/* pages/circle-square/circle-square.wxss - 圈子广场（玻璃拟态 + 莫兰迪） */
+/* pages/circle-square/circle-square.wxss - 我的自习列表（玻璃拟态 + 莫兰迪） */
 
 .loading-text { text-align: center; padding: 60rpx 0; color: var(--text-muted); font-size: 24rpx; }
-.empty-state { margin-top: 8rpx; }
+
+/* 顶部说明卡 */
+.page-hint {
+  padding: 18rpx 24rpx;
+  margin-bottom: 20rpx;
+  font-size: 22rpx;
+  color: var(--text-body);
+  line-height: 1.55;
+}
+
+.empty-state { margin-top: 8rpx; padding: 60rpx 28rpx; text-align: center; }
 .empty-icon { font-size: 72rpx; margin-bottom: 16rpx; }
 .empty-text { font-size: 24rpx; color: var(--text-muted); }
 
-/* ---------- 定位条 ---------- */
-.loc-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 20rpx 28rpx;
-  margin-bottom: 24rpx;
+/* 右上角 + 按钮：创建入口关闭态（灰显 + 不可点） */
+.nav-right .icon-btn.is-disabled {
+  opacity: .38;
+  pointer-events: none;
 }
-.loc-left { display: flex; align-items: center; gap: 12rpx; font-size: 24rpx; color: var(--text-h1); }
-.loc-left .icon-svg { width: 26rpx; height: 26rpx; }
-.loc-toggle {
-  font-size: 22rpx;
-  padding: 8rpx 24rpx;
-  border-radius: 999rpx;
-  background: rgba(255, 255, 255, .5);
-  color: var(--text-body);
-}
-.loc-toggle.on { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
 
-/* ---------- 圈子卡片 ---------- */
-.circle-list { padding-top: 4rpx; }
-.circle-card { padding: 28rpx; margin-bottom: 20rpx; }
-.cc-top { display: flex; align-items: center; gap: 16rpx; }
-.cc-icon {
-  width: 72rpx;
-  height: 72rpx;
-  border-radius: 24rpx;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.cc-icon-emoji { font-size: 32rpx; }
-.cc-name { font-size: 28rpx; font-weight: 600; color: var(--text-h1); flex: 1; }
-.cc-status { font-size: 18rpx; font-weight: 600; padding: 4rpx 16rpx; border-radius: 999rpx; }
-.cc-status.recruiting { background: rgba(217, 166, 46, .2); color: var(--warn-yellow); }
-.cc-status.ongoing { background: rgba(95, 168, 126, .2); color: var(--ok-green); }
-.cc-status.ended { background: rgba(255, 255, 255, .4); color: var(--text-muted); }
+/* 自习时段卡片 */
+.session-list { padding-top: 4rpx; }
+.session-card { padding: 28rpx; margin-bottom: 20rpx; }
+.sc-top { display: flex; align-items: center; gap: 16rpx; margin-bottom: 14rpx; }
+.sc-name { font-size: 30rpx; font-weight: 600; color: var(--text-h1); flex: 1; }
+.sc-status { font-size: 18rpx; font-weight: 600; padding: 4rpx 16rpx; border-radius: 999rpx; }
+.sc-status.recruiting { background: rgba(217, 166, 46, .2); color: var(--warn-yellow); }
+.sc-status.ongoing { background: rgba(95, 168, 126, .2); color: var(--ok-green); }
+.sc-status.ended { background: rgba(255, 255, 255, .4); color: var(--text-muted); }
 
-.cc-meta {
+.sc-meta {
   font-size: 22rpx;
   color: var(--text-body);
-  margin-top: 12rpx;
   display: flex;
   align-items: center;
   gap: 10rpx;
 }
-.cc-meta .icon-svg { width: 22rpx; height: 22rpx; }
+.sc-meta .icon-svg { width: 22rpx; height: 22rpx; }
 
-.cc-action {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 20rpx;
-}
-.cc-tag { font-size: 20rpx; color: var(--text-muted); }
-.cc-btn {
+.sc-intro {
+  margin-top: 12rpx;
   font-size: 22rpx;
-  padding: 12rpx 32rpx;
+  color: var(--text-muted);
+  line-height: 1.55;
 }
-.cc-btn.disabled { opacity: .6; }

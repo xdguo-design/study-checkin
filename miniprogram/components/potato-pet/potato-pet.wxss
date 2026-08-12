@@ -1,25 +1,21 @@
-/* 悬浮猫咪土豆：整个屏幕慢速爬行 */
+/* 悬浮猫咪土豆（静态图片）：固定位置，不游走 */
 .potato-wrap {
   position: fixed;
   left: 24rpx;
   top: 240rpx;
-  width: 160rpx;
-  height: 160rpx;
+  width: 96rpx;
+  height: 96rpx;
   z-index: 999;
-  animation: potato-wander 150s ease-in-out infinite;
 }
-.potato-canvas {
-  width: 160rpx;
-  height: 160rpx;
+/* inline 模式：钉在父卡片左上角（对齐原型：48px=96rpx，left -6px / top -26px） */
+.potato-wrap.inline {
+  position: absolute;
+  left: -12rpx;
+  top: -52rpx;
+  z-index: 5;
+}
+.potato-img {
+  width: 100%;
+  height: 100%;
   filter: drop-shadow(0 6rpx 12rpx rgba(0, 0, 0, 0.25));
-}
-
-@keyframes potato-wander {
-  0% { transform: translate(0, 0); }
-  18% { transform: translate(440rpx, 100rpx); }
-  36% { transform: translate(490rpx, 700rpx); }
-  55% { transform: translate(220rpx, 1000rpx); }
-  74% { transform: translate(20rpx, 800rpx); }
-  88% { transform: translate(60rpx, 380rpx); }
-  100% { transform: translate(0, 0); }
 }

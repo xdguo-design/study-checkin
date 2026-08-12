@@ -28,7 +28,7 @@
   --warn-orange: #FF6B35;
   --warn-red: #F85149;
   --ok-green: #5FA87E;
-  --flower: #E2555A;                 /* 土豆小屋货币：红花 */
+  --flower: #E2555A;                 /* 土豆小屋货币：毛线球（颜色保留红花色） */
   --radius: 16px;                    /* 32rpx */
   --radius-img: 16px;
   --shadow-card: 0 4px 12px rgba(0, 0, 0, .08);
@@ -676,7 +676,7 @@ textarea.form-input { height: 72px; padding: 12px 16px; border-radius: 16px; res
 
 /* ============================================================
    土豆小屋 · 悬浮土豆（辅助宠物，不占页面位置）
-   土豆会在整个屏幕晃悠；点击土豆进入小屋
+   固定位置不游走（对齐小程序 potato-pet 最新实现）；点击土豆进入小屋
    ============================================================ */
 /* 土豆形象 */
 .potato-svg { width: 100%; height: auto; display: block; }
@@ -717,24 +717,29 @@ textarea.form-input { height: 72px; padding: 12px 16px; border-radius: 16px; res
 .potato.mode-sad .eye-tear { animation: tearDrop 1.6s ease-in-out infinite; }
 .potato.mode-rest { animation: walkShuffle 3s ease-in-out infinite; }
 
-/* 悬浮土豆（全屏慢速爬行） */
+/* 悬浮土豆（固定坐在"今日任务"进度环顶部，随内容滚动；外层土豆完全静态） */
 .potato-float {
-  position: absolute; z-index: 45; width: 76px; height: 76px;
-  left: 20px; top: 120px; cursor: pointer;
-  animation: wanderPath 150s ease-in-out infinite;
+  position: absolute; z-index: 45; width: 50px; height: 50px;
+  left: 22px; top: 178px; cursor: pointer;
 }
 .potato-float svg {
   width: 100%; height: 100%; display: block;
   filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .28));
 }
-@keyframes wanderPath {
-  0% { transform: translate(0, 0); }
-  18% { transform: translate(220px, 60px); }
-  36% { transform: translate(242px, 380px); }
-  55% { transform: translate(110px, 545px); }
-  74% { transform: translate(10px, 430px); }
-  88% { transform: translate(32px, 210px); }
-  100% { transform: translate(0, 0); }
+/* 外层悬浮土豆：强制关闭所有动画（不再咕涌 / 摇晃 / 爬行） */
+.potato-float .potato,
+.potato-float .potato *,
+.potato-float .sprout,
+.potato-float .hp-arm-l,
+.potato-float .hp-arm-r,
+.potato-float .hp-foot-l,
+.potato-float .hp-foot-r,
+.potato-float .hp-knit,
+.potato-float .hp-yarn,
+.potato-float .sock-l,
+.potato-float .sock-r,
+.potato-float .eye-tear {
+  animation: none !important;
 }
 /* 咕涌爬行：像小宝宝一样前扑后仰 + 身体挤压拉伸 + 脑袋点动 + 手脚交替往前蹬 */
 .potato.mode-idle { animation: babyCrawl 2.2s ease-in-out infinite; }
@@ -768,8 +773,8 @@ textarea.form-input { height: 72px; padding: 12px 16px; border-radius: 16px; res
 }
 .rs-floor.has-rug { background: linear-gradient(180deg, #D7B38A, #C79C6E); }
 .rs-rug {
-  position: absolute; left: 50%; top: 58%; margin-left: -66px;
-  width: 132px; height: 48px; border-radius: 50%; z-index: 2;
+  position: absolute; left: 50%; top: 60%; margin-left: -50px;
+  width: 100px; height: 38px; border-radius: 50%; z-index: 2;
   background: radial-gradient(#F2D5C9, #E7B49E);
   border: 3px dashed #D98D5F;
   animation: furniPop .5s cubic-bezier(.34, 1.56, .64, 1);
@@ -778,18 +783,18 @@ textarea.form-input { height: 72px; padding: 12px 16px; border-radius: 16px; res
   position: absolute; filter: drop-shadow(0 3px 4px rgba(0,0,0,.18));
   animation: furniPop .5s cubic-bezier(.34, 1.56, .64, 1);
 }
-.rs-window { left: 10%; top: 14%; font-size: 42px; }
-.rs-clock { right: 12%; top: 10%; font-size: 30px; }
-.rs-shelf { right: 7%; bottom: 14%; font-size: 42px; }
-.rs-sofa { left: 6%; bottom: 10%; font-size: 46px; }
-.rs-lamp { left: 30%; bottom: 8%; font-size: 38px; }
-.rs-plant { right: 32%; bottom: 8%; font-size: 40px; }
-.rs-teddy { right: 5%; bottom: 18%; font-size: 36px; }
+.rs-window { left: 8%;  top: 12%; font-size: 42px; }            /* 飘窗：左上墙 */
+.rs-clock { right: 14%; top: 8%;  font-size: 28px; }            /* 挂钟：右上墙更靠边 */
+.rs-shelf { right: 8%; top: 40%; font-size: 34px; }             /* 收纳架：右墙中下（与挂钟水平错开） */
+.rs-sofa { left: 2%;  bottom: 6%;  font-size: 42px; }           /* 沙发：左下地板最角落 */
+.rs-lamp { left: 22%; bottom: 38%; font-size: 28px; }           /* 落地灯：左下墙脚右侧（避开沙发） */
+.rs-plant { right: 12%; bottom: 34%; font-size: 30px; }         /* 绿植：右下墙脚（避开土豆与地毯） */
+.rs-teddy { right: 2%; bottom: 6%; font-size: 30px; }           /* 土豆熊：右下地板最角落 */
 .rs-pet { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); width: 110px; height: 110px; z-index: 3; }
 .rs-pet svg { width: 100%; height: 100%; display: block; }
 /* 小屋里睡觉的猫：完整显示整只猫，静止趴着，缓慢呼吸 */
 .rs-pet-sleep {
-  width: 150px; height: 150px; bottom: 10px;
+  width: 116px; height: 116px; bottom: 74px;
   filter: drop-shadow(0 6px 8px rgba(0,0,0,.2));
   animation: catSleep 4.2s ease-in-out infinite;
 }
@@ -854,7 +859,7 @@ textarea.form-input { height: 72px; padding: 12px 16px; border-radius: 16px; res
       </span>
     </div>
 
-    <!-- 悬浮猫咪土豆（辅助宠物，整个屏幕晃悠，点击进入小屋） -->
+    <!-- 悬浮猫咪土豆（辅助宠物，固定位置不游走，点击进入小屋） -->
     <div class="potato-float" id="potato" onclick="switchTab('hut')" title="点我进小屋 🐱"></div>
 
     <div class="content">
@@ -1186,7 +1191,7 @@ textarea.form-input { height: 72px; padding: 12px 16px; border-radius: 16px; res
         <div id="hutScene"></div>
         <div class="room-progress"><span class="rp-txt">小屋完成度</span><div class="rp-bar"><i id="hutProgressBar" style="width:11%"></i></div><span class="rp-txt" id="hutProgressTxt">1/9</span></div>
         <div class="room-empty" id="hutEmptyHint">小屋还空空的，给土豆添点家具吧 🐱</div>
-        <div class="section-head"><span class="title">家具商店</span><span class="more" style="color:var(--flower)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px"><circle cx="12" cy="7.2" r="2.7"/><circle cx="7.5" cy="11.3" r="2.7"/><circle cx="16.5" cy="11.3" r="2.7"/><circle cx="9.6" cy="15.5" r="2.7"/><circle cx="14.4" cy="15.5" r="2.7"/><circle cx="12" cy="12" r="1.5"/></svg><span id="hutSocks">128</span> 可用</span></div>
+        <div class="section-head"><span class="title">家具商店</span><span class="more" style="color:var(--flower)" id="hutCoinHead"></span></div>
         <div class="shop-grid" id="hutShopGrid"></div>
       </div>
 
@@ -1569,7 +1574,7 @@ var state = {
 };
 
 /* 土豆小屋独立钱包（原型演示数据） */
-state.hut = { socks: 128, furniture: ['rug'] };
+state.hut = { socks: 128, furniture: ['rug','clock','plant','teddy','lamp','shelf','wallpaper','sofa','window'] };
 state.potatoMode = 'auto';
 
 state.edTasks = ['默认任务 1 个'];
@@ -2443,8 +2448,10 @@ function toggleAddPopup() {
 /* ============================================================
    土豆小屋 · 悬浮土豆（辅助宠物）
    ============================================================ */
+/* 小屋货币图标（毛线球）—— 所有价格 / 余额统一引用 */
+var HUT_COIN_SVG = '<svg viewBox="0 0 512 512" fill="currentColor" style="width:11px;height:11px"><path d="M338.6 27.83c-8.1-.03-14.8 2.23-20.9 6.37c-19.1 12.88-32.9 49.62-39.4 103.4l10.7 9c15.1-43.5 29.9-88.7 57.2-118.14c-2.7-.42-5.2-.63-7.6-.63m27.3 6.7C338.2 60.14 321.3 109.5 303.8 159l10.8 9.1c11.2-24 22.3-49.1 35.1-71.07c11.5-19.85 24.5-37.4 41.2-48.43c-9.1-6.1-17.4-10.75-25-14.07m40.8 25.68c-15.2 7.85-28.7 24.06-41 45.09c26.3-16.06 44.7-24.41 59.7-29.18c-3.3-3.05-6.8-6.16-10.6-9.33c-2.7-2.31-5.4-4.49-8.1-6.58m33.4 30.48c-19 4.43-42.7 14.21-91.3 46.91c-3.3 6.7-6.4 13.5-9.6 20.3c39.6-19 81.7-41.1 119.1-43.4c-4.3-7.3-10.3-15.29-18.2-23.81m24.8 41.71c-6 0-12.5.9-19.4 2.4c-7.4 9-12.5 21.3-15 33.7c-1.5 7.1-2 14.3-1.9 20.7c18.1-10.2 30.1-21.1 35.1-32.4c3.4-7.5 4.3-15.3 2.1-24.4zm-45 9.9c-9.4 3.4-19.3 7.5-29.4 11.9c-10.4 20.1-14.8 39.9-15.2 57.2c13.2-4.2 25.1-8.7 35.7-13.4c-1.2-10-.6-21.4 1.8-33.1c1.5-7.6 3.9-15.2 7.1-22.6M269.8 154l-19.3 23l84.2 70.7l19.3-23zm96.3 11.3c-11.8 5.5-23.6 11.1-35.3 16.4l26.9 22.5c.9-12.4 3.6-25.5 8.4-38.9m-127.2 25.5l-50.1 59.7l84.3 70.7l50.1-59.7zm178.3 24.6c-10.4 4.5-21.9 8.7-34.2 12.6c8.2.9 18.7 2.4 29.4 4.8c11.2 2.5 22.4 6.2 30.3 10.6c7.9 4.5 11.8 9.1 12.4 13.7v.1c.8 6.3-.4 10.8-3.2 15.2s-7.6 8.7-14.1 12.8c-13.2 8-33.1 14.5-53.7 21c-20.5 6.6-41.8 13.1-58.8 22.9c-17 9.9-30.6 24.7-30.3 45.1c.2 19.1 11.8 35.5 27.1 49.2s34.8 25.3 54.2 34.9c38.8 19.1 77.2 30.3 77.2 30.3l5-17.2s-37.2-10.9-74.2-29.3c-18.5-9.1-36.9-20.2-50.2-32.1c-13.3-12-20.9-24.3-21.1-36c-.2-12.8 7.1-21 21.3-29.3c14.3-8.2 34.7-14.8 55.3-21.3s41.4-13 57.6-22.9c8-4.9 15.1-10.8 19.9-18.5c4.9-7.6 7.1-17.1 5.8-27.1c-1.6-12.5-10.8-21.2-21.3-27.2c-10.2-5.8-22.4-9.5-34.4-12.3m-239.9 48.9l-19.3 23l84.2 70.7l19.3-23zm-40.6 36.3c-13.2 4.2-25.2 8.7-35.7 13.4c1.2 10 .6 21.4-1.83 33.1c-1.55 7.6-3.88 15.3-7.14 22.6c9.47-3.4 19.37-7.5 29.47-11.9c10.4-20.1 14.8-39.9 15.2-57.2m17.6 7.2c-.9 12.4-3.6 25.5-8.4 38.9c11.8-5.5 23.6-11.1 35.2-16.4l-5.2-4.4zm-70.85 15c-18.08 10.2-30.14 21.1-35.17 32.4c-3.35 7.5-4.27 15.3-2.07 24.4c6.27.1 13.1-.8 20.37-2.4c7.37-9 12.44-21.3 14.96-33.7c1.47-7.1 2.03-14.3 1.91-20.7m113.95 21.1c-11.2 24-22.3 49.1-35.1 71.1c-11.5 19.8-24.5 37.3-41.1 48.4c9 6.1 17.3 10.7 24.9 14.1c27.7-25.6 44.6-75 62.1-124.5zm-24.6 10.2c-39.6 19-81.77 41.1-119.05 43.4c4.28 7.3 10.29 15.3 18.15 23.8c19.08-4.4 42.7-14.3 91.3-46.9c3.3-6.7 6.4-13.5 9.6-20.3m50.2 11.3c-15.1 43.5-29.9 88.7-57.2 118.1c11.6 1.9 20.5-.3 28.5-5.7c19.1-12.9 32.9-49.6 39.4-103.4zm-76.7 41.3c-26.3 16.1-44.7 24.4-59.73 29.1c3.35 3.1 6.88 6.2 10.67 9.4c2.75 2.3 5.46 4.5 8.06 6.6c15.2-7.9 28.7-24 41-45.1"/></svg>';
 var HUT_FURNITURE = [
-  { id: 'rug',       name: '彩虹地毯',  icon: '🧶', price: 30 },
+  { id: 'rug',       name: '彩虹地毯',  icon: '<img src="https://api.iconify.design/mdi:carpet.svg?color=%23E2555A" alt="地毯" style="width:30px;height:30px;display:block;margin:0 auto" onerror="this.replaceWith(document.createTextNode(\'🧶\'))">', price: 30 },
   { id: 'clock',     name: '圆点挂钟',  icon: '🕰️', price: 20 },
   { id: 'plant',     name: '小绿植',    icon: '🪴', price: 25 },
   { id: 'teddy',     name: '土豆熊',    icon: '🧸', price: 35 },
@@ -2588,17 +2595,18 @@ function renderHut() {
   $('hutProgressBar').style.width = pct + '%';
   $('hutProgressTxt').textContent = f.length + '/' + HUT_FURNITURE.length;
   $('hutEmptyHint').style.display = f.length === 0 ? 'block' : 'none';
+  $('hutCoinHead').innerHTML = HUT_COIN_SVG + '<span id="hutSocks"></span> 可用';
   $('hutSocks').textContent = state.hut.socks;
   $('hutShopGrid').innerHTML = HUT_FURNITURE.map(function (item) {
     var owned = f.indexOf(item.id) > -1;
     var can = state.hut.socks >= item.price;
     var btn = owned
       ? '<span class="si-tag owned">已拥有</span>'
-      : '<button class="si-btn' + (can ? '' : ' disabled') + '" onclick="buyHutFurniture(\'' + item.id + '\')">' + (can ? '购买' : '红花不足') + '</button>';
+      : '<button class="si-btn' + (can ? '' : ' disabled') + '" onclick="buyHutFurniture(\'' + item.id + '\')">' + (can ? '购买' : '毛线不足') + '</button>';
     return '<div class="shop-item glass-card">'
       + '<div class="si-emoji">' + item.icon + '</div>'
       + '<div class="si-name">' + item.name + '</div>'
-      + '<div class="si-price"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:11px;height:11px"><circle cx="12" cy="7.2" r="2.7"/><circle cx="7.5" cy="11.3" r="2.7"/><circle cx="16.5" cy="11.3" r="2.7"/><circle cx="9.6" cy="15.5" r="2.7"/><circle cx="14.4" cy="15.5" r="2.7"/><circle cx="12" cy="12" r="1.5"/></svg> ' + item.price + '</div>'
+      + '<div class="si-price">' + HUT_COIN_SVG + ' ' + item.price + '</div>'
       + btn + '</div>';
   }).join('');
 }
@@ -2606,7 +2614,7 @@ function buyHutFurniture(id) {
   var item = HUT_FURNITURE.filter(function (x) { return x.id === id; })[0];
   if (!item) return;
   if (state.hut.furniture.indexOf(id) > -1) { showTip('这件家具已经在屋里啦'); return; }
-  if (state.hut.socks < item.price) { showTip('红花不够啦，去番茄钟攒一点 🌸'); return; }
+  if (state.hut.socks < item.price) { showTip('毛线不够啦，去番茄钟攒一点 🧶'); return; }
   state.hut.socks -= item.price;
   state.hut.furniture.push(id);
   var rtSub = document.querySelector('#rewardToast .rt-sub');

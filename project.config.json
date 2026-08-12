@@ -3,7 +3,80 @@
   "miniprogramRoot": "miniprogram/",
   "cloudfunctionRoot": "cloudfunctions/",
   "packOptions": {
-    "ignore": [],
+    "ignore": [
+      {
+        "value": "shots",
+        "type": "folder"
+      },
+      {
+        "value": "review-screenshots",
+        "type": "folder"
+      },
+      {
+        "value": ".pw-tmp",
+        "type": "folder"
+      },
+      {
+        "value": "node_modules",
+        "type": "folder"
+      },
+      {
+        "value": "bg-young.png",
+        "type": "file"
+      },
+      {
+        "value": "bg-young-preview.jpg",
+        "type": "file"
+      },
+      {
+        "value": "potato-data.js",
+        "type": "file"
+      },
+      {
+        "value": "lottie.min.js",
+        "type": "file"
+      },
+      {
+        "value": "icons",
+        "type": "folder"
+      },
+      {
+        "value": "cdn-assets",
+        "type": "folder"
+      },
+      {
+        "value": "bg-young.jpg",
+        "type": "file"
+      },
+      {
+        "value": "bean-prototype-hut.png",
+        "type": "file"
+      },
+      {
+        "value": "bean-prototype-latest.png",
+        "type": "file"
+      },
+      {
+        "value": "shots-tab.png",
+        "type": "file"
+      },
+      {
+        "value": "tests",
+        "type": "folder"
+      },
+      {
+        "value": "tools",
+        "type": "folder"
+      },
+      {
+        "value": ".agents",
+        "type": "folder"
+      },
+      {
+        "value": ".zcode",
+        "type": "folder"
+      }
+    ],
     "include": []
   },
   "setting": {
@@ -46,7 +119,8 @@
     "localPlugins": false,
     "disableUseStrict": false,
     "useCompilerPlugins": false,
-    "condition": false
+    "condition": false,
+    "bigPackageSizeSupport": true
   },
   "compileType": "miniprogram",
   "libVersion": "2.32.3",

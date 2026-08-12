@@ -25,16 +25,18 @@ App({
   // 异步初始化云开发（不阻塞 onLaunch）
   _initCloudAsync: function(envId) {
     // 使用 Promise 但不 await，让首页先渲染
-    Promise.resolve().then(() => {
-      wx.cloud.init({
-        env: envId,
-        traceUser: true,
-      })
-      this.globalData.cloudReady = true
+    // ⚠️ wx.cloud.init 必须同步执行：cloud:// 协议的图片在页面渲染时即开始解析，
+    //    若 init 被异步延后（如包在 Promise.then 里），SCL（云服务层）尚未就绪会导致
+    //    console 报 "invalid init scl: init before tap"，且 cloud:// 图片全部加载失败（空白）。
+    //    init 本身极快不会阻塞首屏；openid 预热与 seed 演示数据仍保持异步不阻塞。
+    wx.cloud.init({
+      env: envId,
+      traceUser: true,
+    })
+    this.globalData.cloudReady = true
 
-      // 预热 openid（缓存到 utils/db.js 中，后续查询直接命中）
-      return this.getOpenid()
-    }).then(openid => {
+    // 预热 openid（缓存到 utils/db.js 中，后续查询直接命中）+ 首次 seed，均不阻塞 onLaunch
+    this.getOpenid().then(openid => {
       this.globalData.openid = openid
       // 首次启动自动生成演示数据（幂等，仅一次）
       this._maybeSeedDemoData()

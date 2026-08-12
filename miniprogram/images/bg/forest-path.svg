@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 1600" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#D8DFC6"/>
+<stop offset="1" stop-color="#9CAE92"/>
+</linearGradient>
+<radialGradient id="light" cx=".5" cy=".22" r=".55">
+<stop offset="0" stop-color="#F4EFD6" stop-opacity=".55"/>
+<stop offset="1" stop-color="#F4EFD6" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<rect width="750" height="1600" fill="url(#g)"/>
+<rect width="750" height="1600" fill="url(#light)"/>
+<path d="M260 1600 L 360 700 L 390 700 L 490 1600 Z" fill="#E6D8B4" opacity=".78"/>
+<path d="M340 1600 L 380 820 L 370 820 L 410 1600 Z" fill="#C7A77A" opacity=".55"/>
+<g fill="#6E8567">
+<rect x="40" y="780" width="44" height="820"/>
+<rect x="100" y="860" width="38" height="740"/>
+<rect x="170" y="940" width="36" height="660"/>
+<rect x="640" y="820" width="42" height="780"/>
+<rect x="690" y="900" width="36" height="700"/>
+<rect x="580" y="980" width="40" height="620"/>
+</g>
+<g fill="#5A7253" opacity=".85">
+<circle cx="62" cy="780" r="68"/>
+<circle cx="120" cy="860" r="58"/>
+<circle cx="190" cy="940" r="50"/>
+<circle cx="660" cy="820" r="64"/>
+<circle cx="710" cy="900" r="56"/>
+<circle cx="600" cy="980" r="58"/>
+</g>
+<g fill="#7E9776">
+<circle cx="62" cy="760" r="50"/>
+<circle cx="120" cy="850" r="42"/>
+<circle cx="190" cy="930" r="38"/>
+<circle cx="660" cy="800" r="46"/>
+<circle cx="710" cy="890" r="42"/>
+<circle cx="600" cy="970" r="42"/>
+</g>
+<g fill="#F4EFC9" opacity=".6">
+<circle cx="220" cy="380" r="44"/>
+<circle cx="500" cy="300" r="56"/>
+<circle cx="380" cy="220" r="36"/>
+<circle cx="600" cy="500" r="28"/>
+<circle cx="160" cy="540" r="22"/>
+</g>
+</svg>

@@ -1,0 +1,64 @@
+<!--packageA/pages/circle-create/circle-create.wxml-->
+<!-- 新建个人自习时段 · 玻璃拟态 + 莫兰迪（v1.4：最简化表单） -->
+<view class="page-root" style="{{accentVars}}">
+  <view class="bg-layer" wx:if="{{bgUrl}}">
+    <image src="{{bgUrl}}" mode="aspectFill" />
+  </view>
+
+  <view class="container">
+    <view class="statusbar-spacer" style="height: {{statusBarHeight}}px;"></view>
+
+    <view class="nav-bar">
+      <view class="nav-back" bindtap="goBack">
+        <view class="icon-svg" data-icon="back"></view>
+      </view>
+      <view class="nav-title">新建自习时段</view>
+    </view>
+
+    <view class="page-hint glass-card">
+      <text>创建一个属于你的学习时段，到点自动结束。私人记录，他人不可见。</text>
+    </view>
+
+    <view class="form-section">
+      <view class="label">时段名称</view>
+      <input class="input-ph" placeholder="例如：晚间英语自习" value="{{name}}" maxlength="20" bindinput="onNameInput" />
+      <view class="char-count">{{name.length}}/20</view>
+    </view>
+
+    <view class="form-section">
+      <view class="label">时间窗</view>
+      <view class="time-row">
+        <view class="time-item">
+          <view class="time-label">开始</view>
+          <picker mode="date" value="{{startDate}}" bindchange="onStartDateChange">
+            <view class="picker">{{startDate || '选择日期'}}</view>
+          </picker>
+          <picker mode="time" value="{{startTime}}" bindchange="onStartTimeChange">
+            <view class="picker">{{startTime || '选择时间'}}</view>
+          </picker>
+        </view>
+        <view class="time-arrow">→</view>
+        <view class="time-item">
+          <view class="time-label">结束</view>
+          <picker mode="date" value="{{endDate}}" bindchange="onEndDateChange">
+            <view class="picker">{{endDate || '选择日期'}}</view>
+          </picker>
+          <picker mode="time" value="{{endTime}}" bindchange="onEndTimeChange">
+            <view class="picker">{{endTime || '选择时间'}}</view>
+          </picker>
+        </view>
+      </view>
+      <view class="duration-tip">{{durationText || '时长限 15 分钟 - 8 小时'}}</view>
+    </view>
+
+    <view class="form-section">
+      <view class="label">备注（选填）</view>
+      <textarea class="textarea-fill" placeholder="写下这一次的计划…" value="{{intro}}" maxlength="100" bindinput="onIntroInput" />
+      <view class="char-count">{{intro.length}}/100</view>
+    </view>
+
+    <button class="submit-btn {{submitting ? 'disabled' : ''}}" bindtap="onSubmit" disabled="{{submitting}}">
+      {{submitting ? '创建中...' : '创建'}}
+    </button>
+  </view>
+</view>

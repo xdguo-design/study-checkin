@@ -1,0 +1,168 @@
+/* packageA/pages/circle-room/circle-room.wxss - 个人自习时段（玻璃拟态 + 莫兰迪，v1.4：移除社交元素） */
+.container {
+  padding: 0 32rpx 120rpx;
+  position: relative;
+  z-index: 1;
+}
+.loading-state { text-align: center; padding: 120rpx 0; color: var(--text-muted); font-size: 24rpx; }
+
+/* ---------- 通用 ---------- */
+.circle-cover {
+  border-radius: 32rpx;
+  padding: 48rpx 40rpx;
+  margin-bottom: 24rpx;
+}
+.cc-status {
+  display: inline-block;
+  background: rgba(255, 255, 255, .88);
+  color: #111;
+  font-size: 20rpx;
+  font-weight: 600;
+  padding: 6rpx 20rpx;
+  border-radius: 999rpx;
+}
+.cc-name { font-size: 44rpx; font-weight: 700; color: #fff; margin-top: 20rpx; }
+.cc-topic { font-size: 24rpx; color: rgba(255, 255, 255, .9); margin-top: 8rpx; }
+
+.save-btn {
+  width: 100%;
+  padding: 26rpx;
+  border-radius: 999rpx;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: none;
+  font-size: 30rpx;
+  font-weight: 600;
+}
+.save-btn::after { border: none; }
+.save-btn-bar { margin-top: 32rpx; }
+.archive-btn { background: rgba(255, 255, 255, .4); color: var(--text-h1); border: 1rpx solid var(--glass-border); }
+
+/* ---------- 进行中：倒计时卡 ---------- */
+.ongoing-section { padding-top: 8rpx; }
+.countdown-card {
+  padding: 36rpx 32rpx;
+  margin-bottom: 24rpx;
+  text-align: center;
+}
+.cc-label { font-size: 24rpx; color: var(--text-body); }
+.cc-time {
+  font-size: 84rpx;
+  font-weight: 700;
+  color: var(--text-h1);
+  font-feature-settings: "tnum";
+  letter-spacing: 2rpx;
+  margin-top: 12rpx;
+}
+.cc-range { font-size: 22rpx; color: var(--text-muted); margin-top: 12rpx; }
+
+.tips-card { padding: 24rpx 28rpx; margin-bottom: 24rpx; }
+.tips-title { font-size: 26rpx; font-weight: 600; color: var(--text-h1); margin-bottom: 12rpx; }
+.tips-item { font-size: 22rpx; color: var(--text-body); line-height: 1.7; }
+
+/* ---------- 已结束：个人总结 ---------- */
+.summary-section { padding-top: 8rpx; }
+.summary-hero {
+  background: linear-gradient(135deg, var(--accent), var(--accent-soft));
+  border-radius: 32rpx;
+  padding: 56rpx 40rpx;
+  text-align: center;
+  margin-bottom: 24rpx;
+}
+.sh-emoji { font-size: 72rpx; }
+.sh-text { font-size: 24rpx; color: var(--text-body); margin-top: 12rpx; }
+.sh-num { font-size: 56rpx; font-weight: 700; color: var(--text-h1); margin-top: 8rpx; }
+.sh-sub { font-size: 22rpx; color: var(--text-muted); margin-top: 8rpx; }
+
+.end-card { padding: 24rpx 28rpx; }
+.ec-row { display: flex; align-items: flex-start; gap: 16rpx; padding: 12rpx 0; font-size: 24rpx; }
+.ec-label { color: var(--text-muted); width: 100rpx; flex-shrink: 0; }
+.ec-value { color: var(--text-h1); flex: 1; word-break: break-all; }
+
+/* ---------- 即将开始：信息卡 ---------- */
+.waiting-section { padding-top: 8rpx; }
+.info-card { padding: 24rpx 28rpx; margin-bottom: 24rpx; }
+.ic-row { display: flex; align-items: flex-start; gap: 16rpx; padding: 12rpx 0; font-size: 24rpx; }
+.ic-label { color: var(--text-muted); width: 130rpx; flex-shrink: 0; }
+.ic-value { color: var(--text-h1); flex: 1; word-break: break-all; }
+
+/* ---------- 快捷打卡弹层 ---------- */
+.form-label { font-size: 24rpx; font-weight: 600; color: var(--text-body); margin: 28rpx 0 16rpx; }
+.task-check {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  padding: 22rpx 26rpx;
+  background: rgba(0, 0, 0, .04);
+  border-radius: 26rpx;
+  margin-bottom: 16rpx;
+}
+.tc-check {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 14rpx;
+  border: 3rpx solid var(--text-muted);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tc-check .icon-svg { width: 24rpx; height: 24rpx; }
+.task-check.checked .tc-check { background: var(--ok-green); border-color: var(--ok-green); }
+.task-check.checked .tc-check .icon-svg { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M4 12l5 5L20 7'/></svg>"); }
+.tc-text { flex: 1; font-size: 26rpx; color: var(--text-h1); }
+.task-check.checked .tc-text { color: var(--text-muted); text-decoration: line-through; }
+
+.tc-step { display: flex; align-items: center; gap: 8rpx; }
+.step-btn {
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: 16rpx;
+  background: var(--glass-strong);
+  border: 1rpx solid var(--glass-border);
+  color: var(--text-h1);
+  font-size: 34rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.step-input {
+  width: 88rpx;
+  height: 52rpx;
+  border-radius: 16rpx;
+  background: rgba(255, 255, 255, .6);
+  border: 1rpx solid var(--glass-border);
+  text-align: center;
+  font-size: 26rpx;
+  color: var(--text-h1);
+  padding: 0;
+}
+.tc-unit { font-size: 20rpx; color: var(--text-muted); }
+
+.mood-selector { display: flex; gap: 16rpx; }
+.mood-item {
+  flex: 1;
+  padding: 24rpx 4rpx 20rpx;
+  border-radius: 28rpx;
+  background: rgba(0, 0, 0, .04);
+  border: 3rpx solid transparent;
+  text-align: center;
+}
+.mood-item.selected { border-width: 3rpx; }
+.mood-emoji { display: block; font-size: 40rpx; }
+.mood-label { display: block; font-size: 20rpx; color: var(--text-muted); margin-top: 8rpx; }
+
+.note-box {
+  background: rgba(255, 255, 255, .6);
+  border: 1rpx solid var(--glass-border);
+  border-radius: 24rpx;
+  padding: 20rpx 24rpx;
+  font-size: 26rpx;
+  width: 100%;
+  height: 160rpx;
+  box-sizing: border-box;
+}
+.save-btn.disabled { opacity: .6; }

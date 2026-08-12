@@ -1,0 +1,6 @@
+{
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "potato-pet": "/components/potato-pet/potato-pet"
+  }
+}

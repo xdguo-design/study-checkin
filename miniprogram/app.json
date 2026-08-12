@@ -3,18 +3,26 @@
     "pages/index/index",
     "pages/plans/plans",
     "pages/tab-add/tab-add",
-    "pages/plan-edit/plan-edit",
-    "pages/plan-detail/plan-detail",
-    "pages/deskmate/deskmate",
     "pages/circle-square/circle-square",
-    "pages/circle-create/circle-create",
-    "pages/circle-room/circle-room",
-    "pages/profile/profile",
-    "pages/pomodoro/pomodoro",
-    "pages/pomodoro-settings/pomodoro-settings",
-    "pages/pomodoro-stats/pomodoro-stats",
-    "pages/pomodoro-rest/pomodoro-rest",
-    "pages/growth-data/growth-data"
+    "pages/profile/profile"
+  ],
+  "subpackages": [
+    {
+      "root": "packageA",
+      "pages": [
+        "pages/plan-edit/plan-edit",
+        "pages/plan-detail/plan-detail",
+        "pages/deskmate/deskmate",
+        "pages/circle-create/circle-create",
+        "pages/circle-room/circle-room",
+        "pages/pomodoro/pomodoro",
+        "pages/pomodoro-settings/pomodoro-settings",
+        "pages/pomodoro-stats/pomodoro-stats",
+        "pages/pomodoro-rest/pomodoro-rest",
+        "pages/growth-data/growth-data",
+        "pages/potato-house/potato-house"
+      ]
+    }
   ],
   "window": {
     "backgroundTextStyle": "dark",
@@ -43,7 +51,7 @@
       },
       {
         "pagePath": "pages/circle-square/circle-square",
-        "text": "圈子"
+        "text": "自习"
       },
       {
         "pagePath": "pages/profile/profile",
@@ -57,8 +65,8 @@
   "cloud": true,
   "permission": {
     "scope.userLocation": {
-      "desc": "用于查找附近的打卡圈子（晨跑、爬山等线下活动）"
+      "desc": "你的位置信息仅用于获取当地实时天气"
     }
   },
-  "requiredPrivateInfos": ["getLocation", "chooseLocation"]
+  "requiredPrivateInfos": ["getLocation"]
 }

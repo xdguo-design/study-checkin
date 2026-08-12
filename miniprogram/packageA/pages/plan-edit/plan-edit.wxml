@@ -1,0 +1,338 @@
+<!--packageA/pages/plan-edit/plan-edit.wxml-->
+<!-- 新建/编辑计划 · 玻璃拟态 + 莫兰迪 -->
+<view class="page-root" style="{{accentVars}}">
+  <view class="bg-layer" wx:if="{{bgUrl}}">
+    <image src="{{bgUrl}}" mode="aspectFill" />
+  </view>
+
+  <view class="container">
+    <view class="statusbar-spacer" style="height: {{statusBarHeight}}px;"></view>
+
+    <!-- 自定义导航栏 -->
+    <view class="nav-bar">
+      <view class="nav-back" hover-class="nav-back--hover" bindtap="goBack">
+        <view class="icon-svg" data-icon="back"></view>
+      </view>
+      <view class="nav-title">{{isEdit ? '编辑计划' : '新建计划'}}</view>
+    </view>
+
+  <!-- 计划名称 -->
+  <view class="form-section">
+    <view class="section-title">计划名称</view>
+    <view class="input-with-voice">
+      <input
+        class="input-field"
+        placeholder="请输入计划名称（1-20字）"
+        value="{{form.name}}"
+        maxlength="{{20}}"
+        bindinput="onNameInput"
+      />
+      <view
+        class="voice-btn {{voiceRecording ? 'recording' : ''}} {{voiceProcessing ? 'processing' : ''}}"
+        bindtouchstart="onVoiceStart"
+        bindtouchend="onVoiceEnd"
+        bindtouchcancel="onVoiceCancel"
+        data-target="name"
+      >
+        <text wx:if="{{voiceProcessing}}">⏳</text>
+        <text wx:elif="{{voiceRecording}}">🎙️</text>
+        <text wx:else>🎤</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 分类 -->
+  <view class="form-section">
+    <view class="section-title">分类</view>
+    <view class="chips">
+      <view
+        wx:for="{{categories}}"
+        wx:key="value"
+        class="chip {{form.category === item.value ? 'active' : ''}}"
+        bindtap="onCategoryChange"
+        data-value="{{item.value}}"
+      >
+        {{item.label}}
+      </view>
+    </view>
+  </view>
+
+  <!-- 主题色 -->
+  <view class="form-section">
+    <view class="section-title">主题色</view>
+    <view class="color-options">
+      <view
+        wx:for="{{colorOptions}}"
+        wx:key="key"
+        class="color-option {{form.color === item.key ? 'active' : ''}}"
+        bindtap="onColorChange"
+        data-key="{{item.key}}"
+      >
+        {{item.label}}
+      </view>
+    </view>
+  </view>
+
+  <!-- 频率 -->
+  <view class="form-section">
+    <view class="section-title">频率</view>
+    <view class="frequency-types">
+      <view
+        wx:for="{{frequencyTypes}}"
+        wx:key="value"
+        class="frequency-type {{form.frequency.type === item.value ? 'active' : ''}}"
+        bindtap="onFrequencyTypeChange"
+        data-value="{{item.value}}"
+      >
+        {{item.label}}
+      </view>
+    </view>
+
+    <!-- 周几选择（仅当频率为 weekly 时显示） -->
+    <view wx:if="{{form.frequency.type === 'weekly'}}" class="week-days">
+      <view
+        wx:for="{{weekDays}}"
+        wx:key="value"
+        class="week-day {{form.frequency.days.includes(item.value) ? 'active' : ''}}"
+        bindtap="onWeekDayChange"
+        data-value="{{item.value}}"
+      >
+        {{item.label}}
+      </view>
+    </view>
+  </view>
+
+  <!-- 每日时段（仅当频率为 daily 时显示） -->
+  <view wx:if="{{form.frequency.type === 'daily'}}" class="form-section">
+    <view class="section-title">每日时段</view>
+
+    <view class="time-presets">
+      <view
+        wx:for="{{timePresets}}"
+        wx:key="value"
+        class="time-preset-chip {{form.time_slot.preset === item.value ? 'active' : ''}}"
+        bindtap="onTimePresetChange"
+        data-value="{{item.value}}"
+      >
+        {{item.label}}
+      </view>
+    </view>
+
+    <view wx:if="{{form.time_slot.preset === 'custom'}}" class="time-pickers">
+      <picker
+        mode="time"
+        value="{{form.time_slot.start}}"
+        bindchange="onStartTimeChange"
+      >
+        <view class="time-value">{{form.time_slot.start || '开始'}}</view>
+      </picker>
+      <text class="time-separator">至</text>
+      <picker
+        mode="time"
+        value="{{form.time_slot.end}}"
+        bindchange="onEndTimeChange"
+      >
+        <view class="time-value">{{form.time_slot.end || '结束'}}</view>
+      </picker>
+    </view>
+
+    <view class="time-summary">📊 {{durationText}}</view>
+  </view>
+
+  <!-- 目标周期 -->
+  <view class="form-section">
+    <view class="section-title">目标周期</view>
+    <view class="date-picker-row">
+      <view class="date-picker">
+        <text class="date-label">开始</text>
+        <picker
+          mode="date"
+          value="{{form.period.start}}"
+          start="2020-01-01"
+          end="2030-12-31"
+          bindchange="onStartDateChange"
+        >
+          <view class="date-value">{{form.period.start || '请选择'}}</view>
+        </picker>
+      </view>
+      <text class="date-separator">至</text>
+      <view class="date-picker">
+        <text class="date-label">结束</text>
+        <picker
+          mode="date"
+          value="{{form.period.end}}"
+          start="2020-01-01"
+          end="2030-12-31"
+          bindchange="onEndDateChange"
+        >
+          <view class="date-value">{{form.period.end || '请选择'}}</view>
+        </picker>
+      </view>
+    </view>
+  </view>
+
+  <!-- 任务清单 -->
+  <view class="form-section">
+    <view class="section-title">任务清单</view>
+
+    <!-- 已添加的任务列表 -->
+    <view wx:if="{{form.tasks.length > 0}}" class="task-list">
+      <view wx:for="{{form.tasks}}" wx:key="id" class="task-item">
+        <view class="task-info">
+          <text class="task-title">{{item.title}}</text>
+          <text wx:if="{{item.numeric}}" class="task-meta">
+            （{{item.target}}{{item.unit}}）
+          </text>
+        </view>
+        <view class="task-actions">
+          <text class="task-delete" bindtap="deleteTask" data-index="{{index}}">×</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 添加任务表单 -->
+    <view class="add-task-form">
+      <view class="task-input-row">
+        <input
+          class="task-input"
+          placeholder="任务名称"
+          value="{{newTask.title}}"
+          bindinput="onTaskTitleInput"
+        />
+        <view
+          class="voice-btn {{voiceRecording ? 'recording' : ''}} {{voiceProcessing ? 'processing' : ''}}"
+          bindtouchstart="onVoiceStart"
+          bindtouchend="onVoiceEnd"
+          bindtouchcancel="onVoiceCancel"
+          data-target="task"
+        >
+          <text wx:if="{{voiceProcessing}}">⏳</text>
+          <text wx:elif="{{voiceRecording}}">🎙️</text>
+          <text wx:else>🎤</text>
+        </view>
+      </view>
+
+      <view class="numeric-options">
+        <switch
+          checked="{{newTask.numeric}}"
+          bindchange="onTaskNumericChange"
+          color="#8CA48F"
+        />
+        <text class="switch-label">数值型任务</text>
+      </view>
+
+      <view wx:if="{{newTask.numeric}}" class="numeric-inputs">
+        <view class="input-voice-row">
+          <input
+            class="unit-input"
+            placeholder="单位"
+            value="{{newTask.unit}}"
+            bindinput="onTaskUnitInput"
+          />
+          <view
+            class="mic-icon {{voiceRecording ? 'active' : ''}} {{voiceProcessing ? 'busy' : ''}}"
+            bindtouchstart="onVoiceStart"
+            bindtouchend="onVoiceEnd"
+            bindtouchcancel="onVoiceCancel"
+            data-target="task-unit"
+          ><text wx:if="{{voiceProcessing}}">⏳</text><text wx:elif="{{voiceRecording}}">🎙️</text><text wx:else>🎤</text></view>
+        </view>
+        <input
+          class="target-input"
+          type="number"
+          placeholder="目标值"
+          value="{{newTask.target}}"
+          bindinput="onTaskTargetInput"
+        />
+      </view>
+
+      <button class="add-task-btn" bindtap="addTask">+ 添加任务</button>
+    </view>
+  </view>
+
+  <!-- 完成奖励 -->
+  <view class="form-section">
+    <view class="section-title">完成奖励</view>
+    <view class="reward-toggle-row">
+      <text>完成一次任务获得奖励</text>
+      <switch checked="{{form.reward.enabled}}" bindchange="onRewardToggle" color="#8CA48F" />
+    </view>
+    <block wx:if="{{form.reward.enabled}}">
+      <view class="chips reward-chips">
+        <view wx:for="{{rewardOptions}}" wx:key="type" class="chip {{form.reward.type === item.type ? 'active' : ''}}" bindtap="onRewardTypeChange" data-type="{{item.type}}">{{item.icon}} {{item.name}}</view>
+      </view>
+      <view class="reward-input-row">
+        <view class="input-voice-row">
+          <input class="input-field" placeholder="奖励名称" maxlength="12" value="{{form.reward.name}}" bindinput="onRewardNameInput" />
+          <view
+            class="mic-icon {{voiceRecording ? 'active' : ''}} {{voiceProcessing ? 'busy' : ''}}"
+            bindtouchstart="onVoiceStart"
+            bindtouchend="onVoiceEnd"
+            bindtouchcancel="onVoiceCancel"
+            data-target="reward-name"
+          ><text wx:if="{{voiceProcessing}}">⏳</text><text wx:elif="{{voiceRecording}}">🎙️</text><text wx:else>🎤</text></view>
+        </view>
+        <input class="amount-input" type="number" placeholder="数量" value="{{form.reward.amount}}" bindinput="onRewardAmountInput" />
+      </view>
+      <view class="reward-hint">例如：完成一次获得 2 顶毛线帽子 / 1 只小熊</view>
+    </block>
+  </view>
+
+
+  <view class="form-section">
+    <view class="section-title">
+      外部学习入口
+      <text class="optional-tag">（可选）</text>
+    </view>
+
+    <!-- 已选择的外部小程序 -->
+    <view wx:if="{{form.external}}" class="external-selected">
+      <view class="external-info">
+        <text class="external-icon">{{form.external.icon}}</text>
+        <text class="external-name">{{form.external.name}}</text>
+      </view>
+      <text class="clear-btn" bindtap="clearExternal">×</text>
+    </view>
+
+    <!-- 选择外部小程序 -->
+    <view wx:else class="external-picker-trigger" bindtap="showExternalPicker">
+      <text class="picker-placeholder">🔗 点击选择外部小程序</text>
+      <text class="picker-arrow">></text>
+    </view>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="action-buttons">
+    <button class="save-btn" bindtap="savePlan">
+      {{isEdit ? '保存修改' : '创建计划'}}
+    </button>
+
+    <button wx:if="{{isEdit}}" class="archive-btn" bindtap="archivePlan">
+      归档计划
+    </button>
+  </view>
+</view>
+
+<!-- 外部小程序选择器（弹层） -->
+<view wx:if="{{showExternalPicker}}" class="picker-overlay" bindtap="hideExternalPicker">
+  <view class="picker-sheet" catchtap="stopPropagation">
+    <view class="picker-header">
+      <text class="picker-title">选择外部小程序</text>
+      <text class="picker-close" bindtap="hideExternalPicker">×</text>
+    </view>
+
+    <view class="picker-list">
+      <view
+        wx:for="{{externalApps}}"
+        wx:key="appId"
+        class="picker-item"
+        bindtap="selectExternalApp"
+        data-app="{{item}}"
+      >
+        <text class="picker-item-icon">{{item.icon}}</text>
+        <text class="picker-item-name">{{item.name}}</text>
+      </view>
+    </view>
+  </view>
+</view>
+</view>

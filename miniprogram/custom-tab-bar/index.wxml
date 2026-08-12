@@ -19,7 +19,7 @@
   <view class="bn-item {{selected === 3 ? 'is-active' : ''}}" data-index="3" bindtap="switchTab"
         style="{{selected === 3 ? 'color:' + accent : ''}}">
     <image class="bn-ico" src="{{selected === 3 ? iconCircleActive : iconCircle}}" mode="aspectFit" />
-    <text>圈子</text>
+    <text>自习</text>
   </view>
   <view class="bn-item {{selected === 4 ? 'is-active' : ''}}" data-index="4" bindtap="switchTab"
         style="{{selected === 4 ? 'color:' + accent : ''}}">
@@ -38,7 +38,7 @@
       <view class="ar-desc">添加学习计划与任务、配置奖励</view>
     </view>
   </view>
-  <view class="add-row" bindtap="onAddNewCircle">
+  <view class="add-row is-disabled" bindtap="onAddCircle">
     <view class="ar-icon">🌐</view>
     <view>
       <view class="ar-title">创建圈子</view>

@@ -50,17 +50,17 @@ async function main() {
   const pages = [
     '/pages/index/index',
     '/pages/plans/plans',
-    '/pages/plan-edit/plan-edit',
-    '/pages/plan-detail/plan-detail',
+    '/packageA/pages/plan-edit/plan-edit',
+    '/packageA/pages/plan-detail/plan-detail',
     '/pages/circle-square/circle-square',
-    '/pages/circle-create/circle-create',
-    '/pages/circle-room/circle-room',
-    '/pages/deskmate/deskmate',
+    '/packageA/pages/circle-create/circle-create',
+    '/packageA/pages/circle-room/circle-room',
+    '/packageA/pages/deskmate/deskmate',
     '/pages/profile/profile',
-    '/pages/pomodoro/pomodoro',
-    '/pages/pomodoro-settings/pomodoro-settings',
-    '/pages/pomodoro-stats/pomodoro-stats',
-    '/pages/growth-data/growth-data'
+    '/packageA/pages/pomodoro/pomodoro',
+    '/packageA/pages/pomodoro-settings/pomodoro-settings',
+    '/packageA/pages/pomodoro-stats/pomodoro-stats',
+    '/packageA/pages/growth-data/growth-data'
   ]
 
   // 全局监听 console（通过当前 page 实例）

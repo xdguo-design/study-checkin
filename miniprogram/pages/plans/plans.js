@@ -1,6 +1,6 @@
 // pages/plans/plans.js
 const db = require('../../utils/db.js')
-const { getTheme, getCategoryHex, hexSoft, CATEGORY_ICONS, CATEGORY_NAMES, loadAppearance, getMorandiTheme, themeVars, getBg, getCover } = require('../../utils/theme.js')
+const { getTheme, getCategoryHex, hexSoft, CATEGORY_ICONS, CATEGORY_NAMES, loadAppearance, getMorandiTheme, themeVars, getBg, getCover, resolveCovers, DEFAULT_COVER_SEED } = require('../../utils/theme.js')
 const dateUtil = require('../../utils/date.js')
 
 Page({
@@ -231,30 +231,35 @@ Page({
     const dates = checkIns.map(c => c.date).sort()
     const streak = dateUtil.calcStreak(dates, today)
 
-    // 计算累计天数
-    const total = checkIns.length
+    // 计算累计天数（只统计今天及以前的打卡，预打卡/未来记录不计入）
+    const total = checkIns.filter(c => c.date && c.date <= today).length
 
-    // 计算完成率
+    // 计算完成率（按计划日口径：与 plan-detail 一致，预打卡、非计划日打卡不虚增）
     let completionRate = 0
     if (plan.period && plan.period.start && plan.period.end) {
       const startDate = new Date(plan.period.start)
       const endDate = new Date(plan.period.end)
       const todayDate = new Date(today)
+      const checkinSet = new Set(
+        checkIns.filter(c => c.date && c.date <= today).map(c => c.date)
+      )
 
-      // 计算周期内的天数
+      // 计算周期内到今天为止的应打卡天数
       let totalDays = 0
+      let completed = 0
       let current = new Date(startDate)
 
       while (current <= endDate && current <= todayDate) {
         // 根据频率判断该天是否需要打卡
         if (this.shouldCheckIn(plan, current)) {
           totalDays++
+          if (checkinSet.has(dateUtil.formatDate(current))) completed++
         }
         current.setDate(current.getDate() + 1)
       }
 
       if (totalDays > 0) {
-        completionRate = Math.round((total / totalDays) * 100)
+        completionRate = Math.round((completed / totalDays) * 100)
       }
     }
 
@@ -324,7 +329,7 @@ Page({
         daysToEnd,
         isLongTerm,
         badge,
-        coverUrl: getCover(plan.cover || plan.img || '') || 'https://picsum.photos/seed/plan-' + plan._id + '/750/500',
+        coverUrl: '', // 先空，setData 后由 resolveCovers 转 https 填充
         coverFailed: false
       }
     })
@@ -333,20 +338,27 @@ Page({
       filteredPlans,
       hasPlans: filteredPlans.length > 0
     })
+
+    // cloud:// 在渲染层不被自动转换，需 getTempFileURL 转成 https 后再渲染封面
+    const _coverSeeds = filteredPlans.map(p => p.cover || p.img || DEFAULT_COVER_SEED)
+    resolveCovers(_coverSeeds).then(map => {
+      filteredPlans.forEach((p, i) => { p.coverUrl = map[_coverSeeds[i]] || getCover(_coverSeeds[i]) })
+      this.setData({ filteredPlans })
+    })
   },
 
   // 跳转到计划详情
   goToDetail: function (e) {
     const id = e.currentTarget.dataset.id
     wx.navigateTo({
-      url: `/pages/plan-detail/plan-detail?id=${id}`
+      url: `/packageA/pages/plan-detail/plan-detail?id=${id}`
     })
   },
 
   // 跳转到创建计划
   goToCreate: function () {
     wx.navigateTo({
-      url: '/pages/plan-edit/plan-edit'
+      url: '/packageA/pages/plan-edit/plan-edit'
     })
   }
 })

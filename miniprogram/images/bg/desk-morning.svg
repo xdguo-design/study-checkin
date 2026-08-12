@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 1600" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#F6E6CC"/>
+<stop offset="1" stop-color="#E9C99C"/>
+</linearGradient>
+</defs>
+<rect width="750" height="1600" fill="url(#g)"/>
+<g opacity=".32" fill="#fff">
+<polygon points="0,0 600,0 380,800 0,520"/>
+</g>
+<g opacity=".2" fill="#fff">
+<polygon points="100,0 500,0 360,600 100,420"/>
+</g>
+<g stroke="#C2A07C" stroke-width="1" opacity=".18">
+<line x1="0" y1="1180" x2="750" y2="1180"/>
+<line x1="0" y1="1240" x2="750" y2="1240"/>
+<line x1="0" y1="1300" x2="750" y2="1300"/>
+<line x1="0" y1="1360" x2="750" y2="1360"/>
+<line x1="0" y1="1420" x2="750" y2="1420"/>
+<line x1="0" y1="1480" x2="750" y2="1480"/>
+<line x1="0" y1="1540" x2="750" y2="1540"/>
+</g>
+<rect x="500" y="1320" width="64" height="60" rx="6" fill="#D8B68A" opacity=".75"/>
+<rect x="500" y="1380" width="120" height="14" rx="4" fill="#B98A5A" opacity=".7"/>
+<rect x="500" y="1394" width="140" height="14" rx="4" fill="#B98A5A" opacity=".55"/>
+<rect x="540" y="1230" width="180" height="120" rx="8" fill="#F0DCB8" opacity=".85"/>
+<rect x="540" y="1230" width="180" height="120" rx="8" fill="none" stroke="#C9A776" stroke-width="2" opacity=".55"/>
+<rect x="548" y="1238" width="60" height="60" rx="3" fill="#E8C99A" opacity=".7"/>
+<rect x="616" y="1238" width="96" height="60" rx="3" fill="#D8B68A" opacity=".55"/>
+</svg>

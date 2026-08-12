@@ -1,0 +1,122 @@
+<!--packageA/pages/circle-room/circle-room.wxml-->
+<!-- 个人自习时段 · 玻璃拟态 + 莫兰迪（v1.4：移除聊天/成员/邀请/点赞） -->
+<view class="page-root" style="{{accentVars}}">
+  <view class="bg-layer" wx:if="{{bgUrl}}">
+    <image src="{{bgUrl}}" mode="aspectFill" />
+  </view>
+
+  <view class="container">
+    <view class="statusbar-spacer" style="height: {{statusBarHeight}}px;"></view>
+
+    <view wx:if="{{loading}}" class="loading-state"><text>加载中...</text></view>
+
+    <view wx:else>
+      <view class="nav-bar">
+        <view class="nav-back" bindtap="goBack">
+          <view class="icon-svg" data-icon="back"></view>
+        </view>
+        <view class="nav-title">{{circle.name}}</view>
+      </view>
+
+      <!-- 已结束：个人总结 -->
+      <view wx:if="{{circle.status === 'ended'}}" class="summary-section">
+        <view class="summary-hero">
+          <view class="sh-emoji">🎉</view>
+          <view class="sh-text">本次自习</view>
+          <view class="sh-num">{{summary.totalMinutes}} 分钟</view>
+          <view class="sh-sub">完成度 {{summary.completionRate}}%</view>
+        </view>
+
+        <view class="glass-card end-card">
+          <view class="ec-row"><text class="ec-label">开始</text><text class="ec-value">{{circle.start_at}}</text></view>
+          <view class="ec-row"><text class="ec-label">结束</text><text class="ec-value">{{circle.end_at}}</text></view>
+          <view wx:if="{{circle.intro}}" class="ec-row"><text class="ec-label">备注</text><text class="ec-value">{{circle.intro}}</text></view>
+        </view>
+
+        <view class="save-btn-bar">
+          <button class="save-btn" bindtap="openQuickCheckin">📝 补一笔打卡</button>
+        </view>
+      </view>
+
+      <!-- 进行中 -->
+      <view wx:elif="{{circle.status === 'ongoing'}}" class="ongoing-section">
+        <view class="countdown-card glass-card">
+          <view class="cc-label">⏱ 进行中 · 剩余时间</view>
+          <view class="cc-time">{{countdown}}</view>
+          <view class="cc-range">{{circle.start_at}} → {{circle.end_at}}</view>
+        </view>
+
+        <view class="glass-card tips-card">
+          <view class="tips-title">📝 自习中 · 你可以</view>
+          <view class="tips-item">· 在本页记录这一次的打卡成果</view>
+          <view class="tips-item">· 到点自动结束，或手动提前结束</view>
+          <view class="tips-item">· 所有内容仅你本人可见</view>
+        </view>
+
+        <view class="save-btn-bar">
+          <button class="save-btn" bindtap="openQuickCheckin">⚡ 快捷打卡</button>
+          <button class="save-btn archive-btn" bindtap="endSessionNow" style="margin-top:24rpx;">提前结束</button>
+        </view>
+      </view>
+
+      <!-- 即将开始 -->
+      <view wx:else class="waiting-section">
+        <view class="circle-cover" style="background: linear-gradient(135deg, {{circle.color}} 0%, {{circle.color}}CC 100%);">
+          <view class="cc-status">{{circle.statusText}}</view>
+          <view class="cc-name">{{circle.name}}</view>
+          <view class="cc-topic">⏰ 待开始</view>
+        </view>
+        <view class="glass-card info-card">
+          <view class="ic-row"><text class="ic-label">🕐 时间窗</text><text class="ic-value">{{circle.start_at}} - {{circle.end_at}}</text></view>
+          <view wx:if="{{circle.intro}}" class="ic-row"><text class="ic-label">✏️ 备注</text><text class="ic-value">{{circle.intro}}</text></view>
+        </view>
+        <view class="save-btn-bar">
+          <button class="save-btn archive-btn" bindtap="goBack">返回</button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 快捷打卡弹层（个人） -->
+  <view class="overlay {{showCheckinSheet ? 'show' : ''}}" bindtap="closeCheckinSheet">
+    <view class="sheet" catchtap="stopPropagation">
+      <view class="sheet-head">
+        <view class="sheet-title">打卡 · {{checkinPlanName}}</view>
+        <view class="sheet-close" bindtap="closeCheckinSheet">
+          <view class="icon-svg" data-icon="close"></view>
+        </view>
+      </view>
+
+      <view class="form-label">已完成任务</view>
+      <view class="checkin-tasks">
+        <view wx:for="{{checkinTasks}}" wx:key="id" class="task-check {{item.completed ? 'checked' : ''}}" data-task-id="{{item.id}}" bindtap="onCheckinTaskChange">
+          <view class="tc-check">
+            <view class="icon-svg" data-icon="check"></view>
+          </view>
+          <text class="tc-text">{{item.name}}</text>
+          <view wx:if="{{item.type === 'number'}}" class="tc-step" catchtap="stopPropagation">
+            <view class="step-btn" data-task-id="{{item.id}}" data-delta="{{-1}}" bindtap="onCheckinStep">−</view>
+            <input class="step-input" type="number" value="{{item.currentValue}}" data-task-id="{{item.id}}" bindinput="onCheckinNumberInput" bindblur="onCheckinNumberBlur" />
+            <view class="step-btn" data-task-id="{{item.id}}" data-delta="{{1}}" bindtap="onCheckinStep">+</view>
+            <text class="tc-unit">/{{item.targetValue}}{{item.unit}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="form-label">今天心情</view>
+      <view class="mood-selector">
+        <view wx:for="{{moodOptions}}" wx:key="key" class="mood-item {{selectedMood === item.key ? 'selected' : ''}}" style="{{selectedMood === item.key ? 'background:' + item.bg + ';border-color:' + item.color : ''}}" bindtap="onMoodSelect" data-mood="{{item.key}}">
+          <text class="mood-emoji">{{item.key}}</text>
+          <text class="mood-label" style="{{selectedMood === item.key ? 'color:' + item.color : ''}}">{{item.label}}</text>
+        </view>
+      </view>
+
+      <view class="form-label">复盘笔记（可选）</view>
+      <textarea class="form-input note-box" placeholder="写下今天的感悟..." value="{{noteText}}" maxlength="500" bindinput="onNoteInput" />
+
+      <button class="btn-accent save-btn {{submitting ? 'disabled' : ''}}" bindtap="confirmCheckin" disabled="{{submitting}}">
+        <text>{{submitting ? '提交中...' : '确认打卡'}}</text>
+      </button>
+    </view>
+  </view>
+</view>

@@ -1,7 +1,6 @@
 <!--pages/index/index.wxml-->
 <!-- 今日首页 · 玻璃拟态 + 莫兰迪（原型 travel-hotel-prototype-check） -->
 <view class="page-root" style="{{accentVars}}">
-  <potato-pet />
   <!-- 背景大图（我的→背景切换） -->
   <view class="bg-layer" wx:if="{{bgUrl}}">
     <image src="{{bgUrl}}" mode="aspectFill" />
@@ -11,20 +10,28 @@
     <!-- 状态栏占位 -->
     <view class="statusbar-spacer" style="height: {{statusBarHeight}}px;"></view>
 
+    <!-- 彩色 hero 顶栏（渐变跟随当前主题色，参考原型橙色顶栏样式） -->
+    <view
+      class="hero-nav"
+      style="background: linear-gradient(135deg, {{accentLight}}, {{accentDeep}});"
+    >
+      <view class="hero-btn">
+        <view class="icon-svg" data-icon="back"></view>
+      </view>
+      <view class="hero-title">每日打卡</view>
+      <view class="hero-btn">
+        <view class="icon-svg" data-icon="plus"></view>
+      </view>
+    </view>
+
     <!-- 开发调试工具（默认隐藏） -->
     <view class="dev-tools" wx:if="{{showDevTools}}">
       <button bindtap="seedTestData" class="dev-btn">🌱 创建测试数据</button>
     </view>
 
-    <!-- 1. 问候条 - 日期 + 问候语 + 天气 -->
+    <!-- 1. 问候条 - 日期 + 天气 + 问候语 -->
     <view class="greet">
       <view class="date">{{dateText}} · {{planCount}} 个计划进行中</view>
-      <view class="hello">
-        <view class="hello-sun">
-          <view class="icon-svg" data-icon="sun"></view>
-        </view>
-        <text>{{greeting}}</text>
-      </view>
       <view class="weather-pill" bindtap="fetchWeather">
         <view class="wp-icon">
           <view class="icon-svg" data-icon="{{weather.icon}}"></view>
@@ -36,6 +43,7 @@
           <text wx:if="{{weather.mock}}" class="wp-mock">示例</text>
         </block>
       </view>
+      <view class="hello">{{greeting}}</view>
     </view>
 
     <!-- 2. 进度环玻璃卡 -->
@@ -68,6 +76,8 @@
         </view>
         <view class="ri-desc">完成任务可获得毛线帽子 / 小熊 / 积分奖励</view>
       </view>
+      <!-- 猫咪土豆固定在卡片左上角（对齐原型 bean-prototype.html） -->
+      <potato-pet inline bindtappet="goToPotatoHouse" />
     </view>
 
     <!-- 3. 三宫格统计 -->
@@ -203,7 +213,7 @@
       </view>
       <view style="flex:1">
         <view class="eb-title">同桌互督</view>
-        <view class="eb-sub">{{circleText}}，互相点赞</view>
+        <view class="eb-sub">{{circleText}}</view>
       </view>
       <view class="eb-arrow">
         <view class="icon-svg" data-icon="arrow"></view>
@@ -302,4 +312,5 @@
     <view class="reward-icon">🎁</view>
     <text class="reward-text">获得 {{rewardToast.amount}} {{rewardToast.name}}</text>
   </view>
+
 </view>

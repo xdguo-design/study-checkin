@@ -1,0 +1,78 @@
+<!--packageA/pages/potato-house/potato-house.wxml-->
+<!-- 土豆小屋：家具商店 + 房间场景。货币 = 毛线帽子（rewards.totals.hat） -->
+<view class="page-root" style="{{accentVars}}">
+  <view class="bg-layer" wx:if="{{bgUrl}}">
+    <image src="{{bgUrl}}" mode="aspectFill" />
+  </view>
+
+  <view class="house-page">
+    <!-- 状态栏占位 -->
+    <view class="statusbar-spacer" style="height: {{statusBarHeight}}px;"></view>
+
+    <!-- 导航栏 -->
+    <view class="nav-bar">
+      <view class="nav-back" bindtap="goBack">
+        <view class="icon-svg" data-icon="back"></view>
+      </view>
+      <view class="nav-title">土豆的小屋</view>
+    </view>
+
+    <scroll-view class="page-scroll" scroll-y>
+
+      <!-- 房间场景 -->
+      <view class="room-scene glass-card">
+        <!-- 墙 -->
+        <view class="rs-wall {{has.wallpaper ? 'wall-paper' : ''}}">
+          <view wx:if="{{has.window}}" class="rs-window furni">🪟</view>
+          <view wx:if="{{has.clock}}" class="rs-clock furni">🕰️</view>
+          <view wx:if="{{has.shelf}}" class="rs-shelf furni">🗄️</view>
+        </view>
+        <!-- 地板 -->
+        <view class="rs-floor {{has.rug ? 'has-rug' : ''}}">
+          <view wx:if="{{has.rug}}" class="rs-rug"></view>
+          <view wx:if="{{has.sofa}}" class="rs-sofa furni">🛋️</view>
+          <view wx:if="{{has.lamp}}" class="rs-lamp furni">💡</view>
+          <view wx:if="{{has.plant}}" class="rs-plant furni">🪴</view>
+          <view wx:if="{{has.teddy}}" class="rs-teddy furni">🧸</view>
+        </view>
+        <!-- 小屋里趴着的土豆（复用 potato-pet 组件，happy 态） -->
+        <view class="rs-pet">
+          <potato-pet mode="happy" inline="{{true}}" />
+        </view>
+        <view class="rs-zzz">Zzz</view>
+      </view>
+
+      <!-- 完成度进度条 -->
+      <view class="room-progress">
+        <view class="rp-bar"><view class="rp-fill" style="width:{{progressPct}}%"></view></view>
+        <text class="rp-txt">{{progressTxt}}</text>
+      </view>
+
+      <!-- 空屋提示 -->
+      <view wx:if="{{showEmpty}}" class="room-empty">小屋还空空的，给土豆添点家具吧 🐱</view>
+
+      <!-- 家具商店 -->
+      <view class="section-head">
+        <text class="sec-title">家具商店</text>
+        <view class="sec-balance">🧶 {{hat}} 可用</view>
+      </view>
+      <view class="shop-grid">
+        <view wx:for="{{shopList}}" wx:key="id" class="shop-item glass-card">
+          <view class="si-emoji">{{item.icon}}</view>
+          <view class="si-name">{{item.name}}</view>
+          <view class="si-price">🧶 {{item.price}}</view>
+          <view wx:if="{{item.owned}}" class="si-tag owned">已拥有</view>
+          <button
+            wx:else
+            class="si-btn {{item.canBuy ? '' : 'disabled'}}"
+            disabled="{{!item.canBuy}}"
+            data-id="{{item.id}}"
+            catchtap="buyFurniture"
+          >{{item.canBuy ? '购买' : '帽子不足'}}</button>
+        </view>
+      </view>
+
+      <view style="height:40rpx"></view>
+    </scroll-view>
+  </view>
+</view>

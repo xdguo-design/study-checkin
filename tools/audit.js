@@ -11,6 +11,7 @@ const fs = require('fs')
 const path = require('path')
 
 const PAGES_DIR = path.resolve(__dirname, '..', 'miniprogram', 'pages')
+const MINIROOT = path.resolve(__dirname, '..', 'miniprogram')
 const SKIP_DIRS = new Set(['_placeholder'])
 
 /* -------- 工具：按括号配对切出 Page / Component / methods 块 -------- */
@@ -161,7 +162,14 @@ function discoverPages(dir) {
 }
 
 function main() {
+  // 主包 pages + 分包 root/pages
   const pages = discoverPages(PAGES_DIR)
+  const appJson = JSON.parse(fs.readFileSync(path.join(MINIROOT, 'app.json'), 'utf8'))
+  for (const sub of (appJson.subpackages || appJson.subPackages || [])) {
+    const root = (sub.root || '').replace(/\/+$/, '')
+    const subPagesDir = path.join(MINIROOT, root, 'pages')
+    if (fs.existsSync(subPagesDir)) pages.push(...discoverPages(subPagesDir))
+  }
   console.log(`扫描到 ${pages.length} 个页面\n`)
 
   const KEEP = new Set([

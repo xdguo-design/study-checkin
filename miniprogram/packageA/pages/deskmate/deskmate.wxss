@@ -1,0 +1,74 @@
+/* packageA/pages/deskmate/deskmate.wxss - 同桌互督（玻璃拟态 + 莫兰迪） */
+.container {
+  position: relative;
+  z-index: 1;
+}
+.page-scroll { padding-bottom: 40rpx; }
+.loading-text { text-align: center; padding: 120rpx 0; color: var(--text-muted); font-size: 24rpx; }
+
+/* ---------- 空状态 ---------- */
+.empty-state { margin-top: 24rpx; padding: 80rpx 40rpx; text-align: center; }
+.empty-icon { font-size: 80rpx; }
+.empty-title { font-size: 32rpx; font-weight: 600; color: var(--text-h1); margin-top: 20rpx; }
+.empty-desc { font-size: 24rpx; color: var(--text-body); margin-top: 12rpx; line-height: 1.6; }
+.quick-btn { width: 100%; padding: 26rpx; margin-top: 32rpx; font-size: 26rpx; }
+/* 点赞后绿色高亮（对齐原型 giveLike 变绿） */
+.quick-btn.liked { background: var(--ok-green); border-color: var(--ok-green); }
+
+/* ---------- 问候 ---------- */
+.greet { padding: 4rpx 4rpx 32rpx; }
+.greet .hello { font-size: 44rpx; font-weight: 700; color: var(--text-h1); }
+
+/* ---------- VS 卡片 ---------- */
+.vs-card { padding: 32rpx; }
+.vs-row { display: flex; align-items: center; gap: 24rpx; }
+.vs-side { flex: 1; text-align: center; }
+.vs-ava {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  margin: 0 auto 12rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.vs-ava .icon-svg { width: 38rpx; height: 38rpx; }
+.vs-name { font-size: 24rpx; font-weight: 600; color: var(--text-h1); margin-bottom: 8rpx; }
+.vs-val { font-size: 44rpx; font-weight: 700; color: var(--text-h1); }
+.vs-lbl { font-size: 20rpx; color: var(--text-body); }
+.vs-mid { font-size: 24rpx; color: var(--text-muted); font-weight: 600; }
+
+.vs-stats {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 28rpx;
+  padding-top: 28rpx;
+  border-top: 1rpx solid var(--glass-border);
+}
+.vs-stats .st { text-align: center; }
+.vs-stats .stv { font-size: 32rpx; font-weight: 700; color: var(--text-h1); }
+.vs-stats .stl { font-size: 20rpx; color: var(--text-body); margin-top: 4rpx; }
+
+/* ---------- 近 7 天对比 ---------- */
+.week-card { padding: 28rpx; }
+.week-grid {
+  display: grid;
+  grid-template-columns: 56rpx repeat(7, 1fr);
+  gap: 8rpx;
+  align-items: center;
+}
+.week-cell { text-align: center; }
+.week-label { font-size: 20rpx; color: var(--text-body); }
+.week-day-label { font-size: 18rpx; color: var(--text-muted); }
+.cal-day {
+  aspect-ratio: 1;
+  border-radius: 12rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18rpx;
+  background: rgba(255, 255, 255, .4);
+  color: var(--text-body);
+}
+.cal-day.done { background: var(--ok-green); color: #fff; }
+.cal-day.miss { background: rgba(255, 107, 53, .2); color: var(--warn-orange); }

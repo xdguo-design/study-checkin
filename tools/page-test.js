@@ -225,10 +225,21 @@ function testPage(pageDir) {
 function main() {
   console.log('🔍 全页面功能测试\n' + '━'.repeat(50))
 
-  const pages = fs.readdirSync(PAGES_DIR).filter(d => !d.startsWith('_') && fs.statSync(path.join(PAGES_DIR, d)).isDirectory())
+  // 主包 pages + 分包 root/pages
+  const pageDirs = []
+  const mainPages = fs.readdirSync(PAGES_DIR).filter(d => !d.startsWith('_') && fs.statSync(path.join(PAGES_DIR, d)).isDirectory())
+  mainPages.forEach(d => pageDirs.push(path.join(PAGES_DIR, d)))
+  const appJson = JSON.parse(fs.readFileSync(path.join(MINIROOT, 'app.json'), 'utf8'))
+  for (const sub of (appJson.subpackages || appJson.subPackages || [])) {
+    const root = (sub.root || '').replace(/\/+$/, '')
+    const subPagesDir = path.join(MINIROOT, root, 'pages')
+    if (!fs.existsSync(subPagesDir)) continue
+    fs.readdirSync(subPagesDir).filter(d => !d.startsWith('_') && fs.statSync(path.join(subPagesDir, d)).isDirectory())
+      .forEach(d => pageDirs.push(path.join(subPagesDir, d)))
+  }
 
-  for (const p of pages) {
-    testPage(path.join(PAGES_DIR, p))
+  for (const dir of pageDirs) {
+    testPage(dir)
   }
 
   console.log('\n' + '━'.repeat(50))
